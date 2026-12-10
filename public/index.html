@@ -61,7 +61,24 @@
     border: 1px solid rgba(183, 211, 203, 0.3); border-radius: 12px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
-  input[type="date"], input[type="time"] { color-scheme: dark; min-height: 48px; }
+  input[type="date"], input[type="time"] { color-scheme: dark; min-height: 50px; display: block; }
+  /* iPhone: keep date and time fields full height and left-aligned, even when empty. */
+  @supports (-webkit-touch-callout: none) {
+    input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; text-align: left; }
+  }
+  input::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; }
+  /* An empty date or time field says what it's for. Tapping it opens the phone's date or time wheel. */
+  .picker { position: relative; }
+  .picker-empty { position: absolute; left: 15px; right: 12px; top: 50%; transform: translateY(-50%); display: none; align-items: center; gap: 8px;
+    pointer-events: none; color: rgba(245, 238, 220, 0.5); font-size: 1.02rem; white-space: nowrap; overflow: hidden; }
+  .picker-empty svg { width: 18px; height: 18px; flex: none; color: var(--gold); }
+  .picker.overlay:not(.has-value):not(:focus-within) .picker-empty { display: flex; }
+  .picker.overlay:not(.has-value):not(:focus-within) input::-webkit-datetime-edit { color: transparent; }
+  /* One icon only: the browser's own picker button covers the whole field, so a tap anywhere opens it. */
+  .picker input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }
+  .reply-block { margin-top: 18px; }
+  .reply-block .chips { margin: 0 0 10px; }
+  .reply-block input[hidden] { display: none; }
   textarea { resize: vertical; min-height: 6em; font-size: 1.02rem; line-height: 1.5; }
   input::placeholder, textarea::placeholder { color: rgba(245, 238, 220, 0.4); }
   input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(228, 178, 72, 0.25); }
@@ -145,7 +162,7 @@
 
   /* Corner button for snow */
   .corner-btn {
-    position: fixed; top: 12px; right: 12px; z-index: 10;
+    position: absolute; top: 12px; right: 12px; z-index: 10;
     font: inherit; font-size: 0.85rem; color: var(--frost);
     background: rgba(15, 34, 25, 0.7); border: 1px solid rgba(183, 211, 203, 0.35); border-radius: 999px;
     padding: 6px 12px; cursor: pointer;
@@ -159,13 +176,32 @@
   #qrCanvas { width: 160px; height: 160px; border-radius: 10px; background: #fff; image-rendering: pixelated; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6); }
   .qr-side { flex: 1 1 180px; display: grid; gap: 10px; justify-items: start; }
   .qr-side .hint { margin: 0; }
-  .when-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .when-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .when-row > div, .when-row input { min-width: 0; }
   .when-row .when-hint { grid-column: 1 / -1; margin: 0; }
   .swatch { display: inline-flex; align-items: center; gap: 8px; }
   .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255, 255, 255, 0.4); }
   .dot-classic { background: linear-gradient(160deg, #2a6e4a, #1f5a3c); }
   .dot-red { background: linear-gradient(160deg, #b23e2b, #8f1d2b); }
   .dot-midnight { background: linear-gradient(160deg, #2c3f6b, #1d2b4a); }
+  .link-row[hidden], .actions[hidden] { display: none; }
+  /* Phones: the preview sits below the form, so a button keeps it one tap away. */
+  .peek-btn { display: none; }
+  @media (max-width: 860px) {
+    .peek-btn:not([hidden]) { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px;
+      background: var(--paper); color: #0f3b2e; font-weight: 500; text-decoration: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+    .peek-btn svg { width: 18px; height: 18px; }
+    .peek-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  }
+  .save-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .save-row[hidden], .edit-box[hidden] { display: none; }
+  .save-row .hint { flex-basis: 100%; margin: 0; }
+  .save-row .btn[disabled] { opacity: .55; cursor: default; }
+  .save-row .btn.is-dirty { box-shadow: 0 0 0 3px rgba(212, 166, 74, .35); }
+  .edit-box { display: grid; gap: 6px; margin-top: 8px; padding-top: 16px; border-top: 1px solid rgba(183, 211, 203, .18); }
+  .edit-box .link-label, .edit-box .hint { margin: 0; }
   .send-preview { display: grid; gap: 6px; }
   .send-preview[hidden] { display: none; }
   .send-preview .link-label { margin: 0; }
@@ -223,6 +259,8 @@
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 19.5l1.3-4A8 8 0 1 1 8.6 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
@@ -313,7 +351,7 @@
       <section class="step" aria-labelledby="step3">
         <h2 id="step3"><span class="num" aria-hidden="true">3</span>Extras <span class="opt">optional</span></h2>
         <details class="more" id="more">
-          <summary>Add a photo, replies, or party details</summary>
+          <summary>Add a photo, or party details and replies</summary>
           <div class="more-body">
             <div>
               <label class="switch">
@@ -323,14 +361,14 @@
               </label>
             </div>
             <div id="inviteBox" hidden>
-              <div class="when-row" id="whenBox" hidden>
+              <div class="when-row" id="whenBox">
                 <div>
                   <label for="evDate">Date</label>
-                  <input id="evDate" type="date">
+                  <div class="picker"><input id="evDate" type="date"><span class="picker-empty" aria-hidden="true"><svg><use href="#i-cal"/></svg>Choose a date</span></div>
                 </div>
                 <div>
                   <label for="evTime">Time</label>
-                  <input id="evTime" type="time">
+                  <div class="picker"><input id="evTime" type="time"><span class="picker-empty" aria-hidden="true"><svg><use href="#i-clock"/></svg>Choose a time</span></div>
                 </div>
                 <p class="hint when-hint">With a date, guests can add it to their calendar.</p>
               </div>
@@ -347,14 +385,18 @@
               <button type="button" class="btn ghost add-line" id="addLine">
                 <svg aria-hidden="true"><use href="#i-plus"/></svg><span>Add a line</span>
               </button>
-            </div>
-            <div>
-              <label for="wa">Replies by WhatsApp</label>
-              <input id="wa" type="tel" maxlength="20" placeholder="Number with country code, e.g. 60 12 345 6789" aria-describedby="rsvpHint">
-              <label for="mail" class="sub-label">Or replies by email</label>
-              <input id="mail" type="email" maxlength="120" placeholder="you@example.com">
-              <p class="hint" id="rsvpHint">Guests get Yes / No / Maybe buttons that message you. Your number or email travels inside the link, so share it only with people you know.</p>
-              <p class="hint warn-text" id="rsvpWarn" hidden>Use digits with a country code, or a valid email address.</p>
+              <div class="reply-block">
+                <p class="link-label" id="replyLabel">How should guests reply?</p>
+                <div class="chips" role="group" aria-labelledby="replyLabel">
+                  <button type="button" class="chip" data-reply="none">No replies</button>
+                  <button type="button" class="chip" data-reply="wa">WhatsApp</button>
+                  <button type="button" class="chip" data-reply="mail">Email</button>
+                </div>
+                <input id="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" hidden aria-label="Your WhatsApp number" aria-describedby="rsvpHint" placeholder="Your number with country code, e.g. 60 12 345 6789">
+                <input id="mail" type="email" autocomplete="email" maxlength="120" hidden aria-label="Your email address" aria-describedby="rsvpHint" placeholder="Your email, e.g. you@example.com">
+                <p class="hint" id="rsvpHint" hidden>Guests get Yes, No and Maybe buttons that send the answer to you.</p>
+                <p class="hint warn-text" id="rsvpWarn" hidden>Use digits with a country code, or a valid email address.</p>
+              </div>
             </div>
             <div>
               <label for="photo">Photo</label>
@@ -368,8 +410,13 @@
 
       <section class="step" aria-labelledby="step4">
         <h2 id="step4"><span class="num" aria-hidden="true">4</span>Send it</h2>
+        <div class="save-row" id="saveRow" hidden>
+          <button type="button" class="btn" id="saveCard"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Create my card link</span></button>
+          <button type="button" class="btn ghost" id="newCard" hidden><span>Make another card</span></button>
+          <p class="hint" id="saveHint">Your card gets a short link and QR code. You can still change the words later, and the same link and QR code will show the new version.</p>
+        </div>
         <div>
-          <div class="link-row" role="group" aria-label="Your card link">
+          <div class="link-row" id="linkRow" role="group" aria-label="Your card link">
             <svg class="lock" aria-hidden="true"><use href="#i-lock"/></svg>
             <input id="linkField" type="text" readonly disabled aria-label="Your card link" aria-describedby="status" value="Add a name to create your link">
             <button type="button" class="icon-btn" id="copy" disabled>
@@ -378,7 +425,7 @@
           </div>
           <p id="status" role="status"></p>
         </div>
-        <div class="actions">
+        <div class="actions" id="sendActions">
           <a class="btn" id="waSend" href="#" target="_blank" rel="noopener" aria-disabled="true">
             <svg aria-hidden="true"><use href="#i-chat"/></svg><span>Send on WhatsApp</span>
           </a>
@@ -405,6 +452,17 @@
           </div>
           <p class="hint warn-text" id="qrWarn" hidden>This link is too long for a QR code. Shorten your message or the details.</p>
         </div>
+        <div class="edit-box" id="editBox" hidden>
+          <p class="link-label" id="editLabel">Your private edit link</p>
+          <div class="link-row" role="group" aria-labelledby="editLabel">
+            <svg class="lock" aria-hidden="true"><use href="#i-lock"/></svg>
+            <input id="editField" type="text" readonly aria-labelledby="editLabel">
+            <button type="button" class="icon-btn" id="copyEdit">
+              <svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span>
+            </button>
+          </div>
+          <p class="hint">Keep this one to yourself. Open it later to change the words or the party details. The link and QR code you sent stay the same.</p>
+        </div>
       </section>
     </form>
   </section>
@@ -417,6 +475,8 @@
     <iframe class="preview-frame" id="frame" title="Card preview" loading="lazy"></iframe>
   </aside>
 </main>
+
+<a class="peek-btn" id="peekBtn" href="#previewLabel" hidden><svg aria-hidden="true"><use href="#i-open"/></svg>See your card</a>
 
 <footer class="powered-foot">Powered by <strong>Rato Panda Digitals</strong></footer>
 
@@ -476,6 +536,7 @@
   // The gift lid colour. "classic" is the default and is left out of the link.
   const THEMES = ['classic', 'red', 'midnight'];
   let theme = 'classic';
+  let replyBy = 'none';   // how guests answer an invitation: 'none', 'wa' or 'mail'
 
   function values() {
     return {
@@ -485,8 +546,8 @@
       from: fromInput.value.trim().slice(0, MAX.from),
       note: noteInput.value.trim().slice(0, MAX.note),
       photo: cleanPhoto(photoInput.value),
-      wa: cleanWa(waInput.value),
-      mail: cleanMail(mailInput.value),
+      wa: inviteOn.checked && replyBy === 'wa' ? cleanWa(waInput.value) : '',
+      mail: inviteOn.checked && replyBy === 'mail' ? cleanMail(mailInput.value) : '',
       extras: inviteOn.checked ? readExtras() : [],
       design: design,
       date: inviteOn.checked && /^\d{4}-\d{2}-\d{2}$/.test(evDate.value) ? evDate.value : '',
@@ -527,7 +588,7 @@
     update();
     return row;
   }
-  function cardUrl(v) {
+  function cardQuery(v) {
     const p = new URLSearchParams();
     if (v.to) p.set('to', v.to);
     if (v.msg) p.set('msg', v.msg);
@@ -541,11 +602,14 @@
       p.set('l' + (i + 1), x.label);
       p.set('v' + (i + 1), x.value);
     });
-    if (v.design !== 'gift' && v.date) {
+    if (v.date) {
       p.set('date', v.date);
       if (v.time) p.set('time', v.time);
     }
-    const q = p.toString();
+    return p.toString();
+  }
+  function cardUrl(v) {
+    const q = cardQuery(v);
     return siteBase + DESIGNS[v.design] + (q ? '?' + q : '');
   }
 
@@ -558,6 +622,50 @@
       : '\u{1F384} ' + who + 'I made you a Christmas card. Tap to open it:';
   }
   const waSend = $('#waSend'), sendPreview = $('#sendPreview'), sendText = $('#sendText');
+
+  // ----- Short, editable links. The card is saved on the site and gets an address like /c/k7x2mpq.
+  // Sites without a database (Netlify Drop, a plain file server) keep the full links as before.
+  const saveRow = $('#saveRow'), saveCard = $('#saveCard'), newCard = $('#newCard'), saveHint = $('#saveHint');
+  const editBox = $('#editBox'), editField = $('#editField'), copyEdit = $('#copyEdit');
+  let shortLinks = false;   // does this site save cards?
+  let saved = null;         // { id, key, url } once the card is saved
+  let savedPayload = '';    // what was last saved, to spot unsaved changes
+  let saving = false;
+  const payload = v => JSON.stringify({ design: v.design, params: cardQuery(v) });
+  const isDirty = v => Boolean(saved) && payload(v) !== savedPayload;
+  // The address to send: the short one when the card is saved, the full one on sites without saving.
+  function sendUrl(v) {
+    if (!shortLinks) return cardUrl(v);
+    return saved ? saved.url : '';
+  }
+  function editUrl() { return saved ? location.origin + '/?edit=' + saved.id + '#' + saved.key : ''; }
+  function rememberSaved(card) {
+    saved = card;
+    history.replaceState(null, '', '/?edit=' + card.id + '#' + card.key);
+  }
+  async function saveNow() {
+    const v = values();
+    if (!v.to) return needName();
+    if (saving) return;
+    saving = true; update();
+    const creating = !saved;
+    try {
+      const res = await fetch(creating ? '/api/cards' : '/api/cards?id=' + encodeURIComponent(saved.id), {
+        method: creating ? 'POST' : 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign(JSON.parse(payload(v)), creating ? {} : { key: saved.key }))
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not save the card. Check your connection and try again.');
+      if (creating) rememberSaved({ id: data.id, key: data.key, url: data.url });
+      savedPayload = payload(v);
+      setStatus('i-check', creating ? 'Your link is ready. Send it on WhatsApp, share it, or print the QR card.' : 'Saved. Anyone who opens the link or scans the QR code now sees this version.');
+    } catch (e) {
+      setStatus('i-info', e.message || 'Could not save the card. Check your connection and try again.', true);
+    }
+    saving = false;
+    update();
+  }
 
   function setStatus(icon, text, warn) {
     status.className = warn ? 'warn' : '';
@@ -578,26 +686,55 @@
   function update() {
     const v = values();
     const hasName = Boolean(v.to);
-    const url = cardUrl(v);
-    setFrame(url);
+    setFrame(cardUrl(v));        // the preview always shows the latest words, saved or not
+    const url = sendUrl(v);
+    const ready = hasName && Boolean(url);
+    const dirty = isDirty(v);
     noteCount.textContent = String(v.note.length);
     photoWarn.hidden = !(photoInput.value.trim() && !v.photo);
-    rsvpWarn.hidden = !((waInput.value.trim() && !v.wa) || (mailInput.value.trim() && !v.mail));
+    rsvpWarn.hidden = !((replyBy === 'wa' && waInput.value.trim() && !v.wa) || (replyBy === 'mail' && mailInput.value.trim() && !v.mail));
+    waInput.hidden = replyBy !== 'wa';
+    mailInput.hidden = replyBy !== 'mail';
+    $('#rsvpHint').hidden = replyBy === 'none';
+    document.querySelectorAll('[data-reply]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.reply === replyBy)));
+    document.querySelectorAll('.picker').forEach(pk => pk.classList.toggle('has-value', Boolean(pk.querySelector('input').value)));
     addLineBtn.disabled = extrasBox.querySelectorAll('.extra-row').length >= MAX_EXTRA;
 
     toInput.setAttribute('aria-invalid', String(!hasName && toInput.dataset.touched === 'yes'));
-    linkField.disabled = !hasName;
-    linkField.value = hasName ? url : 'Add a name to create your link';
-    copyBtn.classList.toggle('is-off', !hasName);
-    copyBtn.setAttribute('aria-disabled', String(!hasName));
-    openLink.href = hasName ? url : '#';
-    openLink.setAttribute('aria-disabled', String(!hasName));
+    linkField.disabled = !ready;
+    linkField.value = ready ? url : !hasName ? 'Add a name to create your link' : 'Press "Create my card link" to get your link';
+    copyBtn.classList.toggle('is-off', !ready);
+    copyBtn.setAttribute('aria-disabled', String(!ready));
+    openLink.href = ready ? url : '#';
+    openLink.setAttribute('aria-disabled', String(!ready));
     const message = shareText(v) + '\n' + url;
-    waSend.href = hasName ? 'https://wa.me/?text=' + encodeURIComponent(message) : '#';
-    waSend.setAttribute('aria-disabled', String(!hasName));
-    sendPreview.hidden = !hasName;
+    waSend.href = ready ? 'https://wa.me/?text=' + encodeURIComponent(message) : '#';
+    waSend.setAttribute('aria-disabled', String(!ready));
+    sendPreview.hidden = !ready;
     sendText.textContent = message;
-    if (!hasName) setStatus('', '');
+    if (!hasName && !saved) setStatus('', '');
+
+    // Saving: "Create my card link" first, then "Save changes" whenever something changed.
+    saveRow.hidden = !shortLinks;
+    if (shortLinks) {
+      const label = saving ? 'Saving…' : !saved ? 'Create my card link' : dirty ? 'Save changes' : 'Saved';
+      saveCard.querySelector('span').textContent = label;
+      saveCard.disabled = saving || (saved && !dirty);
+      saveCard.hidden = Boolean(saved) && !dirty && !saving;   // nothing to save: keep the row quiet
+      saveCard.classList.toggle('is-dirty', dirty);
+      newCard.hidden = !saved;
+      saveHint.textContent = !saved
+        ? 'Your card gets a short link and QR code. You can still change the words later, and the same link and QR code will show the new version.'
+        : dirty
+          ? "You have changes that aren't saved yet. Save them so the card shows them. To make a card for someone else instead, choose Make another card."
+          : 'Change anything above, then save. The link and QR code stay the same.';
+    }
+    editBox.hidden = !saved;
+    // Until the card is saved there is nothing to send, so only "Create my card link" shows.
+    const locked = shortLinks && !saved;
+    $('#linkRow').hidden = locked;
+    $('#sendActions').hidden = locked;
+    editField.value = editUrl();
 
     document.querySelectorAll('.chip[data-msg]').forEach(c => {
       c.setAttribute('aria-pressed', String(c.dataset.msg === v.msg));
@@ -609,9 +746,8 @@
       b.setAttribute('aria-pressed', String(b.dataset.design === v.design));
     });
     themeBlock.hidden = v.design !== 'gift';
-    whenBox.hidden = v.design === 'gift';
-    qrBlock.hidden = !hasName || !window.RatoQR;
-    if (hasName) drawQR(url);
+    qrBlock.hidden = !ready || !window.RatoQR;
+    if (ready) drawQR(url);
   }
 
   // ----- QR code of the card link, drawn in the page (no outside service).
@@ -757,7 +893,8 @@
   copyBtn.addEventListener('click', async () => {
     const v = values();
     if (!v.to) return needName();
-    const url = cardUrl(v);
+    const url = sendUrl(v);
+    if (!url) return needSave();
     const label = copyBtn.querySelector('span');
     const icon = copyBtn.querySelector('use');
     try {
@@ -777,8 +914,27 @@
     }, 2000);
   });
   [openLink, waSend].forEach(l => l.addEventListener('click', (e) => {
-    if (!values().to) { e.preventDefault(); needName(); }
+    const v = values();
+    if (!v.to) { e.preventDefault(); needName(); }
+    else if (!sendUrl(v)) { e.preventDefault(); needSave(); }
   }));
+  function needSave() {
+    setStatus('i-info', 'Press "Create my card link" first. Then you can send it.', true);
+    saveCard.focus();
+  }
+  saveCard.addEventListener('click', saveNow);
+  newCard.addEventListener('click', () => {
+    saved = null; savedPayload = '';
+    history.replaceState(null, '', '/');
+    toInput.focus(); toInput.select();
+    setStatus('i-info', 'Your words are kept. Change the name, then create a new link for this person.');
+    update();
+  });
+  copyEdit.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(editUrl()); setStatus('i-check', 'Edit link copied. Keep it somewhere safe.'); }
+    catch (e) { editField.focus(); editField.select(); setStatus('i-info', 'Copy is blocked here. The edit link is selected, so press Ctrl+C (or Cmd+C).', true); }
+  });
+  editField.addEventListener('focus', () => editField.select());
 
   // Share: on phones and some laptops this opens the system share sheet (WhatsApp, Messages, email, ...).
   if (navigator.share) {
@@ -786,8 +942,9 @@
     shareBtn.addEventListener('click', async () => {
       const v = values();
       if (!v.to) return needName();
+      if (!sendUrl(v)) return needSave();
       try {
-        await navigator.share({ title: 'A Christmas card for ' + v.to, text: shareText(v), url: cardUrl(v) });
+        await navigator.share({ title: 'A Christmas card for ' + v.to, text: shareText(v), url: sendUrl(v) });
       } catch (e) { /* cancelled by the user */ }
     });
   }
@@ -883,33 +1040,101 @@
   resize();
   requestAnimationFrame(loop);
 
-  // Load the form from the address bar, so a link can be edited again.
-  const q = new URLSearchParams(location.search);
-  toInput.value = (q.get('to') || '').slice(0, MAX.to);
-  msgInput.value = (q.get('msg') || '').slice(0, MAX.msg);
-  fromInput.value = (q.get('from') || '').slice(0, MAX.from);
-  waInput.value = cleanWa(q.get('wa'));
-  mailInput.value = cleanMail(q.get('mail'));
-  noteInput.value = (q.get('note') || '').slice(0, MAX.note);
-  photoInput.value = cleanPhoto(q.get('photo'));
-  if (THEMES.includes(q.get('theme'))) theme = q.get('theme');
-  if (q.get('design') in DESIGNS) design = q.get('design');
-  if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '')) evDate.value = q.get('date');
-  if (/^([01]\d|2[0-3]):[0-5]\d$/.test(q.get('time') || '')) evTime.value = q.get('time');
   document.querySelectorAll('[data-theme]').forEach(b => {
     b.addEventListener('click', () => { theme = b.dataset.theme; update(); });
   });
-  for (let i = 1; i <= MAX_EXTRA; i++) {
-    const label = (q.get('l' + i) || '').slice(0, MAX.label);
-    const value = (q.get('v' + i) || '').slice(0, MAX.value);
-    if (label || value) addExtraRow(label, value);
+  document.querySelectorAll('[data-reply]').forEach(b => {
+    b.addEventListener('click', () => {
+      replyBy = b.dataset.reply;
+      update();
+      if (replyBy === 'wa') waInput.focus();
+      if (replyBy === 'mail') mailInput.focus();
+    });
+  });
+  // Browsers that draw their own date text (Chrome, Safari) get the "Choose a date" prompt; others keep theirs.
+  if (window.CSS && CSS.supports && CSS.supports('selector(::-webkit-datetime-edit)')) {
+    document.querySelectorAll('.picker').forEach(pk => pk.classList.add('overlay'));
   }
-  // If the link already has invitation lines, open the invitation section.
-  if (extrasBox.querySelector('.extra-row') || evDate.value) inviteOn.checked = true;
-  inviteBox.hidden = !inviteOn.checked;
+  [evDate, evTime].forEach(el => el.addEventListener('change', update));
+
+  // Fill the form from a set of card details (from the address bar, or a saved card).
+  function prefill(q) {
+    toInput.value = (q.get('to') || '').slice(0, MAX.to);
+    msgInput.value = (q.get('msg') || '').slice(0, MAX.msg);
+    fromInput.value = (q.get('from') || '').slice(0, MAX.from);
+    waInput.value = cleanWa(q.get('wa'));
+    mailInput.value = cleanMail(q.get('mail'));
+    noteInput.value = (q.get('note') || '').slice(0, MAX.note);
+    photoInput.value = cleanPhoto(q.get('photo'));
+    theme = THEMES.includes(q.get('theme')) ? q.get('theme') : 'classic';
+    if (q.get('design') in DESIGNS) design = q.get('design');
+    evDate.value = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '') ? q.get('date') : '';
+    evTime.value = /^([01]\d|2[0-3]):[0-5]\d$/.test(q.get('time') || '') ? q.get('time') : '';
+    extrasBox.querySelectorAll('.extra-row').forEach(r => r.remove());
+    for (let i = 1; i <= MAX_EXTRA; i++) {
+      const label = (q.get('l' + i) || '').slice(0, MAX.label);
+      const value = (q.get('v' + i) || '').slice(0, MAX.value);
+      if (label || value) addExtraRow(label, value);
+    }
+    // If the card already has invitation details, open the invitation section.
+    inviteOn.checked = Boolean(extrasBox.querySelector('.extra-row') || evDate.value);
+    inviteBox.hidden = !inviteOn.checked;
+    replyBy = waInput.value ? 'wa' : mailInput.value ? 'mail' : 'none';
+    if (replyBy !== 'none') inviteOn.checked = true;
+    inviteBox.hidden = !inviteOn.checked;
+    if (inviteOn.checked || photoInput.value) $('#more').open = true;
+  }
+
+  const startQuery = new URLSearchParams(location.search);
+  const editId = startQuery.get('edit');
+  const editKey = location.hash.slice(1);
+  if (!editId) prefill(startQuery);
   $('#replay').addEventListener('click', () => { if (frame.src) frame.src = frame.src; });
-  if (inviteOn.checked || waInput.value || mailInput.value || photoInput.value) $('#more').open = true;
+
+  // "See your card" button on phones: shown while the preview is off screen and nobody is typing.
+  const peekBtn = $('#peekBtn'), previewBox = $('.preview');
+  let previewInView = false, typing = false;
+  const showPeek = () => { peekBtn.hidden = previewInView || typing; };
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => { previewInView = e.isIntersecting; showPeek(); }, { threshold: 0.15 }).observe(previewBox);
+  }
+  document.addEventListener('focusin', e => { typing = e.target.matches('input, textarea'); showPeek(); });
+  document.addEventListener('focusout', () => { typing = false; setTimeout(showPeek, 150); });
+  peekBtn.addEventListener('click', e => {
+    e.preventDefault();
+    previewBox.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
   update();
+
+  // Does this site save cards? If so, switch to short links (and load a card opened with its edit link).
+  (async function startShortLinks() {
+    try {
+      const ping = await fetch('/api/cards', { headers: { Accept: 'application/json' } });
+      const info = await ping.json();
+      if (!ping.ok || !info.enabled) throw new Error('off');
+      shortLinks = true;
+    } catch (e) {
+      if (editId) setStatus('i-info', "This site can't open saved cards right now. Try again later.", true);
+      update();
+      return;
+    }
+    if (editId && editKey) {
+      try {
+        const res = await fetch('/api/cards?id=' + encodeURIComponent(editId));
+        const card = await res.json();
+        if (!res.ok) throw new Error(card.error || 'This card could not be opened.');
+        prefill(new URLSearchParams(card.params));
+        design = card.design;
+        saved = { id: editId, key: editKey, url: location.origin + '/c/' + editId };
+        savedPayload = payload(values());
+        setStatus('i-check', 'Your card is open. Change anything, then press Save changes.');
+      } catch (e) {
+        history.replaceState(null, '', '/');
+        setStatus('i-info', e.message, true);
+      }
+    }
+    update();
+  })();
 })();
 </script>
 </body>

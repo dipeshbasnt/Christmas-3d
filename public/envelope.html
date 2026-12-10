@@ -41,6 +41,10 @@
   .corner { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 14px 16px; }
   .corner-btn { font: 400 .85rem var(--sans); color: var(--ivory); background: rgba(8, 34, 25, .72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
   .corner-btn:hover { background: rgba(255, 255, 255, .12); }
+  .corner-btn { display: inline-flex; align-items: center; gap: 6px; }
+  .corner-btn svg { width: 18px; height: 18px; flex: none; }
+  .corner-btn[aria-pressed="true"] { border-color: rgba(232, 199, 126, .75); color: #f3dc9e; }
+  .skip-btn { margin-right: auto; }
   .corner-btn:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
   .corner-btn:disabled { opacity: .6; cursor: default; }
 
@@ -194,7 +198,9 @@
   .rsvp-btns button:first-child { background: var(--velvet); color: var(--ivory); }
   .rsvp-btns button:hover, .rsvp-btns button:focus-visible { background: var(--velvet-deep); color: var(--ivory); outline: none; box-shadow: 0 0 0 3px rgba(212, 166, 74, .55); }
   .rsvp-hint { margin: 10px 0 0; font-size: .78rem; color: var(--ink-soft); }
-  .actions { display: flex; justify-content: center; gap: 22px; margin-top: 14px; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin-top: 14px; }
+  a.act { display: inline-flex; align-items: center; }
+  .act[hidden] { display: none; }
   .act { font: 500 .9rem var(--sans); color: var(--ink-soft); background: none; border: 0; padding: 8px 4px; min-height: 44px; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(212, 166, 74, .8); text-underline-offset: 4px; }
   .act:hover, .act:focus-visible { color: var(--velvet); outline: none; }
 
@@ -233,9 +239,10 @@
   .flyby { position: fixed; left: 0; top: 30vh; z-index: 6; width: 330px; height: 110px; pointer-events: none; animation: flyby 3s cubic-bezier(.4, 0, .2, 1) both; }
   .flyby .sleigh-inner { transform: scale(1.15); }
   @keyframes flyby { from { transform: translateX(-380px); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } to { transform: translateX(calc(100vw + 380px)); opacity: 0; } }
-  .santa { position: absolute; top: -40px; right: 14px; width: 84px; height: 92px; pointer-events: none; z-index: 3; transform-origin: 50% 90%; animation: santaTurn 4.5s ease-in-out infinite; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); }
+  .santa { position: absolute; top: -40px; right: 14px; width: 84px; height: 92px; pointer-events: none; z-index: 3; transform-origin: 50% 90%; backface-visibility: hidden; animation: santaTurn 4.5s ease-in-out infinite; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); }
   .santa svg { width: 100%; height: 100%; display: block; overflow: visible; }
-  @keyframes santaTurn { 0%, 100% { transform: perspective(400px) rotateY(-16deg) rotateZ(-3deg); } 50% { transform: perspective(400px) rotateY(16deg) rotateZ(3deg) translateY(-5px); } }
+  /* Santa stays a little in front of the card (translateZ) so the card's 3D turn never slices through him. */
+  @keyframes santaTurn { 0%, 100% { transform: translateZ(24px) rotate(-5deg); } 50% { transform: translateZ(24px) rotate(5deg) translateY(-4px); } }
   .holly { position: absolute; left: 14px; bottom: 12px; width: 54px; height: 40px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
   .calm .sleigh, .calm .flyby { display: none; }
   @media (max-width: 480px) {
@@ -302,10 +309,15 @@
   </div></div>
 </template>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ic-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ic-calm" viewBox="0 0 24 24"><path d="M3 12c2.5-3 4.5-3 7 0s4.5 3 7 0 3.5-2 4-1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
 <div class="corner">
-  <button class="corner-btn" id="skip" type="button">Skip</button>
-  <button class="corner-btn" id="bellsBtn" type="button" aria-pressed="true">Hush the bells</button>
-  <button class="corner-btn" id="calmBtn" type="button" aria-pressed="false">Gentler motion</button>
+  <button class="corner-btn skip-btn" id="skip" type="button">Skip</button>
+  <button class="corner-btn" id="bellsBtn" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#ic-sound"/></svg><span>Music</span></button>
+  <button class="corner-btn" id="calmBtn" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-calm"/></svg><span>Less motion</span></button>
 </div>
 
 <main class="stage" id="stage">
@@ -416,6 +428,7 @@
     <div class="actions rv" style="--i:7">
       <button class="act" id="cal" type="button" hidden>Add to calendar</button>
       <button class="act" id="share" type="button">Share</button>
+      <a class="act" id="makeOwn" href="/">Make your own card</a>
     </div>
   </article>
   </div>
@@ -434,7 +447,8 @@
   const el = (tag, text) => { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; };
 
   // ----- Read the card from the link. Values are length-limited and only ever shown as text.
-  const params = new URLSearchParams(location.search);
+  // A card at a short address (/c/...) gets its details from the server; otherwise from the link.
+  const params = new URLSearchParams(window.RATO_CARD || location.search);
   const clean = (v, max) => (v || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max);
   const MAX = { name: 30, msg: 80, from: 30, note: 240, label: 20, value: 60 };
   const WISH = 'Wishing you warmth, a little light in the dark, and a season that feels like home.';
@@ -569,17 +583,18 @@
   function setCalm(on) {
     document.body.classList.toggle('calm', on);
     calmBtn.setAttribute('aria-pressed', String(on));
-    calmBtn.textContent = on ? 'Full motion' : 'Gentler motion';
     if (on) ['--rx', '--ry', '--sx'].forEach(v => $('#invite').style.removeProperty(v));
   }
   calmBtn.addEventListener('click', () => setCalm(!isCalm()));
+  // Inside the card maker's preview, the "Make your own card" link would only open the maker inside itself.
+  if (window.top !== window.self) document.getElementById('makeOwn').hidden = true;
 
   // ----- Bells: start on the first tap (browsers block sound before that) and fade in.
   const bells = $('#bells'), bellsBtn = $('#bellsBtn');
   let bellsOn = true, bellsUnavailable = false, fadeTimer = null;
   function setBellsLabel() {
     bellsBtn.setAttribute('aria-pressed', String(bellsOn));
-    bellsBtn.textContent = bellsOn ? 'Hush the bells' : 'Play the bells';
+    bellsBtn.querySelector('use').setAttribute('href', bellsOn ? '#ic-sound' : '#ic-mute');
   }
   function startBells() {
     if (!bellsOn || bellsUnavailable) return;
@@ -598,7 +613,7 @@
     bellsOn = false; setBellsLabel();
     const retry = e => {
       document.removeEventListener('click', retry, true);
-      if (e.target === bellsBtn || bellsUnavailable) return;
+      if (bellsBtn.contains(e.target) || bellsUnavailable) return;
       bellsOn = true; setBellsLabel(); startBells();
     };
     document.addEventListener('click', retry, true);
@@ -607,7 +622,7 @@
     bellsOn = !bellsOn; setBellsLabel();
     if (bellsOn) { if (opened) startBells(); } else bells.pause();
   });
-  bells.addEventListener('error', () => { bellsUnavailable = true; bellsBtn.disabled = true; bellsBtn.textContent = 'Music unavailable'; });
+  bells.addEventListener('error', () => { bellsUnavailable = true; bellsBtn.disabled = true; bellsBtn.querySelector('span').textContent = 'No music'; });
 
   function say(text) { toast.textContent = text; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), 2800); }
 

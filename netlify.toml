@@ -4,6 +4,7 @@
 [build]
   publish = "public"
   edge_functions = "netlify/edge-functions"
+  functions = "netlify/functions"
 
 # Old addresses keep working.
 [[redirects]]
@@ -51,6 +52,10 @@
     X-Robots-Tag = "noindex"
 [[headers]]
   for = "/globe"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/c/*"
   [headers.values]
     X-Robots-Tag = "noindex"
 

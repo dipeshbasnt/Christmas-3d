@@ -5,7 +5,7 @@
   "description": "Animated Christmas cards (gift box, sealed envelope, snow globe) with a card maker, by Rato Panda Digitals.",
   "type": "module",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",

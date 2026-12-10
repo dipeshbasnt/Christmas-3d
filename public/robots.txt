@@ -3,3 +3,5 @@ Allow: /
 Disallow: /gift
 Disallow: /envelope
 Disallow: /globe
+Disallow: /c/
+Disallow: /api/

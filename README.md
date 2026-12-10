@@ -5,13 +5,36 @@ Animated Christmas cards that open like the real thing, plus a card maker for se
 | Address | What it is |
 |---|---|
 | `/` | Card maker: pick a style, write the card, then send it as a link, a WhatsApp message or a printable QR card |
+| `/c/k7x2mpq` | A saved card at its short link (the style comes from the card) |
 | `/gift` | Gift box: the ribbon unties, the lid lifts and the card rises out |
 | `/envelope` | Sealed envelope: the wax seal breaks and the invitation slides out |
 | `/globe` | Snow globe: shake it and the card rises out of the glass |
 
 Every card has a 3D pop-up scene, a Christmas countdown, music, optional RSVP (WhatsApp or email) and "Add to calendar" for invitations.
 
-Nothing is stored on a server. Everything on a card (names, message, details) travels inside its link.
+## Short, editable links (dynamic QR)
+
+When the site has a database, the maker saves each card and gives it a short link such as `/c/k7x2mpq`. The QR code and WhatsApp message use that short link:
+
+- The QR code stays simple, so it scans easily even when printed small.
+- The link looks tidy, and names aren't visible in it.
+- The sender gets a **private edit link** (`/?edit=k7x2mpq#…`). Opening it later loads the card back into the maker. **Save changes** updates the card, and the link and printed QR code you already sent show the new version.
+- Cards are kept for about 13 months after their last change.
+- Each visitor can create 20 cards and make 120 changes per hour.
+
+Without a database (for example on Netlify Drop), the maker falls back to full links that carry the whole card, exactly as before. Those links keep working forever, with nothing stored.
+
+### Set up the database (free)
+
+The database is [Upstash Redis](https://upstash.com/pricing/redis). The free plan gives 256 MB and 500,000 operations a month, which is plenty for many thousands of cards.
+
+**On Vercel:** open your project, go to **Storage**, choose **Create Database**, then **Upstash** (Redis), and connect it to this project. Vercel adds the settings (`KV_REST_API_URL` and `KV_REST_API_TOKEN`) for you. **Redeploy** once so the site picks them up.
+
+**On Netlify:** create a free Redis database at console.upstash.com. Copy its **REST URL** and **REST token**. In Netlify, go to **Site configuration**, then **Environment variables**, and add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Then redeploy.
+
+**On your computer:** `npm run dev` keeps short links in memory, and they're lost when it stops. To use your real database locally, copy `.env.example` to `.env` and fill it in. `.env` is never committed.
+
+To check it's working, open `https://your-site/api/cards`. It should say `{"enabled":true}`.
 
 ## Project layout
 
@@ -22,6 +45,9 @@ public/                  The website (plain HTML, CSS and JavaScript, no build s
   404.html
   assets/                Fonts, music, scripts, icons and link-preview pictures
 lib/og.js                Builds each link's preview (title, text and picture)
+lib/cards.js             Saves cards for short links, checks edit keys, limits abuse
+api/cards.js             Vercel: the /api/cards endpoint
+netlify/functions/       Netlify: the same endpoint
 netlify/edge-functions/  Netlify: adds the personal preview to each shared link
 middleware.js            Vercel: the same, for Vercel
 netlify.toml             Netlify settings: short addresses, redirects, security headers
@@ -33,7 +59,7 @@ tests/                   Automated checks (npm test)
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org) 18 or newer. There is nothing to install.
+You need [Node.js](https://nodejs.org) 20 or newer. There is nothing to install.
 
 ```bash
 npm run dev
@@ -101,8 +127,10 @@ The card maker also sends the link with a short message ("🎄 Sarah, I made you
 
 ## Privacy and safety
 
-- No database, no accounts and no tracking. A card's words live only in its link.
-- A WhatsApp number or email for RSVPs also travels in the link. The card maker tells senders this.
+- No accounts and no tracking. Saved cards hold only what the sender typed. No opens, scans or visitor details are recorded.
+- Only someone with the private edit link can change a card. The site stores a fingerprint (hash) of the edit key, never the key itself, and the key sits after `#` so it's never sent to the server in the address.
+- To limit abuse, each visitor's address is turned into a one-way hash and counted for one hour, then forgotten.
+- With full links (no database), a card's words and any RSVP number or email travel in the link itself.
 - Names are cleaned before they go into a preview, and pages show them as plain text only.
 - Security headers (in `netlify.toml` and `vercel.json`): a content security policy, `Referrer-Policy: no-referrer` (so names in a link aren't passed to other sites), `nosniff`, and `noindex` on card pages so personal cards stay out of search results.
 

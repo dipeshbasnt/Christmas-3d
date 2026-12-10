@@ -6,11 +6,18 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildMeta, injectMeta } from '../lib/og.js';
+import { handleCardsApi, renderShortCard, storeFromEnv, memoryStore } from '../lib/cards.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pub = path.join(root, 'public');
 const vercel = JSON.parse(await fs.readFile(path.join(root, 'vercel.json'), 'utf8'));
 const PORT = Number(process.env.PORT) || 8080;
+
+// Short links: a real Upstash database if its details are set (for example in .env),
+// otherwise a temporary one in memory that is emptied when the server stops.
+try { process.loadEnvFile(path.join(root, '.env')); } catch {}
+const realStore = storeFromEnv(name => process.env[name]);
+const store = realStore || memoryStore();
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -53,6 +60,21 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
 
+  if (p === '/api/cards') {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const request = new Request(url, { method: req.method, headers: req.headers, body: chunks.length ? Buffer.concat(chunks) : undefined });
+    return send(res, await handleCardsApi(request, store, req.socket.remoteAddress));
+  }
+  if (p.startsWith('/c/')) {
+    const page = async name => {
+      const f = await resolveFile(name);
+      const html = await fs.readFile(f || path.join(pub, '404.html'), 'utf8');
+      return new Response(injectMeta(html, buildMeta(new URL(name, url))), { headers: headersFor(name) });
+    };
+    return send(res, await renderShortCard(new Request(url), store, page));
+  }
+
   const file = await resolveFile(p);
   const headers = headersFor(p);
   if (!file) {
@@ -67,4 +89,12 @@ const server = http.createServer(async (req, res) => {
   res.end(body);
 });
 
-server.listen(PORT, () => console.log('Christmas cards running at http://localhost:' + PORT));
+async function send(res, response) {
+  res.writeHead(response.status, Object.fromEntries(response.headers));
+  res.end(Buffer.from(await response.arrayBuffer()));
+}
+
+server.listen(PORT, () => {
+  console.log('Christmas cards running at http://localhost:' + PORT);
+  console.log(realStore ? 'Short links: saved in your Upstash database' : 'Short links: kept in memory (lost when the server stops)');
+});
