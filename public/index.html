@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send a Christmas card | Rato Panda Digitals</title>
+<meta name="description" content="Write a personal Christmas card and share the link.">
+<meta name="theme-color" content="#0f2219">
+<!--og:start-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rato Panda Digitals">
+<meta property="og:title" content="Send a Christmas card that opens like a real one">
+<meta property="og:description" content="Choose a gift box, a sealed envelope or a snow globe. Write a few words and share the link.">
+<meta property="og:image" content="/assets/og/og-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!--og:end-->
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+  /* Same tokens as the card, so the sender's page and the card feel like one piece. */
+  :root {
+    --night: #0f2219;
+    --paper: #f3e5c6;
+    --ember: #b23e2b;
+    --gold: #e4b248;
+    --frost: #b7d3cb;
+    --font-display: "Cormorant Garamond", "Palatino Linotype", Palatino, Georgia, serif;
+    --font-text: "Jost", "Helvetica Neue", Arial, sans-serif;
+    --r: 18px;
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(120% 70% at 50% 0%, #1d3d2e 0%, var(--night) 60%, #08130e 100%) var(--night);
+    color: var(--paper);
+    font-family: var(--font-text);
+    font-weight: 400;
+    padding: 32px 20px 48px;
+    overflow-x: hidden;
+  }
+  noscript p { text-align: center; padding: 40px 20px; font-size: 1.1rem; }
+
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+
+  h1 { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: clamp(2.2rem, 6vw, 3rem); line-height: 1.05; margin: 0 0 8px; color: var(--gold); }
+  .lede { color: var(--frost); margin: 0 0 28px; font-size: 1.05rem; }
+
+  form { display: grid; gap: 22px; }
+  label, .link-label { display: block; font-size: 0.95rem; color: var(--frost); margin-bottom: 6px; }
+  .req { font-size: 0.8rem; color: rgba(183, 211, 203, 0.7); margin-left: 6px; }
+  input[type="text"], input[type="tel"], input[type="email"], input[type="url"], input[type="date"], input[type="time"], textarea {
+    width: 100%; padding: 12px 14px;
+    font: inherit; font-size: 1.05rem; color: var(--paper);
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(183, 211, 203, 0.3); border-radius: 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  input[type="date"], input[type="time"] { color-scheme: dark; min-height: 48px; }
+  textarea { resize: vertical; min-height: 6em; font-size: 1.02rem; line-height: 1.5; }
+  input::placeholder, textarea::placeholder { color: rgba(245, 238, 220, 0.4); }
+  input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(228, 178, 72, 0.25); }
+  input[aria-invalid="true"] { border-color: var(--ember); box-shadow: 0 0 0 3px rgba(178, 62, 43, 0.3); }
+  .hint { font-size: 0.85rem; color: rgba(183, 211, 203, 0.8); margin: 6px 0 0; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    font: inherit; font-size: 0.92rem; color: var(--paper);
+    background: transparent; border: 1px solid rgba(183, 211, 203, 0.35); border-radius: 999px;
+    padding: 7px 14px; cursor: pointer; transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .chip:hover { border-color: var(--gold); }
+  .chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--night); }
+  .chip:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  /* Buttons with icons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: inherit; font-size: 1rem; font-weight: 500; text-decoration: none;
+    padding: 11px 20px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--gold); background: var(--gold); color: var(--night);
+    transition: filter 0.2s ease, transform 0.2s ease;
+  }
+  .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn.ghost { background: transparent; color: var(--gold); }
+  .btn[hidden] { display: none; }
+  .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  /* The link, shown as a normal field with a copy button */
+  .link-row {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(183, 211, 203, 0.3);
+    border-radius: 12px; padding: 6px 6px 6px 14px;
+  }
+  .link-row svg.lock { width: 16px; height: 16px; flex: none; color: var(--frost); }
+  #linkField {
+    flex: 1; min-width: 0; background: transparent; border: 0; padding: 8px 0;
+    font: inherit; font-size: 0.92rem; color: var(--paper);
+    text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
+  }
+  #linkField:focus { outline: none; }
+  #linkField:disabled { color: rgba(183, 211, 203, 0.7); font-style: italic; }
+  .icon-btn {
+    flex: none; display: inline-flex; align-items: center; gap: 6px;
+    font: inherit; font-size: 0.88rem; color: var(--night); background: var(--gold);
+    border: 0; border-radius: 9px; padding: 8px 12px; cursor: pointer;
+  }
+  .icon-btn.is-off { background: rgba(183, 211, 203, 0.25); color: rgba(183, 211, 203, 0.8); }
+  .icon-btn svg { width: 16px; height: 16px; }
+  #status { font-size: 0.95rem; color: var(--frost); min-height: 1.4em; margin: 8px 0 0; display: flex; align-items: center; gap: 6px; }
+  #status svg { width: 16px; height: 16px; color: var(--gold); flex: none; }
+  #status.warn { color: #f0b19f; }
+
+  /* Invitation switch and lines */
+  .switch { display: flex; align-items: center; gap: 12px; cursor: pointer; color: var(--paper); font-size: 1rem; margin: 0; }
+  .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .switch .track { flex: none; width: 46px; height: 26px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(183, 211, 203, 0.35); position: relative; transition: background 0.2s ease; }
+  .switch .knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--frost); transition: transform 0.25s var(--ease-out), background 0.2s ease; }
+  .switch input:checked + .track { background: var(--gold); border-color: var(--gold); }
+  .switch input:checked + .track .knob { transform: translateX(20px); background: var(--night); }
+  .switch input:focus-visible + .track { outline: 2px solid var(--gold); outline-offset: 3px; }
+  #inviteBox { display: grid; gap: 10px; }
+  #inviteBox[hidden] { display: none; }
+  #inviteBox .chips { margin: 0; }
+  .extra-row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .extra-row input { padding: 10px 12px; font-size: 0.98rem; }
+  .x-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; padding: 0; cursor: pointer;
+    background: transparent; color: var(--frost); border: 1px solid rgba(183, 211, 203, 0.35); border-radius: 10px;
+  }
+  .x-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .x-btn svg { width: 16px; height: 16px; }
+  .add-line { margin: 10px 0 0; }
+  .add-line[disabled] { opacity: 0.45; cursor: not-allowed; }
+  .add-line svg { width: 16px; height: 16px; }
+  @media (max-width: 480px) { .extra-row { grid-template-columns: 1fr auto; } .extra-row .ex-wide { grid-column: 1 / -1; grid-row: 2; } }
+
+  /* Corner button for snow */
+  .corner-btn {
+    position: fixed; top: 12px; right: 12px; z-index: 10;
+    font: inherit; font-size: 0.85rem; color: var(--frost);
+    background: rgba(15, 34, 25, 0.7); border: 1px solid rgba(183, 211, 203, 0.35); border-radius: 999px;
+    padding: 6px 12px; cursor: pointer;
+  }
+  .corner-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .warn-text { color: #f0b19f; }
+  .sub-label { margin-top: 10px; }
+  .qr-block { padding-top: 6px; }
+  .qr-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  #qrCanvas { width: 160px; height: 160px; border-radius: 10px; background: #fff; image-rendering: pixelated; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6); }
+  .qr-side { flex: 1 1 180px; display: grid; gap: 10px; justify-items: start; }
+  .qr-side .hint { margin: 0; }
+  .when-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .when-row .when-hint { grid-column: 1 / -1; margin: 0; }
+  .swatch { display: inline-flex; align-items: center; gap: 8px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255, 255, 255, 0.4); }
+  .dot-classic { background: linear-gradient(160deg, #2a6e4a, #1f5a3c); }
+  .dot-red { background: linear-gradient(160deg, #b23e2b, #8f1d2b); }
+  .dot-midnight { background: linear-gradient(160deg, #2c3f6b, #1d2b4a); }
+  .send-preview { display: grid; gap: 6px; }
+  .send-preview[hidden] { display: none; }
+  .send-preview .link-label { margin: 0; }
+  .bubble { margin: 0; max-width: 34em; padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: #1f4d3a; color: var(--paper); font-size: .95rem; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+  .powered-foot { max-width: 1080px; margin: 40px auto 0; text-align: center; font-size: 0.85rem; color: var(--frost); }
+  .powered-foot strong { font-weight: 500; color: var(--paper); }
+  .preview { position: sticky; top: 24px; }
+  .preview-label { font-size: 0.9rem; color: var(--frost); margin: 0 0 10px; }
+  .preview-frame {
+    width: 100%; height: 680px; border: 0; display: block;
+    border-radius: var(--r); background: var(--night);
+    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(228, 178, 72, 0.25);
+  }
+  @media (max-width: 860px) { .preview { position: static; } .preview-frame { height: 560px; } }
+
+  /* Steps */
+  .brand { margin: 0 0 10px; font-size: .9rem; letter-spacing: .02em; color: var(--frost); }
+  h1 { color: var(--paper); }
+  .step { display: grid; gap: 18px; min-width: 0; padding: 22px 20px; border-radius: var(--r); background: rgba(0, 0, 0, .2); border: 1px solid rgba(183, 211, 203, .14); }
+  .step h2 { display: flex; align-items: center; gap: 12px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.55rem; line-height: 1.1; color: var(--paper); }
+  .num { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--gold); font: 500 .95rem var(--font-text); color: var(--gold); }
+  .opt { font: 400 .85rem var(--font-text); color: rgba(183, 211, 203, .75); }
+  .styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .style-tile { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 16px 10px 14px; border-radius: 14px; border: 1px solid rgba(183, 211, 203, .3); background: rgba(0, 0, 0, .2); color: var(--paper); font: inherit; text-align: center; cursor: pointer; transition: border-color .2s ease, background .2s ease, transform .2s ease; }
+  .style-tile:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .style-tile[aria-pressed="true"] { border-color: var(--gold); background: rgba(228, 178, 72, .1); box-shadow: inset 0 0 0 1px var(--gold); }
+  .tile-art { width: 80px; height: 64px; }
+  .tile-name { font-family: var(--font-display); font-weight: 600; font-size: 1.22rem; line-height: 1.1; }
+  .tile-desc { font-size: .82rem; line-height: 1.4; color: var(--frost); }
+  @media (max-width: 520px) {
+    .styles { grid-template-columns: 1fr; }
+    .style-tile { grid-template-columns: 70px 1fr; justify-items: start; text-align: left; column-gap: 14px; row-gap: 2px; padding: 12px 14px; }
+    .tile-art { grid-row: span 2; width: 70px; height: 56px; }
+  }
+  .more summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1px dashed rgba(183, 211, 203, .4); color: var(--paper); }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary::before { content: "+"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: var(--night); font-weight: 600; }
+  .more[open] summary::before { content: "\2212"; }
+  .more summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .more-body { display: grid; gap: 22px; padding-top: 18px; }
+  .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .preview-head .preview-label { margin: 0; }
+  .preview-head .chip { margin: 0; }
+</style>
+</head>
+<body>
+
+<noscript><p>This page needs JavaScript to make the card link. Please enable it and reload.</p></noscript>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<button type="button" class="corner-btn" id="snowBtn" aria-pressed="true">Snow: on</button>
+
+<!-- Icon set: plain outline icons, drawn once and reused -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 19.5l1.3-4A8 8 0 1 1 8.6 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<main class="wrap">
+  <section aria-labelledby="title">
+    <p class="brand">Rato Panda Digitals</p>
+    <h1 id="title">Send a Christmas card that opens like a real one</h1>
+    <p class="lede">Pick how it opens, write a few words, and send the link. It takes about a minute.</p>
+
+    <form id="maker" autocomplete="off">
+      <section class="step" aria-labelledby="step1">
+        <h2 id="step1"><span class="num" aria-hidden="true">1</span>Choose how it opens</h2>
+        <div class="styles" role="radiogroup" aria-labelledby="step1">
+          <button type="button" class="style-tile" data-design="gift" aria-pressed="true">
+            <svg class="tile-art" viewBox="0 0 80 64" aria-hidden="true">
+              <path d="M14 30 L40 40 L66 30 L66 56 L40 64 L14 56Z" fill="#1f5a3c"/><path d="M40 40 L66 30 L66 56 L40 64Z" fill="#143c28"/>
+              <path d="M10 24 L40 13 L70 24 L40 35Z" fill="#2a6e4a"/><path d="M10 24 L40 35 L40 41 L10 30Z" fill="#1f5a3c"/><path d="M40 35 L70 24 L70 30 L40 41Z" fill="#143c28"/>
+              <path d="M36 37 L44 37 L44 63 L36 61Z M24 19 L30 16.5 L56 28 L50 30.5Z" fill="#c8323b"/><path d="M50 18 L56 20 L30 31 L24 29Z" fill="#c8323b"/>
+              <path d="M40 22 C30 8 20 12 26 20 Z M40 22 C50 8 60 12 54 20 Z" fill="#e5525a"/><circle cx="40" cy="21" r="3.5" fill="#b3262e"/>
+            </svg>
+            <span class="tile-name">Gift box</span>
+            <span class="tile-desc">Untie the ribbon and lift the lid. Lovely for greetings.</span>
+          </button>
+          <button type="button" class="style-tile" data-design="envelope" aria-pressed="false">
+            <svg class="tile-art" viewBox="0 0 80 64" aria-hidden="true">
+              <rect x="8" y="14" width="64" height="42" rx="4" fill="#7a1426"/><path d="M8 18 L40 38 L72 18 L72 52 Q72 56 68 56 L12 56 Q8 56 8 52Z" fill="#93203a"/>
+              <path d="M8 18 Q8 14 12 14 L68 14 Q72 14 72 18 L40 40Z" fill="#a2253f"/><circle cx="40" cy="38" r="8" fill="#d4a64a"/><circle cx="40" cy="38" r="5" fill="none" stroke="#94691f" stroke-width="1"/>
+            </svg>
+            <span class="tile-name">Sealed envelope</span>
+            <span class="tile-desc">Break the wax seal. Made for invitations.</span>
+          </button>
+          <button type="button" class="style-tile" data-design="globe" aria-pressed="false">
+            <svg class="tile-art" viewBox="0 0 80 64" aria-hidden="true">
+              <circle cx="40" cy="28" r="23" fill="#1d2f57"/><path d="M18 34 Q40 26 62 34 Q60 44 52 48 L28 48 Q20 44 18 34Z" fill="#eef4f7"/>
+              <rect x="34" y="26" width="12" height="9" fill="#7a1426"/><path d="M32 27 L40 20 L48 27Z" fill="#fff"/><rect x="37" y="29" width="3" height="3" fill="#f0c060"/>
+              <circle cx="30" cy="16" r="1.2" fill="#fff"/><circle cx="50" cy="14" r="1" fill="#fff"/><circle cx="46" cy="22" r="1" fill="#fff"/>
+              <ellipse cx="32" cy="15" rx="7" ry="4" fill="#fff" opacity=".25"/><path d="M22 48 L58 48 L62 60 L18 60Z" fill="#6a3d20"/>
+            </svg>
+            <span class="tile-name">Snow globe</span>
+            <span class="tile-desc">Shake the globe and watch the snow swirl.</span>
+          </button>
+        </div>
+        <div id="themeBlock">
+          <p class="link-label" id="themeLabel">Wrapping paper</p>
+          <div class="chips" role="radiogroup" aria-labelledby="themeLabel">
+            <button type="button" class="chip swatch" data-theme="classic" aria-pressed="true"><span class="dot dot-classic" aria-hidden="true"></span>Classic green</button>
+            <button type="button" class="chip swatch" data-theme="red" aria-pressed="false"><span class="dot dot-red" aria-hidden="true"></span>Red velvet</button>
+            <button type="button" class="chip swatch" data-theme="midnight" aria-pressed="false"><span class="dot dot-midnight" aria-hidden="true"></span>Midnight</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" aria-labelledby="step2">
+        <h2 id="step2"><span class="num" aria-hidden="true">2</span>Write your card</h2>
+        <div>
+          <label for="to">Who is it for?<span class="req">required</span></label>
+          <input id="to" type="text" maxlength="30" placeholder="Sarah" required aria-describedby="toHint">
+          <p class="hint" id="toHint">The card opens with this name.</p>
+        </div>
+        <div>
+          <label for="msg">Headline</label>
+          <input id="msg" type="text" maxlength="80" placeholder="Merry Christmas">
+          <div class="chips" role="group" aria-label="Headline ideas">
+            <button type="button" class="chip" data-msg="Merry Christmas" aria-pressed="false">Merry Christmas</button>
+            <button type="button" class="chip" data-msg="Happy Holidays" aria-pressed="false">Happy Holidays</button>
+            <button type="button" class="chip" data-msg="Season's Greetings" aria-pressed="false">Season's Greetings</button>
+            <button type="button" class="chip" data-msg="Christmas Eve dinner" aria-pressed="false">Christmas Eve dinner</button>
+            <button type="button" class="chip" data-msg="Happy New Year" aria-pressed="false">Happy New Year</button>
+          </div>
+        </div>
+        <div>
+          <label for="note">Your message (optional)</label>
+          <textarea id="note" maxlength="240" rows="3" placeholder="Leave it blank for a warm standard wish, or write your own." aria-describedby="noteHint"></textarea>
+          <p class="hint" id="noteHint"><span id="noteCount">0</span> / 240 characters</p>
+        </div>
+        <div>
+          <label for="from">From</label>
+          <input id="from" type="text" maxlength="30" placeholder="Your name" aria-describedby="fromHint">
+          <p class="hint" id="fromHint">Signed "With love, [your name]".</p>
+        </div>
+      </section>
+
+      <section class="step" aria-labelledby="step3">
+        <h2 id="step3"><span class="num" aria-hidden="true">3</span>Extras <span class="opt">optional</span></h2>
+        <details class="more" id="more">
+          <summary>Add a photo, replies, or party details</summary>
+          <div class="more-body">
+            <div>
+              <label class="switch">
+                <input type="checkbox" id="inviteOn" role="switch" aria-controls="inviteBox">
+                <span class="track" aria-hidden="true"><span class="knob"></span></span>
+                <span>It's an invitation (party, dinner or call)</span>
+              </label>
+            </div>
+            <div id="inviteBox" hidden>
+              <div class="when-row" id="whenBox" hidden>
+                <div>
+                  <label for="evDate">Date</label>
+                  <input id="evDate" type="date">
+                </div>
+                <div>
+                  <label for="evTime">Time</label>
+                  <input id="evTime" type="time">
+                </div>
+                <p class="hint when-hint">With a date, guests can add it to their calendar.</p>
+              </div>
+              <p class="link-label" id="extrasLabel">Details (up to 4 lines)</p>
+              <div class="chips" role="group" aria-label="Quick labels">
+                <button type="button" class="chip" data-label="Place">Place</button>
+                <button type="button" class="chip" data-label="Dress code">Dress code</button>
+                <button type="button" class="chip" data-label="Dinner at">Dinner at</button>
+                <button type="button" class="chip" data-label="Party">Party</button>
+                <button type="button" class="chip" data-label="Call at">Call at</button>
+                <button type="button" class="chip" data-label="RSVP by">RSVP by</button>
+              </div>
+              <div id="extrasBox" role="group" aria-labelledby="extrasLabel"></div>
+              <button type="button" class="btn ghost add-line" id="addLine">
+                <svg aria-hidden="true"><use href="#i-plus"/></svg><span>Add a line</span>
+              </button>
+            </div>
+            <div>
+              <label for="wa">Replies by WhatsApp</label>
+              <input id="wa" type="tel" maxlength="20" placeholder="Number with country code, e.g. 60 12 345 6789" aria-describedby="rsvpHint">
+              <label for="mail" class="sub-label">Or replies by email</label>
+              <input id="mail" type="email" maxlength="120" placeholder="you@example.com">
+              <p class="hint" id="rsvpHint">Guests get Yes / No / Maybe buttons that message you. Your number or email travels inside the link, so share it only with people you know.</p>
+              <p class="hint warn-text" id="rsvpWarn" hidden>Use digits with a country code, or a valid email address.</p>
+            </div>
+            <div>
+              <label for="photo">Photo</label>
+              <input id="photo" type="url" maxlength="500" placeholder="https://… web address of a photo" aria-describedby="photoHint">
+              <p class="hint" id="photoHint">Paste the address of a photo that's already online (it starts with https://). It replaces the pop-up scene at the top of the card.</p>
+              <p class="hint warn-text" id="photoWarn" hidden>That address must start with https:// and point to a photo.</p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="step" aria-labelledby="step4">
+        <h2 id="step4"><span class="num" aria-hidden="true">4</span>Send it</h2>
+        <div>
+          <div class="link-row" role="group" aria-label="Your card link">
+            <svg class="lock" aria-hidden="true"><use href="#i-lock"/></svg>
+            <input id="linkField" type="text" readonly disabled aria-label="Your card link" aria-describedby="status" value="Add a name to create your link">
+            <button type="button" class="icon-btn" id="copy" disabled>
+              <svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span>
+            </button>
+          </div>
+          <p id="status" role="status"></p>
+        </div>
+        <div class="actions">
+          <a class="btn" id="waSend" href="#" target="_blank" rel="noopener" aria-disabled="true">
+            <svg aria-hidden="true"><use href="#i-chat"/></svg><span>Send on WhatsApp</span>
+          </a>
+          <button type="button" class="btn ghost" id="share" hidden>
+            <svg aria-hidden="true"><use href="#i-share"/></svg><span>Share</span>
+          </button>
+          <a class="btn ghost" id="openCard" href="#" target="_blank" rel="noopener" aria-disabled="true">
+            <svg aria-hidden="true"><use href="#i-open"/></svg><span>Open the card</span>
+          </a>
+        </div>
+        <div class="send-preview" id="sendPreview" hidden>
+          <p class="link-label">They'll receive</p>
+          <p class="bubble" id="sendText"></p>
+          <p class="hint">In WhatsApp and Messages the link shows as a card with a picture and their name, so it doesn't look like a random link.</p>
+        </div>
+        <div class="qr-block" id="qrBlock" hidden>
+          <div class="qr-row">
+            <canvas id="qrCanvas" width="200" height="200" role="img" aria-label="QR code that opens your card link"></canvas>
+            <div class="qr-side">
+              <p class="hint">Or let them scan it with a phone camera. The printable card puts the QR code on a Christmas card with their name, ready to print or send as a picture.</p>
+              <button type="button" class="btn" id="qrCard"><span>Download printable card</span></button>
+              <button type="button" class="btn ghost" id="qrDownload"><span>QR code only</span></button>
+            </div>
+          </div>
+          <p class="hint warn-text" id="qrWarn" hidden>This link is too long for a QR code. Shorten your message or the details.</p>
+        </div>
+      </section>
+    </form>
+  </section>
+
+  <aside class="preview" aria-labelledby="previewLabel">
+    <div class="preview-head">
+      <p class="preview-label" id="previewLabel">Live preview. Tap it to try the opening.</p>
+      <button type="button" class="chip" id="replay">Play again</button>
+    </div>
+    <iframe class="preview-frame" id="frame" title="Card preview" loading="lazy"></iframe>
+  </aside>
+</main>
+
+<footer class="powered-foot">Powered by <strong>Rato Panda Digitals</strong></footer>
+
+<script src="/assets/js/qr.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (sel) => document.querySelector(sel);
+  const toInput = $('#to');
+  const msgInput = $('#msg');
+  const fromInput = $('#from');
+  const waInput = $('#wa');
+  const mailInput = $('#mail');
+  // Contact for RSVP: digits only (8–15), or a plain email address. Anything else is dropped.
+  function cleanWa(s) {
+    const d = (s || '').replace(/[\s+()\-.]/g, '');
+    return /^\d{8,15}$/.test(d) ? d : '';
+  }
+  function cleanMail(s) {
+    const m = (s || '').trim().slice(0, 120);
+    return /^[^\s@<>"',?&=]+@[^\s@<>"',?&=]+\.[^\s@<>"',?&=]+$/.test(m) ? m : '';
+  }
+  const frame = $('#frame');
+  const linkField = $('#linkField');
+  const copyBtn = $('#copy');
+  const shareBtn = $('#share');
+  const status = $('#status');
+  const openLink = $('#openCard');
+  const noteInput = $('#note');
+  const noteCount = $('#noteCount');
+  const extrasBox = $('#extrasBox');
+  const addLineBtn = $('#addLine');
+  const inviteOn = $('#inviteOn');
+  const inviteBox = $('#inviteBox');
+  const MAX_EXTRA = 4;
+  const photoInput = $('#photo');
+  const photoWarn = $('#photoWarn');
+  const rsvpWarn = $('#rsvpWarn');
+  const MAX = { to: 30, msg: 80, from: 30, note: 240, label: 20, value: 60, photo: 500 };
+  // Only a secure web address is accepted for the photo.
+  function cleanPhoto(s) {
+    const t = (s || '').trim().slice(0, MAX.photo);
+    return /^https:\/\/[^\s"'<>]{4,}$/i.test(t) ? t : '';
+  }
+  const ICON = (id) => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
+
+  // The card lives next to this page, so build its address from this page's address.
+  // Three card styles, each at a short address: /gift, /envelope and /globe.
+  const siteBase = location.href.split(/[?#]/)[0].replace(/[^/]*$/, '');
+  const DESIGNS = { gift: 'gift', envelope: 'envelope', globe: 'globe' };
+  let design = 'gift';
+  const evDate = $('#evDate');
+  const evTime = $('#evTime');
+  const whenBox = $('#whenBox');
+  const themeBlock = $('#themeBlock');
+
+  // The gift lid colour. "classic" is the default and is left out of the link.
+  const THEMES = ['classic', 'red', 'midnight'];
+  let theme = 'classic';
+
+  function values() {
+    return {
+      theme: theme,
+      to: toInput.value.trim().slice(0, MAX.to),
+      msg: msgInput.value.trim().slice(0, MAX.msg),
+      from: fromInput.value.trim().slice(0, MAX.from),
+      note: noteInput.value.trim().slice(0, MAX.note),
+      photo: cleanPhoto(photoInput.value),
+      wa: cleanWa(waInput.value),
+      mail: cleanMail(mailInput.value),
+      extras: inviteOn.checked ? readExtras() : [],
+      design: design,
+      date: inviteOn.checked && /^\d{4}-\d{2}-\d{2}$/.test(evDate.value) ? evDate.value : '',
+      time: inviteOn.checked && /^([01]\d|2[0-3]):[0-5]\d$/.test(evTime.value.slice(0, 5)) ? evTime.value.slice(0, 5) : ''
+    };
+  }
+
+  // Extra lines: each row is a label and its text. Rows with an empty side are skipped.
+  function readExtras() {
+    return [...extrasBox.querySelectorAll('.extra-row')]
+      .map(row => ({
+        label: row.querySelector('.ex-label').value.trim().slice(0, MAX.label),
+        value: row.querySelector('.ex-value').value.trim().slice(0, MAX.value)
+      }))
+      .filter(x => x.label && x.value)
+      .slice(0, MAX_EXTRA);
+  }
+  function addExtraRow(label, value) {
+    const row = document.createElement('div');
+    row.className = 'extra-row';
+
+    const l = document.createElement('input');
+    l.type = 'text'; l.className = 'ex-label'; l.maxLength = MAX.label;
+    l.placeholder = 'Label, e.g. Where'; l.setAttribute('aria-label', 'Label');
+    l.value = label || '';
+
+    const v = document.createElement('input');
+    v.type = 'text'; v.className = 'ex-value ex-wide'; v.maxLength = MAX.value;
+    v.placeholder = 'Text, e.g. Our house, 7pm'; v.setAttribute('aria-label', 'Text');
+    v.value = value || '';
+
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'x-btn'; x.setAttribute('aria-label', 'Remove this line');
+    x.innerHTML = ICON('i-x');
+
+    row.append(l, v, x);
+    extrasBox.appendChild(row);
+    update();
+    return row;
+  }
+  function cardUrl(v) {
+    const p = new URLSearchParams();
+    if (v.to) p.set('to', v.to);
+    if (v.msg) p.set('msg', v.msg);
+    if (v.from) p.set('from', v.from);
+    if (v.note) p.set('note', v.note);
+    if (v.photo) p.set('photo', v.photo);
+    if (v.wa) p.set('wa', v.wa);
+    if (v.mail) p.set('mail', v.mail);
+    if (v.theme !== 'classic') p.set('theme', v.theme);
+    v.extras.forEach((x, i) => {
+      p.set('l' + (i + 1), x.label);
+      p.set('v' + (i + 1), x.value);
+    });
+    if (v.design !== 'gift' && v.date) {
+      p.set('date', v.date);
+      if (v.time) p.set('time', v.time);
+    }
+    const q = p.toString();
+    return siteBase + DESIGNS[v.design] + (q ? '?' + q : '');
+  }
+
+  // The words that go with the link, so it arrives as a personal message, not a bare link.
+  function shareText(v) {
+    const invited = v.extras.length > 0 || Boolean(v.date);
+    const who = v.to ? v.to + ', ' : '';
+    return invited
+      ? '\u{1F384} ' + who + "you're invited! I've sent you a Christmas invitation. Tap to open it:"
+      : '\u{1F384} ' + who + 'I made you a Christmas card. Tap to open it:';
+  }
+  const waSend = $('#waSend'), sendPreview = $('#sendPreview'), sendText = $('#sendText');
+
+  function setStatus(icon, text, warn) {
+    status.className = warn ? 'warn' : '';
+    status.innerHTML = icon ? ICON(icon) : '';
+    status.appendChild(document.createTextNode(text));
+  }
+
+  // The preview reloads after a short pause in typing, not on every key press.
+  let frameTimer = null;
+  function setFrame(url) {
+    clearTimeout(frameTimer);
+    frameTimer = setTimeout(() => {
+      if (frame.getAttribute('src') !== url) frame.src = url;
+    }, 350);
+  }
+
+  // Keep the preview, the link field and the buttons in step with the form.
+  function update() {
+    const v = values();
+    const hasName = Boolean(v.to);
+    const url = cardUrl(v);
+    setFrame(url);
+    noteCount.textContent = String(v.note.length);
+    photoWarn.hidden = !(photoInput.value.trim() && !v.photo);
+    rsvpWarn.hidden = !((waInput.value.trim() && !v.wa) || (mailInput.value.trim() && !v.mail));
+    addLineBtn.disabled = extrasBox.querySelectorAll('.extra-row').length >= MAX_EXTRA;
+
+    toInput.setAttribute('aria-invalid', String(!hasName && toInput.dataset.touched === 'yes'));
+    linkField.disabled = !hasName;
+    linkField.value = hasName ? url : 'Add a name to create your link';
+    copyBtn.classList.toggle('is-off', !hasName);
+    copyBtn.setAttribute('aria-disabled', String(!hasName));
+    openLink.href = hasName ? url : '#';
+    openLink.setAttribute('aria-disabled', String(!hasName));
+    const message = shareText(v) + '\n' + url;
+    waSend.href = hasName ? 'https://wa.me/?text=' + encodeURIComponent(message) : '#';
+    waSend.setAttribute('aria-disabled', String(!hasName));
+    sendPreview.hidden = !hasName;
+    sendText.textContent = message;
+    if (!hasName) setStatus('', '');
+
+    document.querySelectorAll('.chip[data-msg]').forEach(c => {
+      c.setAttribute('aria-pressed', String(c.dataset.msg === v.msg));
+    });
+    document.querySelectorAll('[data-theme]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.theme === v.theme));
+    });
+    document.querySelectorAll('[data-design]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.design === v.design));
+    });
+    themeBlock.hidden = v.design !== 'gift';
+    whenBox.hidden = v.design === 'gift';
+    qrBlock.hidden = !hasName || !window.RatoQR;
+    if (hasName) drawQR(url);
+  }
+
+  // ----- QR code of the card link, drawn in the page (no outside service).
+  const qrBlock = $('#qrBlock'), qrCanvas = $('#qrCanvas'), qrWarn = $('#qrWarn'), qrDownload = $('#qrDownload'), qrCard = $('#qrCard');
+  let qrTimer = null, qrUrl = '';
+  function drawQR(url) {
+    clearTimeout(qrTimer);
+    qrTimer = setTimeout(() => {
+      if (!window.RatoQR) return;
+      try {
+        RatoQR.toCanvas(qrCanvas, url, { scale: 8, margin: 4 });
+        qrUrl = url;
+        qrCanvas.hidden = false; qrDownload.disabled = false; qrCard.disabled = false; qrWarn.hidden = true;
+      } catch (e) {
+        qrUrl = '';
+        qrCanvas.hidden = true; qrDownload.disabled = true; qrCard.disabled = true; qrWarn.hidden = false;
+      }
+    }, 250);
+  }
+  qrDownload.addEventListener('click', () => {
+    if (!qrUrl) return;
+    const big = document.createElement('canvas');
+    RatoQR.toCanvas(big, qrUrl, { scale: 16, margin: 4 });   // large enough to print sharply
+    const slug = toInput.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+    big.toBlob(blob => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'christmas-card-qr' + (slug ? '-' + slug : '') + '.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      setStatus('i-check', 'QR code downloaded');
+    }, 'image/png');
+  });
+  // Printable card: the QR code on an ivory card with a gold frame and their name (about A6 at 300 dpi).
+  function saveCanvas(canvas, name, done) {
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      setStatus('i-check', done);
+    }, 'image/png');
+  }
+  qrCard.addEventListener('click', async () => {
+    if (!qrUrl) return;
+    const v = values();
+    const SERIF = '"Cormorant Garamond", Georgia, serif', SANS = 'Jost, system-ui, sans-serif';
+    try { await Promise.all(['600 120px', 'italic 500 60px', 'italic 600 60px'].map(f => document.fonts.load(f + ' "Cormorant Garamond"')).concat(document.fonts.load('400 40px Jost'))); } catch (e) { /* fall back to system fonts */ }
+    const W = 1240, H = 1748, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const bg = g.createRadialGradient(W / 2, 300, 100, W / 2, H / 2, H);
+    bg.addColorStop(0, '#fbf6ea'); bg.addColorStop(1, '#efe4cb');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#d4a64a'; g.lineWidth = 4; g.strokeRect(52, 52, W - 104, H - 104);
+    g.lineWidth = 1.5; g.globalAlpha = .6; g.strokeRect(68, 68, W - 136, H - 136); g.globalAlpha = 1;
+    const star = (x, y, r) => {
+      g.beginPath();
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * .32 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      g.closePath(); g.fillStyle = '#d4a64a'; g.fill();
+    };
+    [[52, 52], [W - 52, 52], [52, H - 52], [W - 52, H - 52]].forEach(([x, y]) => { g.fillStyle = '#f6efdf'; g.beginPath(); g.arc(x, y, 18, 0, 7); g.fill(); star(x, y, 16); });
+    star(W / 2, 180, 34);
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const invited = v.extras.length > 0 || Boolean(v.date);
+    g.fillStyle = '#5c4b40'; g.font = 'italic 500 58px ' + SERIF;
+    g.fillText(invited ? 'An invitation for' : 'A Christmas card for', W / 2, 310);
+    let size = 132;
+    do { g.font = '600 ' + size + 'px ' + SERIF; size -= 4; } while (g.measureText(v.to).width > W - 260 && size > 50);
+    g.fillStyle = '#7a1426'; g.fillText(v.to, W / 2, 440);
+    g.strokeStyle = '#d4a64a'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(W / 2 - 150, 500); g.lineTo(W / 2 - 24, 500); g.moveTo(W / 2 + 24, 500); g.lineTo(W / 2 + 150, 500); g.stroke();
+    star(W / 2, 500, 11);
+    const qr = document.createElement('canvas');
+    const code = RatoQR.encode(qrUrl);
+    RatoQR.toCanvas(qr, qrUrl, { scale: Math.max(4, Math.floor(600 / (code.size + 8))), margin: 4 });
+    const q = Math.min(640, qr.width), qx = (W - q) / 2, qy = 570;
+    g.fillStyle = '#ffffff'; g.shadowColor = 'rgba(60, 40, 20, .18)'; g.shadowBlur = 30; g.shadowOffsetY = 8;
+    g.beginPath(); g.roundRect(qx - 24, qy - 24, q + 48, q + 48, 28); g.fill();
+    g.shadowColor = 'transparent';
+    g.imageSmoothingEnabled = false; g.drawImage(qr, qx, qy, q, q);
+    g.fillStyle = '#231915'; g.font = '400 40px ' + SANS;
+    g.fillText('Scan with your phone camera to open it', W / 2, qy + q + 110);
+    if (v.from) {
+      g.fillStyle = '#5c4b40'; g.font = 'italic 500 50px ' + SERIF; g.fillText('With love,', W / 2, qy + q + 210);
+      g.fillStyle = '#7a1426'; g.font = '600 64px ' + SERIF; g.fillText(v.from, W / 2, qy + q + 280);
+    }
+    g.fillStyle = 'rgba(92, 75, 64, .75)'; g.font = '400 24px ' + SANS;
+    g.fillText('Rato Panda Digitals', W / 2, H - 100);
+    const slug = v.to.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+    saveCanvas(c, 'christmas-card' + (slug ? '-' + slug : '') + '.png', 'Printable card downloaded');
+  });
+
+  document.querySelectorAll('[data-design]').forEach(b => {
+    b.addEventListener('click', () => { design = b.dataset.design; update(); });
+  });
+  [evDate, evTime].forEach(el => el.addEventListener('input', update));
+  [toInput, msgInput, fromInput, noteInput, photoInput, waInput, mailInput].forEach(el => el.addEventListener('input', update));
+  extrasBox.addEventListener('input', update);
+  inviteOn.addEventListener('change', () => {
+    inviteBox.hidden = !inviteOn.checked;
+    if (inviteOn.checked && !extrasBox.querySelector('.extra-row')) addExtraRow('', '');
+    update();
+  });
+  document.querySelectorAll('[data-label]').forEach(c => {
+    c.addEventListener('click', () => {
+      if (extrasBox.querySelectorAll('.extra-row').length >= MAX_EXTRA) return;
+      addExtraRow(c.dataset.label, '').querySelector('.ex-value').focus();
+    });
+  });
+  extrasBox.addEventListener('click', (e) => {
+    const btn = e.target.closest('.x-btn');
+    if (!btn) return;
+    btn.closest('.extra-row').remove();
+    update();
+  });
+  addLineBtn.addEventListener('click', () => {
+    if (extrasBox.querySelectorAll('.extra-row').length < MAX_EXTRA) {
+      addExtraRow('', '').querySelector('.ex-label').focus();
+    }
+  });
+  document.querySelectorAll('.chip[data-msg]').forEach(c => {
+    c.addEventListener('click', () => {
+      msgInput.value = c.dataset.msg;
+      update();
+    });
+  });
+
+  // A name is needed before the link works. Say so clearly, and move the cursor to the name.
+  function needName() {
+    toInput.dataset.touched = 'yes';
+    toInput.setAttribute('aria-invalid', 'true');
+    toInput.focus();
+    setStatus('i-info', 'Add a name first. The card needs someone to open it for.', true);
+  }
+  toInput.addEventListener('blur', () => { toInput.dataset.touched = 'yes'; update(); });
+
+  // Copy: the link is always in the field, so if the clipboard is blocked the user can still copy it by hand.
+  linkField.addEventListener('focus', () => linkField.select());
+  copyBtn.addEventListener('click', async () => {
+    const v = values();
+    if (!v.to) return needName();
+    const url = cardUrl(v);
+    const label = copyBtn.querySelector('span');
+    const icon = copyBtn.querySelector('use');
+    try {
+      await navigator.clipboard.writeText(url);
+      label.textContent = 'Copied';
+      icon.setAttribute('href', '#i-check');
+      setStatus('i-check', 'Copied. Send it on, and they will see the card.');
+    } catch (e) {
+      linkField.disabled = false;
+      linkField.focus();
+      linkField.select();
+      setStatus('i-info', 'Copy is blocked here. The link is selected, so press Ctrl+C (or Cmd+C).', true);
+    }
+    setTimeout(() => {
+      label.textContent = 'Copy';
+      icon.setAttribute('href', '#i-copy');
+    }, 2000);
+  });
+  [openLink, waSend].forEach(l => l.addEventListener('click', (e) => {
+    if (!values().to) { e.preventDefault(); needName(); }
+  }));
+
+  // Share: on phones and some laptops this opens the system share sheet (WhatsApp, Messages, email, ...).
+  if (navigator.share) {
+    shareBtn.hidden = false;
+    shareBtn.addEventListener('click', async () => {
+      const v = values();
+      if (!v.to) return needName();
+      try {
+        await navigator.share({ title: 'A Christmas card for ' + v.to, text: shareText(v), url: cardUrl(v) });
+      } catch (e) { /* cancelled by the user */ }
+    });
+  }
+
+  // ---------- Snow: falls behind the form. A few flakes burst out while typing. ----------
+  const canvas = $('#snow');
+  const ctx = canvas.getContext('2d');
+  const snowBtn = $('#snowBtn');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let snowOn = !reduceMotion;
+  let W = 0, H = 0, flakes = [], bursts = [];
+  let lastBurst = 0;
+
+  function flake(y, extra) {
+    const layer = Math.random();
+    return Object.assign({
+      x: Math.random() * W,
+      y: y,
+      r: 0.6 + layer * 2.6,
+      vy: 0.3 + layer * 1.1,
+      sway: Math.random() * Math.PI * 2,
+      a: 0.35 + layer * 0.6,
+      life: Infinity
+    }, extra || {});
+  }
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    const count = Math.min(160, Math.floor((W * H) / 9000));
+    flakes = Array.from({ length: count }, () => flake(Math.random() * H));
+  }
+  // A small burst of flakes from the field being typed in.
+  function burst() {
+    if (!snowOn) return;
+    const now = performance.now();
+    if (now - lastBurst < 140) return;
+    lastBurst = now;
+    const el = document.activeElement;
+    const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    const cx = r ? r.left + Math.min(r.width, 200) * Math.random() : W / 2;
+    const cy = r ? r.top : 0;
+    for (let i = 0; i < 6; i++) {
+      bursts.push(flake(cy + Math.random() * 6, {
+        x: cx + (Math.random() - 0.5) * 30,
+        vy: 1.5 + Math.random() * 2,
+        r: 1 + Math.random() * 2,
+        life: 110 + Math.random() * 40
+      }));
+    }
+  }
+  [toInput, msgInput, fromInput, noteInput].forEach(el => el.addEventListener('input', burst));
+
+  let t0 = performance.now();
+  function loop(now) {
+    const t = (now - t0) / 1000;
+    const wind = Math.sin(t * 0.21) * 0.4 + 0.15;
+    ctx.clearRect(0, 0, W, H);
+    if (snowOn) {
+      for (const f of flakes) {
+        f.sway += 0.012;
+        f.y += f.vy;
+        f.x += wind * (0.5 + f.vy * 0.4) + Math.sin(f.sway) * 0.25;
+        if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+        if (f.x > W + 10) f.x = -10;
+        if (f.x < -10) f.x = W + 10;
+        draw(f);
+      }
+      bursts = bursts.filter(f => {
+        f.y += f.vy;
+        f.x += wind + Math.sin(f.y * 0.05) * 0.4;
+        f.life -= 1;
+        draw(f);
+        return f.life > 0 && f.y < H + 10;
+      });
+    }
+    requestAnimationFrame(loop);
+  }
+  function draw(f) {
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(251, 245, 230, ' + f.a + ')';
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  snowBtn.addEventListener('click', () => {
+    snowOn = !snowOn;
+    snowBtn.setAttribute('aria-pressed', String(snowOn));
+    snowBtn.textContent = snowOn ? 'Snow: on' : 'Snow: off';
+    if (!snowOn) ctx.clearRect(0, 0, W, H);
+  });
+  snowBtn.setAttribute('aria-pressed', String(snowOn));
+  snowBtn.textContent = snowOn ? 'Snow: on' : 'Snow: off';
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(loop);
+
+  // Load the form from the address bar, so a link can be edited again.
+  const q = new URLSearchParams(location.search);
+  toInput.value = (q.get('to') || '').slice(0, MAX.to);
+  msgInput.value = (q.get('msg') || '').slice(0, MAX.msg);
+  fromInput.value = (q.get('from') || '').slice(0, MAX.from);
+  waInput.value = cleanWa(q.get('wa'));
+  mailInput.value = cleanMail(q.get('mail'));
+  noteInput.value = (q.get('note') || '').slice(0, MAX.note);
+  photoInput.value = cleanPhoto(q.get('photo'));
+  if (THEMES.includes(q.get('theme'))) theme = q.get('theme');
+  if (q.get('design') in DESIGNS) design = q.get('design');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '')) evDate.value = q.get('date');
+  if (/^([01]\d|2[0-3]):[0-5]\d$/.test(q.get('time') || '')) evTime.value = q.get('time');
+  document.querySelectorAll('[data-theme]').forEach(b => {
+    b.addEventListener('click', () => { theme = b.dataset.theme; update(); });
+  });
+  for (let i = 1; i <= MAX_EXTRA; i++) {
+    const label = (q.get('l' + i) || '').slice(0, MAX.label);
+    const value = (q.get('v' + i) || '').slice(0, MAX.value);
+    if (label || value) addExtraRow(label, value);
+  }
+  // If the link already has invitation lines, open the invitation section.
+  if (extrasBox.querySelector('.extra-row') || evDate.value) inviteOn.checked = true;
+  inviteBox.hidden = !inviteOn.checked;
+  $('#replay').addEventListener('click', () => { if (frame.src) frame.src = frame.src; });
+  if (inviteOn.checked || waInput.value || mailInput.value || photoInput.value) $('#more').open = true;
+  update();
+})();
+</script>
+</body>
+</html>

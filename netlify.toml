@@ -1,0 +1,76 @@
+# Netlify settings. Keep the headers and redirects in step with vercel.json
+# (npm test checks that they match).
+
+[build]
+  publish = "public"
+  edge_functions = "netlify/edge-functions"
+
+# Old addresses keep working.
+[[redirects]]
+  from = "/card.html"
+  to = "/gift"
+  status = 301
+[[redirects]]
+  from = "/card"
+  to = "/gift"
+  status = 301
+[[redirects]]
+  from = "/invite.html"
+  to = "/envelope"
+  status = 301
+[[redirects]]
+  from = "/invite"
+  to = "/envelope"
+  status = 301
+[[redirects]]
+  from = "/maker.html"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/maker"
+  to = "/"
+  status = 301
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+    Strict-Transport-Security = "max-age=63072000"
+
+# Personal cards should not appear in search results.
+[[headers]]
+  for = "/gift"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/envelope"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/globe"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/assets/audio/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/assets/og/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/assets/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/assets/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
