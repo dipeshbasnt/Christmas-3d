@@ -54,34 +54,148 @@
   form { display: grid; gap: 22px; }
   label, .link-label { display: block; font-size: 0.95rem; color: var(--frost); margin-bottom: 6px; }
   .req { font-size: 0.8rem; color: rgba(183, 211, 203, 0.7); margin-left: 6px; }
-  input[type="text"], input[type="tel"], input[type="email"], input[type="url"], input[type="date"], input[type="time"], textarea {
+  input[type="text"], input[type="tel"], input[type="email"], input[type="url"], input[type="date"], input[type="time"], select, textarea {
     width: 100%; padding: 12px 14px;
     font: inherit; font-size: 1.05rem; color: var(--paper);
     background: rgba(0, 0, 0, 0.22);
     border: 1px solid rgba(183, 211, 203, 0.3); border-radius: 12px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
-  input[type="date"], input[type="time"] { color-scheme: dark; min-height: 50px; display: block; }
-  /* iPhone: keep date and time fields full height and left-aligned, even when empty. */
-  @supports (-webkit-touch-callout: none) {
-    input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; text-align: left; }
+
+  input[type="date"], input[type="time"] { color-scheme: dark; min-height: 50px; }
+  /* ---------- Date and time: fields that open the picker sheet ---------- */
+  .when-field {
+    width: 100%; min-height: 50px; display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; text-align: left;
+    font: inherit; font-size: 1.02rem; color: var(--paper); background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(183, 211, 203, 0.3); border-radius: 12px; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
   }
-  input::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; }
-  /* An empty date or time field says what it's for. Tapping it opens the phone's date or time wheel. */
-  .picker { position: relative; }
-  .picker-empty { position: absolute; left: 15px; right: 12px; top: 50%; transform: translateY(-50%); display: none; align-items: center; gap: 8px;
-    pointer-events: none; color: rgba(245, 238, 220, 0.5); font-size: 1.02rem; white-space: nowrap; overflow: hidden; }
-  .picker-empty svg { width: 18px; height: 18px; flex: none; color: var(--gold); }
-  .picker.overlay:not(.has-value):not(:focus-within) .picker-empty { display: flex; }
-  .picker.overlay:not(.has-value):not(:focus-within) input::-webkit-datetime-edit { color: transparent; }
-  /* One icon only: the browser's own picker button covers the whole field, so a tap anywhere opens it. */
-  .picker input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }
+  .when-field:hover { border-color: rgba(228, 178, 72, 0.6); }
+  .when-field:focus-visible { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(228, 178, 72, 0.25); }
+  .when-field > svg { width: 18px; height: 18px; flex: none; color: var(--gold); }
+  .when-field .when-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .when-field.is-empty .when-text { color: rgba(245, 238, 220, 0.42); font-style: italic; font-size: .95em; }
+  .when-field .chev { width: 14px; height: 14px; flex: none; fill: none; stroke: rgba(183, 211, 203, .7); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- Picker sheet ---------- */
+  html.wp-lock { overflow: hidden; }
+  .wp { padding: 0; border: 0; background: transparent; color: var(--paper); max-width: 100vw; max-height: 100dvh; overflow: visible; }
+  .wp::backdrop { background: rgba(4, 12, 9, 0.62); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  .wp[open]::backdrop { animation: wpFade .3s ease both; }
+  .wp.closing::backdrop { animation: wpFade .24s ease reverse both; }
+  .wp-sheet {
+    position: relative; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain;
+    background: radial-gradient(130% 60% at 50% 0%, #1d3b2e 0%, #13291f 55%, #0f2219 100%);
+    border: 1px solid rgba(228, 178, 72, 0.28); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .06);
+    font-family: inherit;
+  }
+  .wp-sheet.dragging { transition: none !important; }
+  /* Phones: a sheet that rises from the bottom. */
+  @media (max-width: 639px) {
+    .wp { margin: auto 0 0; width: 100%; }
+    .wp-sheet { border-radius: 24px 24px 0 0; border-bottom: 0; max-height: 92dvh; padding: 8px 18px calc(16px + env(safe-area-inset-bottom)); transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+    .wp[open] .wp-sheet { animation: wpUp .46s cubic-bezier(.22, 1, .36, 1) backwards; }
+    .wp.closing .wp-sheet { animation: wpDown .24s cubic-bezier(.5, 0, .75, 0) both; }
+  }
+  /* Larger screens: a centred panel. */
+  @media (min-width: 640px) {
+    .wp { margin: auto; width: 404px; }
+    .wp-sheet { border-radius: 22px; max-height: 90dvh; padding: 14px 22px 20px; }
+    .wp-grab { display: none; }
+    .wp[open] .wp-sheet { animation: wpPop .36s cubic-bezier(.22, 1, .36, 1) backwards; }
+    .wp.closing .wp-sheet { animation: wpPop .2s ease-in reverse both; }
+  }
+  @keyframes wpFade { from { opacity: 0; } }
+  @keyframes wpUp { from { transform: translateY(100%); } }
+  @keyframes wpDown { to { transform: translateY(100%); } }
+  @keyframes wpPop { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+  .wp-grab { width: 40px; height: 5px; margin: 2px auto 8px; border-radius: 3px; background: rgba(183, 211, 203, .35); }
+  .wp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; touch-action: none; }
+  .wp-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1.1; color: var(--paper); }
+  .wp-x { width: 38px; height: 38px; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--frost); background: rgba(255, 255, 255, .05); border: 1px solid rgba(183, 211, 203, .25); border-radius: 50%; }
+  .wp-x:hover { color: var(--gold); border-color: var(--gold); }
+  .wp-x svg { width: 16px; height: 16px; }
+
+  .wp-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; margin-bottom: 16px; border-radius: 16px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(183, 211, 203, .14); }
+  .wp-ink { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 12px; background: rgba(228, 178, 72, .16); border: 1px solid rgba(228, 178, 72, .55);
+    transition: transform .38s cubic-bezier(.22, 1, .36, 1); }
+  .wp-tabs.on-time .wp-ink { transform: translateX(100%); }
+  .wp-tab { position: relative; display: flex; align-items: center; gap: 10px; padding: 9px 12px; min-height: 52px; cursor: pointer; text-align: left; font: inherit; color: var(--frost); background: none; border: 0; border-radius: 12px; }
+  .wp-tab > svg { width: 18px; height: 18px; flex: none; color: rgba(228, 178, 72, .7); }
+  .wp-tab > span { display: grid; min-width: 0; }
+  .wp-tab-k { font-size: .78rem; color: rgba(183, 211, 203, .8); }
+  .wp-tab-v { font-size: .98rem; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wp-tab[aria-selected="true"] > svg { color: var(--gold); }
+  .wp-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .wp-panel.enter { animation: wpPanel .34s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes wpPanel { from { opacity: 0; transform: translateY(8px); } }
+  .wp-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .wp-chip { font: inherit; font-size: .9rem; padding: 7px 13px; min-height: 36px; cursor: pointer; color: var(--paper); background: transparent; border: 1px solid rgba(183, 211, 203, .35); border-radius: 999px; transition: background .2s ease, border-color .2s ease, color .2s ease, transform .15s ease; }
+  .wp-chip:hover { border-color: var(--gold); }
+  .wp-chip:active { transform: scale(.96); }
+  .wp-chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--night); }
+
+  .wp-month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .wp-mlabel { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; color: var(--paper); }
+  .wp-nav { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--gold); background: none; border: 1px solid rgba(183, 211, 203, .22); border-radius: 50%; transition: border-color .2s ease, opacity .2s ease; }
+  .wp-nav svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .wp-nav:hover:not(:disabled) { border-color: var(--gold); }
+  .wp-nav:disabled { opacity: .3; cursor: default; }
+  .wp-week, .wp-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .wp-week { font-size: .76rem; color: rgba(183, 211, 203, .7); padding: 6px 0 4px; }
+  .wp-days-wrap { overflow: hidden; }
+  .wp-days.from-right { animation: wpSlideR .32s cubic-bezier(.22, 1, .36, 1) both; }
+  .wp-days.from-left { animation: wpSlideL .32s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes wpSlideR { from { opacity: 0; transform: translateX(28px); } }
+  @keyframes wpSlideL { from { opacity: 0; transform: translateX(-28px); } }
+  .wp-day { aspect-ratio: 1; min-height: 40px; display: grid; place-items: center; padding: 0; cursor: pointer; font: inherit; font-size: 1rem; color: var(--paper); background: none; border: 1px solid transparent; border-radius: 50%; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+  .wp-day:hover:not(:disabled) { background: rgba(228, 178, 72, .12); }
+  .wp-day.is-today { border-color: rgba(228, 178, 72, .55); }
+  .wp-day[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--night); font-weight: 600; box-shadow: 0 6px 16px -6px rgba(228, 178, 72, .7); }
+  .wp-day:disabled { color: rgba(245, 238, 220, .22); cursor: default; }
+  .wp-day:focus-visible, .wp-cell:focus-visible, .wp-segb:focus-visible, .wp-chip:focus-visible, .wp-nav:focus-visible, .wp-x:focus-visible, .wp-foot button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .wp-day.pop { animation: wpPopDay .42s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes wpPopDay { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+
+  .wp-big { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 2px 0 14px; min-height: 3.4rem; font-family: var(--font-display); font-weight: 600; color: var(--paper); }
+  .wp-big span { font-size: 3.1rem; line-height: 1; letter-spacing: .01em; font-variant-numeric: lining-nums tabular-nums; }
+  .wp-big small { font-size: 1.4rem; color: var(--gold); }
+  .wp-big em { font-size: 1.5rem; color: rgba(245, 238, 220, .42); align-self: center; }
+  .wp-big.tick span, .wp-big.tick small { animation: wpTick .38s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes wpTick { from { opacity: 0; transform: translateY(-10px); } }
+  .wp-sub { margin: 0 0 8px; font-size: .82rem; color: rgba(183, 211, 203, .8); }
+  .wp-hours { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 14px; }
+  .wp-cell { min-height: 44px; padding: 0; cursor: pointer; font: inherit; font-size: 1.02rem; color: var(--paper); background: rgba(255, 255, 255, .04); border: 1px solid rgba(183, 211, 203, .18); border-radius: 12px; transition: background .18s ease, border-color .18s ease, color .18s ease, transform .15s ease; }
+  .wp-cell:hover { border-color: rgba(228, 178, 72, .6); }
+  .wp-cell:active, .wp-segb:active { transform: scale(.95); }
+  .wp-cell[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--night); font-weight: 600; }
+  .wp-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; }
+  .wp-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(183, 211, 203, .14); }
+  .wp-segb { min-height: 40px; padding: 0 4px; cursor: pointer; font: inherit; font-size: .95rem; color: var(--frost); background: none; border: 0; border-radius: 9px; transition: background .18s ease, color .18s ease, transform .15s ease; }
+  .wp-segb[aria-pressed="true"] { background: var(--gold); color: var(--night); font-weight: 600; }
+
+  .wp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(183, 211, 203, .14); }
+  .wp-clear { font: inherit; font-size: .95rem; padding: 10px 4px; cursor: pointer; color: var(--frost); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(183, 211, 203, .4); }
+  .wp-clear:disabled { opacity: .35; cursor: default; text-decoration: none; }
+  .wp-done { font: inherit; font-weight: 600; font-size: 1rem; min-height: 46px; padding: 0 28px; cursor: pointer; color: var(--night); background: var(--gold); border: 0; border-radius: 999px; transition: transform .15s ease, box-shadow .3s ease; }
+  .wp-done:active { transform: scale(.97); }
+  .wp-done.ready { box-shadow: 0 0 0 0 rgba(228, 178, 72, .6); animation: wpReady 1.6s ease-out 1; }
+  @keyframes wpReady { 0% { box-shadow: 0 0 0 0 rgba(228, 178, 72, .55); } 100% { box-shadow: 0 0 0 14px rgba(228, 178, 72, 0); } }
+  @media (max-width: 360px) { .wp-hours { grid-template-columns: repeat(4, 1fr); } .wp-row { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .wp-sheet, .wp-panel, .wp-days, .wp-day, .wp-big span, .wp-big small, .wp-done, .wp-ink, .wp::backdrop { animation: none !important; transition: none !important; }
+  }
   .reply-block { margin-top: 18px; }
   .reply-block .chips { margin: 0 0 10px; }
   .reply-block input[hidden] { display: none; }
   textarea { resize: vertical; min-height: 6em; font-size: 1.02rem; line-height: 1.5; }
-  input::placeholder, textarea::placeholder { color: rgba(245, 238, 220, 0.4); }
-  input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(228, 178, 72, 0.25); }
+  input::placeholder, textarea::placeholder { color: rgba(245, 238, 220, 0.42); font-style: italic; font-size: 0.95em; }
+  /* Dropdowns look like the text fields, with a gold chevron. */
+  select { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 38px; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23e4b248' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; }
+  select option { color: #1b1b1b; background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(228, 178, 72, 0.25); }
   input[aria-invalid="true"] { border-color: var(--ember); box-shadow: 0 0 0 3px rgba(178, 62, 43, 0.3); }
   .hint { font-size: 0.85rem; color: rgba(183, 211, 203, 0.8); margin: 6px 0 0; }
 
@@ -146,8 +260,13 @@
   #inviteBox { display: grid; gap: 10px; }
   #inviteBox[hidden] { display: none; }
   #inviteBox .chips { margin: 0; }
-  .extra-row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .extra-row input { padding: 10px 12px; font-size: 0.98rem; }
+  .ex-hint { margin: -4px 0 4px; }
+  .extra-row { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: start; margin-bottom: 10px;
+    padding: 10px; border: 1px solid rgba(183, 211, 203, 0.16); border-radius: 14px; background: rgba(0, 0, 0, 0.12); }
+  .extra-row input, .extra-row select { padding: 10px 12px; font-size: 0.98rem; min-height: 44px; }
+  .extra-row select { padding-right: 34px; background-position: right 10px center; }
+  .ex-col { display: grid; gap: 6px; min-width: 0; }
+  .ex-col [hidden] { display: none; }
   .x-btn {
     display: inline-flex; align-items: center; justify-content: center;
     width: 40px; height: 40px; padding: 0; cursor: pointer;
@@ -187,6 +306,8 @@
   .link-row[hidden], .actions[hidden] { display: none; }
   /* Phones: the preview sits below the form, so a button keeps it one tap away. */
   .peek-btn { display: none; }
+  /* Keep focused fields clear of the floating button on phones. */
+  @media (max-width: 860px) { html { scroll-padding-bottom: 88px; } }
   @media (max-width: 860px) {
     .peek-btn:not([hidden]) { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
       display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px;
@@ -322,12 +443,12 @@
         <h2 id="step2"><span class="num" aria-hidden="true">2</span>Write your card</h2>
         <div>
           <label for="to">Who is it for?<span class="req">required</span></label>
-          <input id="to" type="text" maxlength="30" placeholder="Sarah" required aria-describedby="toHint">
+          <input id="to" type="text" maxlength="30" placeholder="Their first name" required aria-describedby="toHint">
           <p class="hint" id="toHint">The card opens with this name.</p>
         </div>
         <div>
           <label for="msg">Headline</label>
-          <input id="msg" type="text" maxlength="80" placeholder="Merry Christmas">
+          <input id="msg" type="text" maxlength="80" placeholder="Pick one below, or write your own" aria-describedby="msgHint">
           <div class="chips" role="group" aria-label="Headline ideas">
             <button type="button" class="chip" data-msg="Merry Christmas" aria-pressed="false">Merry Christmas</button>
             <button type="button" class="chip" data-msg="Happy Holidays" aria-pressed="false">Happy Holidays</button>
@@ -335,15 +456,16 @@
             <button type="button" class="chip" data-msg="Christmas Eve dinner" aria-pressed="false">Christmas Eve dinner</button>
             <button type="button" class="chip" data-msg="Happy New Year" aria-pressed="false">Happy New Year</button>
           </div>
+          <p class="hint" id="msgHint">Left empty, the card says Merry Christmas.</p>
         </div>
         <div>
           <label for="note">Your message (optional)</label>
-          <textarea id="note" maxlength="240" rows="3" placeholder="Leave it blank for a warm standard wish, or write your own." aria-describedby="noteHint"></textarea>
+          <textarea id="note" maxlength="240" rows="3" placeholder="A few words in your own voice. Left empty, the card uses a warm standard wish." aria-describedby="noteHint"></textarea>
           <p class="hint" id="noteHint"><span id="noteCount">0</span> / 240 characters</p>
         </div>
         <div>
           <label for="from">From</label>
-          <input id="from" type="text" maxlength="30" placeholder="Your name" aria-describedby="fromHint">
+          <input id="from" type="text" maxlength="30" placeholder="Your name, as they know you" aria-describedby="fromHint">
           <p class="hint" id="fromHint">Signed "With love, [your name]".</p>
         </div>
       </section>
@@ -363,24 +485,19 @@
             <div id="inviteBox" hidden>
               <div class="when-row" id="whenBox">
                 <div>
-                  <label for="evDate">Date</label>
-                  <div class="picker"><input id="evDate" type="date"><span class="picker-empty" aria-hidden="true"><svg><use href="#i-cal"/></svg>Choose a date</span></div>
+                  <label for="evDateBtn" id="evDateLabel">Date</label>
+                  <button type="button" class="when-field is-empty" id="evDateBtn" aria-haspopup="dialog" aria-labelledby="evDateLabel evDateText"><svg aria-hidden="true"><use href="#i-cal"/></svg><span class="when-text" id="evDateText">Choose a date</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+                  <input type="hidden" id="evDate">
                 </div>
                 <div>
-                  <label for="evTime">Time</label>
-                  <div class="picker"><input id="evTime" type="time"><span class="picker-empty" aria-hidden="true"><svg><use href="#i-clock"/></svg>Choose a time</span></div>
+                  <label for="evTimeBtn" id="evTimeLabel">Time</label>
+                  <button type="button" class="when-field is-empty" id="evTimeBtn" aria-haspopup="dialog" aria-labelledby="evTimeLabel evTimeText"><svg aria-hidden="true"><use href="#i-clock"/></svg><span class="when-text" id="evTimeText">Choose a time</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+                  <input type="hidden" id="evTime">
                 </div>
                 <p class="hint when-hint">With a date, guests can add it to their calendar.</p>
               </div>
               <p class="link-label" id="extrasLabel">Details (up to 4 lines)</p>
-              <div class="chips" role="group" aria-label="Quick labels">
-                <button type="button" class="chip" data-label="Place">Place</button>
-                <button type="button" class="chip" data-label="Dress code">Dress code</button>
-                <button type="button" class="chip" data-label="Dinner at">Dinner at</button>
-                <button type="button" class="chip" data-label="Party">Party</button>
-                <button type="button" class="chip" data-label="Call at">Call at</button>
-                <button type="button" class="chip" data-label="RSVP by">RSVP by</button>
-              </div>
+              <p class="hint ex-hint">Choose what each line is about. Pick a ready answer or choose Custom to write your own.</p>
               <div id="extrasBox" role="group" aria-labelledby="extrasLabel"></div>
               <button type="button" class="btn ghost add-line" id="addLine">
                 <svg aria-hidden="true"><use href="#i-plus"/></svg><span>Add a line</span>
@@ -481,6 +598,7 @@
 <footer class="powered-foot">Powered by <strong>Rato Panda Digitals</strong></footer>
 
 <script src="/assets/js/qr.js"></script>
+<script src="/assets/js/when-picker.js"></script>
 <script>
 (function () {
   'use strict';
@@ -530,6 +648,18 @@
   let design = 'gift';
   const evDate = $('#evDate');
   const evTime = $('#evTime');
+  // The date and time picker sheet writes into these two hidden fields and fires their change event.
+  // If the picker script didn't load (opened from a file, or a bad connection), fall back to the browser's own fields.
+  const when = typeof window.WhenPicker === 'function'
+    ? window.WhenPicker({ date: evDate, time: evTime, dateBtn: $('#evDateBtn'), timeBtn: $('#evTimeBtn') })
+    : (() => {
+        [[evDate, 'date', '#evDateBtn'], [evTime, 'time', '#evTimeBtn']].forEach(([input, type, btn]) => {
+          input.type = type;
+          $(btn).replaceWith(input);
+          document.querySelector('label[for="' + btn.slice(1) + '"]').htmlFor = input.id;
+        });
+        return { refresh() {} };
+      })();
   const whenBox = $('#whenBox');
   const themeBlock = $('#themeBlock');
 
@@ -558,33 +688,88 @@
   // Extra lines: each row is a label and its text. Rows with an empty side are skipped.
   function readExtras() {
     return [...extrasBox.querySelectorAll('.extra-row')]
-      .map(row => ({
-        label: row.querySelector('.ex-label').value.trim().slice(0, MAX.label),
-        value: row.querySelector('.ex-value').value.trim().slice(0, MAX.value)
-      }))
+      .map(row => {
+        const kind = KINDS[row.querySelector('.ex-kind').value];
+        const preset = row.querySelector('.ex-preset');
+        const label = kind ? kind.label : row.querySelector('.ex-label').value;
+        const value = preset.hidden || preset.value === CUSTOM ? row.querySelector('.ex-value').value : preset.value;
+        return { label: label.trim().slice(0, MAX.label), value: value.trim().slice(0, MAX.value) };
+      })
       .filter(x => x.label && x.value)
       .slice(0, MAX_EXTRA);
   }
-  function addExtraRow(label, value) {
-    const row = document.createElement('div');
-    row.className = 'extra-row';
-
-    const l = document.createElement('input');
-    l.type = 'text'; l.className = 'ex-label'; l.maxLength = MAX.label;
-    l.placeholder = 'Label, e.g. Where'; l.setAttribute('aria-label', 'Label');
-    l.value = label || '';
-
-    const v = document.createElement('input');
-    v.type = 'text'; v.className = 'ex-value ex-wide'; v.maxLength = MAX.value;
-    v.placeholder = 'Text, e.g. Our house, 7pm'; v.setAttribute('aria-label', 'Text');
-    v.value = value || '';
-
-    const x = document.createElement('button');
-    x.type = 'button'; x.className = 'x-btn'; x.setAttribute('aria-label', 'Remove this line');
-    x.innerHTML = ICON('i-x');
-
-    row.append(l, v, x);
+  // What a detail line can be about. Each has its own hint, and some have ready answers plus Custom.
+  const CUSTOM = '__custom';
+  const KINDS = {
+    place: { label: 'Place', hint: 'e.g. Our house, Baneshwor' },
+    dress: { label: 'Dress code', presets: ['Festive and cosy', 'Smart casual', 'Christmas jumpers'] },
+    food: { label: 'Food', presets: ['Dinner is on us', 'Potluck, bring a dish', 'Snacks and drinks'] },
+    bring: { label: 'Bring', presets: ['Just yourselves', 'A small gift for the swap', 'Something sweet'] },
+    reply: { label: 'Reply by', hint: 'e.g. Sunday 20 December' }
+  };
+  const KIND_ORDER = Object.keys(KINDS);
+  const usedKinds = () => [...extrasBox.querySelectorAll('.ex-kind')].map(k => k.value);
+  function el(tag, props) { return Object.assign(document.createElement(tag), props); }
+  function option(value, text) { return el('option', { value, textContent: text }); }
+  // Shows the right fields for the chosen kind and answer.
+  function syncRow(row) {
+    const kindSel = row.querySelector('.ex-kind'), kind = KINDS[kindSel.value];
+    const label = row.querySelector('.ex-label'), preset = row.querySelector('.ex-preset'), value = row.querySelector('.ex-value');
+    label.hidden = !!kind;
+    if (kind && kind.presets) {
+      if (preset.dataset.kind !== kindSel.value) {
+        preset.replaceChildren(...kind.presets.map(t => option(t, t)), option(CUSTOM, 'Custom…'));
+        preset.dataset.kind = kindSel.value;
+      }
+      preset.hidden = false;
+      value.hidden = preset.value !== CUSTOM;
+      value.placeholder = 'Write your own ' + kind.label.toLowerCase();
+    } else {
+      preset.hidden = true; preset.dataset.kind = '';
+      value.hidden = false;
+      value.placeholder = kind ? kind.hint : 'What it says, e.g. Free parking outside';
+    }
+    preset.setAttribute('aria-label', kind ? kind.label : 'Answer');
+    value.setAttribute('aria-label', kind ? kind.label + ', your own words' : 'Text for this line');
+  }
+  // A kind used on one line is greyed out on the others (Custom can repeat).
+  function syncKinds() {
+    const used = usedKinds();
+    extrasBox.querySelectorAll('.ex-kind').forEach(sel => {
+      [...sel.options].forEach(o => { o.disabled = o.value !== CUSTOM && o.value !== sel.value && used.includes(o.value); });
+    });
+  }
+  function addExtraRow(label, value, kindKey) {
+    label = label || ''; value = value || '';
+    // Match a saved line back to its kind and ready answer.
+    if (!kindKey) {
+      kindKey = KIND_ORDER.find(k => KINDS[k].label.toLowerCase() === label.trim().toLowerCase());
+      if (!kindKey) kindKey = label ? CUSTOM : (KIND_ORDER.find(k => !usedKinds().includes(k)) || CUSTOM);
+    }
+    const row = el('div', { className: 'extra-row' });
+    const kindSel = el('select', { className: 'ex-kind' });
+    kindSel.setAttribute('aria-label', 'What this line is about');
+    KIND_ORDER.forEach(k => kindSel.append(option(k, KINDS[k].label)));
+    kindSel.append(option(CUSTOM, 'Custom…'));
+    kindSel.value = kindKey;
+    const labelIn = el('input', { type: 'text', className: 'ex-label', maxLength: MAX.label, placeholder: 'Your label, e.g. Parking', value: kindKey === CUSTOM ? label : '' });
+    labelIn.setAttribute('aria-label', 'Your own label');
+    const preset = el('select', { className: 'ex-preset' });
+    const valueIn = el('input', { type: 'text', className: 'ex-value', maxLength: MAX.value, value });
+    const left = el('div', { className: 'ex-col' }); left.append(kindSel, labelIn);
+    const right = el('div', { className: 'ex-col ex-wide' }); right.append(preset, valueIn);
+    const x = el('button', { type: 'button', className: 'x-btn', innerHTML: ICON('i-x') });
+    x.setAttribute('aria-label', 'Remove this line');
+    row.append(left, right, x);
     extrasBox.appendChild(row);
+    syncRow(row);
+    const kind = KINDS[kindKey];
+    if (kind && kind.presets) {
+      preset.value = !value ? kind.presets[0] : (kind.presets.includes(value) ? value : CUSTOM);
+      if (preset.value !== CUSTOM) valueIn.value = '';
+      syncRow(row);
+    }
+    syncKinds();
     update();
     return row;
   }
@@ -697,7 +882,7 @@
     mailInput.hidden = replyBy !== 'mail';
     $('#rsvpHint').hidden = replyBy === 'none';
     document.querySelectorAll('[data-reply]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.reply === replyBy)));
-    document.querySelectorAll('.picker').forEach(pk => pk.classList.toggle('has-value', Boolean(pk.querySelector('input').value)));
+    when.refresh();
     addLineBtn.disabled = extrasBox.querySelectorAll('.extra-row').length >= MAX_EXTRA;
 
     toInput.setAttribute('aria-invalid', String(!hasName && toInput.dataset.touched === 'yes'));
@@ -847,7 +1032,6 @@
   document.querySelectorAll('[data-design]').forEach(b => {
     b.addEventListener('click', () => { design = b.dataset.design; update(); });
   });
-  [evDate, evTime].forEach(el => el.addEventListener('input', update));
   [toInput, msgInput, fromInput, noteInput, photoInput, waInput, mailInput].forEach(el => el.addEventListener('input', update));
   extrasBox.addEventListener('input', update);
   inviteOn.addEventListener('change', () => {
@@ -855,21 +1039,30 @@
     if (inviteOn.checked && !extrasBox.querySelector('.extra-row')) addExtraRow('', '');
     update();
   });
-  document.querySelectorAll('[data-label]').forEach(c => {
-    c.addEventListener('click', () => {
-      if (extrasBox.querySelectorAll('.extra-row').length >= MAX_EXTRA) return;
-      addExtraRow(c.dataset.label, '').querySelector('.ex-value').focus();
-    });
+  extrasBox.addEventListener('change', (e) => {
+    const row = e.target.closest('.extra-row');
+    if (!row) return;
+    if (e.target.classList.contains('ex-kind')) {
+      row.querySelector('.ex-value').value = '';
+      syncRow(row); syncKinds();
+      const next = row.querySelector('.ex-label:not([hidden])') || row.querySelector('.ex-value:not([hidden])');
+      if (next) next.focus();
+    } else if (e.target.classList.contains('ex-preset')) {
+      syncRow(row);
+      if (e.target.value === CUSTOM) row.querySelector('.ex-value').focus();
+    }
+    update();
   });
   extrasBox.addEventListener('click', (e) => {
     const btn = e.target.closest('.x-btn');
     if (!btn) return;
     btn.closest('.extra-row').remove();
+    syncKinds();
     update();
   });
   addLineBtn.addEventListener('click', () => {
     if (extrasBox.querySelectorAll('.extra-row').length < MAX_EXTRA) {
-      addExtraRow('', '').querySelector('.ex-label').focus();
+      addExtraRow('', '').querySelector('.ex-kind').focus();
     }
   });
   document.querySelectorAll('.chip[data-msg]').forEach(c => {
@@ -1051,10 +1244,6 @@
       if (replyBy === 'mail') mailInput.focus();
     });
   });
-  // Browsers that draw their own date text (Chrome, Safari) get the "Choose a date" prompt; others keep theirs.
-  if (window.CSS && CSS.supports && CSS.supports('selector(::-webkit-datetime-edit)')) {
-    document.querySelectorAll('.picker').forEach(pk => pk.classList.add('overlay'));
-  }
   [evDate, evTime].forEach(el => el.addEventListener('change', update));
 
   // Fill the form from a set of card details (from the address bar, or a saved card).
@@ -1092,13 +1281,15 @@
   $('#replay').addEventListener('click', () => { if (frame.src) frame.src = frame.src; });
 
   // "See your card" button on phones: shown while the preview is off screen and nobody is typing.
-  const peekBtn = $('#peekBtn'), previewBox = $('.preview');
-  let previewInView = false, typing = false;
-  const showPeek = () => { peekBtn.hidden = previewInView || typing; };
+  // It also steps aside in the sending step, so it never covers "Create my card link" or the send buttons.
+  const peekBtn = $('#peekBtn'), previewBox = $('.preview'), sendStep = $('#step4').closest('section');
+  let previewInView = false, sendInView = false, typing = false;
+  const showPeek = () => { peekBtn.hidden = previewInView || sendInView || typing; };
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => { previewInView = e.isIntersecting; showPeek(); }, { threshold: 0.15 }).observe(previewBox);
+    new IntersectionObserver(([e]) => { sendInView = e.isIntersecting; showPeek(); }, { rootMargin: '0px 0px -40px 0px' }).observe(sendStep);
   }
-  document.addEventListener('focusin', e => { typing = e.target.matches('input, textarea'); showPeek(); });
+  document.addEventListener('focusin', e => { typing = e.target.matches('input, textarea, select'); showPeek(); });
   document.addEventListener('focusout', () => { typing = false; setTimeout(showPeek, 150); });
   peekBtn.addEventListener('click', e => {
     e.preventDefault();

@@ -154,7 +154,7 @@
     color: var(--ink); border-radius: 14px; padding: 50px 38px 30px;
     /* Stacked edge = card thickness, then two soft shadows for lift. */
     box-shadow: 0 1px 0 #ebe1c9, 0 2px 0 #e0d4b8, 0 3px 0 #d3c5a5, 0 4px 0 #c4b490,
-                0 26px 50px -18px rgba(0, 0, 0, .65), 0 60px 90px -40px rgba(0, 0, 0, .55);
+                calc(var(--sx, 0) * -16px) 26px 50px -18px rgba(0, 0, 0, .65), calc(var(--sx, 0) * -30px) 60px 90px -40px rgba(0, 0, 0, .55);
     transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform .35s var(--ease-out);
   }
@@ -178,6 +178,35 @@
   .rv { opacity: 0; transform: translateY(8px); transition: opacity .7s ease, transform .7s var(--ease-out); }
   .s4 .rv { opacity: 1; transform: none; transition-delay: calc(.75s + var(--i) * .08s); }
   [hidden] { display: none !important; }
+
+  /* ---------- Depth: the words float above the paper, so they shift against it as the card tilts ---------- */
+  .invite > .photo { translate: 0 0 20px; }
+  .invite > .for { translate: 0 0 14px; }
+  .invite > h1 { translate: 0 0 28px; }
+  .invite > .ornament { translate: 0 0 18px; }
+  .invite > .details, .invite > .msg, .invite > .sign { translate: 0 0 10px; }
+  /* Dragging on a phone: follow the finger closely, then spring back on release. */
+  .invite { touch-action: pan-y; }
+  .invite.held { transition: transform .08s linear; }
+  .invite.spring { transition: transform .9s cubic-bezier(.3, 1.6, .5, 1); }
+  .touch.s4 .invite.touched { animation: none; }
+
+  /* ---------- Headline: written letter by letter in gold ink that settles to the card's colour ---------- */
+  #headline.rv { opacity: 1; transform: none; }
+  #headline .word { display: inline-block; white-space: nowrap; }
+  #headline .ch { display: inline-block; }
+  .s4 #headline .ch { animation: ink .95s cubic-bezier(.22, 1, .36, 1) calc(.85s + var(--c) * var(--step, 45ms)) backwards; }
+  @keyframes ink {
+    from { opacity: 0; transform: translateY(.38em) rotate(5deg); filter: blur(5px); color: var(--gold); }
+    55% { opacity: 1; filter: blur(0); color: var(--gold); }
+  }
+  /* The sender's name is signed from left to right once the headline is written. */
+  .sign span { display: table; margin-left: auto; margin-right: auto; }
+  .s4 .sign span { animation: signName 1.3s cubic-bezier(.6, 0, .3, 1) calc(1.3s + var(--n, 12) * var(--step, 45ms)) backwards; }
+  @keyframes signName { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .s4 #headline .ch, .s4 .sign span { animation: none; }
+  }
 
 
   /* ---------- Pop-up scene: three paper layers that stand up as the card opens ---------- */
@@ -553,7 +582,30 @@
   } else {
     forLine.append('Dear ', el('strong', name || 'friend'), ',');
   }
-  $('#headline').textContent = msg;
+  // The headline is set letter by letter so it can be written in; screen readers get the whole text.
+  function inkHeadline(el, text) {
+    el.textContent = '';
+    el.setAttribute('aria-label', text);
+    // Letters of Devanagari and other joined scripts must stay together, so those animate word by word.
+    const byWord = /[^\u0000-\u024F\u2000-\u206F\s]/.test(text);
+    let n = 0;
+    text.split(/(\s+)/).forEach(part => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { el.append(' '); return; }
+      const word = document.createElement('span');
+      word.className = 'word'; word.setAttribute('aria-hidden', 'true');
+      for (const ch of byWord ? [part] : Array.from(part)) {
+        const c = document.createElement('span');
+        c.className = 'ch'; c.style.setProperty('--c', n++); c.textContent = ch;
+        word.append(c);
+      }
+      el.append(word);
+    });
+    const step = Math.min(45, 1400 / Math.max(1, n));
+    el.closest('.invite').style.setProperty('--step', step.toFixed(1) + 'ms');
+    el.closest('.invite').style.setProperty('--n', n);
+  }
+  inkHeadline($('#headline'), msg);
   $('#message').textContent = note;
   if (from) { $('#signName').textContent = from; $('#sign').hidden = false; }
 
@@ -625,20 +677,45 @@
   });
   addEventListener('resize', () => { if (stage.classList.contains('s4')) tuck(); });
 
-  // ----- The card tilts gently towards the pointer, and the light moves with it (mouse only).
+  // ----- The card tilts towards the pointer (mouse), or follows a sideways drag (touch), and the light moves with it.
   const inviteEl = $('#invite');
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) stage.classList.add('touch');
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const still = () => !stage.classList.contains('s4') || isCalm() || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = n => Math.max(-1, Math.min(1, n));
+  function tilt(mx, my, ry, rx) {
+    inviteEl.style.setProperty('--ry', (mx * ry).toFixed(2) + 'deg');
+    inviteEl.style.setProperty('--rx', (-my * rx).toFixed(2) + 'deg');
+    inviteEl.style.setProperty('--sx', mx.toFixed(3));
+  }
+  const untilt = () => ['--rx', '--ry', '--sx'].forEach(v => inviteEl.style.removeProperty(v));
+  if (!fine) stage.classList.add('touch');
+  if (fine) {
     addEventListener('pointermove', e => {
-      if (!stage.classList.contains('s4') || isCalm()) return;
+      if (still()) return;
       const r = inviteEl.getBoundingClientRect();
-      const mx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width)));
-      const my = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height)));
-      inviteEl.style.setProperty('--ry', (mx * 8).toFixed(2) + 'deg');
-      inviteEl.style.setProperty('--rx', (-my * 6).toFixed(2) + 'deg');
-      inviteEl.style.setProperty('--sx', mx.toFixed(3));
+      tilt(clamp((e.clientX - (r.left + r.width / 2)) / r.width), clamp((e.clientY - (r.top + r.height / 2)) / r.height), 8, 6);
     });
-    document.addEventListener('pointerleave', () => { ['--rx', '--ry', '--sx'].forEach(v => inviteEl.style.removeProperty(v)); });
+    document.addEventListener('pointerleave', untilt);
+  } else {
+    // Sideways drags tilt the card; up and down still scroll the page.
+    let from = null;
+    inviteEl.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' || still() || e.target.closest('button, a')) return;
+      from = { x: e.clientX, y: e.clientY };
+      inviteEl.classList.add('touched', 'held'); inviteEl.classList.remove('spring');
+    });
+    inviteEl.addEventListener('pointermove', e => {
+      if (!from) return;
+      const r = inviteEl.getBoundingClientRect();
+      tilt(clamp((e.clientX - from.x) / (r.width * .5)), clamp((e.clientY - from.y) / (r.height * .3)), 16, 8);
+    });
+    const release = () => {
+      if (!from) return;
+      from = null;
+      inviteEl.classList.remove('held'); inviteEl.classList.add('spring');
+      untilt();
+    };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => inviteEl.addEventListener(t, release));
   }
 
   // ----- Gentler motion: full motion by default, with a button in the corner.
@@ -646,7 +723,7 @@
   function setCalm(on) {
     document.body.classList.toggle('calm', on);
     calmBtn.setAttribute('aria-pressed', String(on));
-    if (on) ['--rx', '--ry', '--sx'].forEach(v => $('#invite').style.removeProperty(v));
+    if (on) untilt();
   }
   calmBtn.addEventListener('click', () => setCalm(!isCalm()));
   // Inside the card maker's preview, the "Make your own card" link would only open the maker inside itself.
