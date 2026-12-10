@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { memoryStore, cleanCard, createCard, readCard, updateCard, handleCardsApi, renderShortCard, isCardId } from '../lib/cards.js';
+import { findRedisEnv, memoryStore, cleanCard, createCard, readCard, updateCard, handleCardsApi, renderShortCard, isCardId } from '../lib/cards.js';
 
 const card = { design: 'envelope', params: 'to=Sarah&from=Anna&msg=Christmas+Eve+dinner&date=2026-12-24&time=19:00' };
 const page = html => new Response(html, { headers: { 'Content-Type': 'text/html', 'Content-Security-Policy': "default-src 'self'" } });
@@ -92,4 +92,12 @@ test('unknown short address shows the friendly 404 page', async () => {
   const res = await renderShortCard(new Request('https://x.test/c/zzzzzzz'), memoryStore(), async path => page('not found: ' + path));
   assert.equal(res.status, 404);
   assert.equal(await res.text(), 'not found: /404');
+});
+
+test('finds the database settings under any prefix', () => {
+  const all = { STORAGE_KV_REST_API_URL: 'https://x.upstash.io', STORAGE_KV_REST_API_TOKEN: 't', OTHER: '1' };
+  assert.deepEqual(findRedisEnv(n => all[n], all), { url: 'https://x.upstash.io', token: 't' });
+  const plain = { KV_REST_API_URL: 'https://y', KV_REST_API_TOKEN: 'u' };
+  assert.deepEqual(findRedisEnv(n => plain[n]), { url: 'https://y', token: 'u' });
+  assert.equal(findRedisEnv(() => undefined, {}), null);
 });

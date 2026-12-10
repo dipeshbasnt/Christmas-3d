@@ -19,7 +19,7 @@ export default async function middleware(request) {
   const fetchPage = path => fetch(new URL(path, url), { headers: { [PASS]: '1', accept: 'text/html' } });
 
   if (url.pathname.startsWith('/c/')) {
-    const store = storeFromEnv(name => process.env[name]);
+    const store = storeFromEnv(name => process.env[name], process.env);
     return renderShortCard(request, store, fetchPage);
   }
 
