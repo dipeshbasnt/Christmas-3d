@@ -63,8 +63,25 @@
       ]
     },
     {
-      "source": "/(gift|envelope|globe|c/.*)",
+      "source": "/(gift|envelope|globe|tree|doors|c/.*)",
       "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/(admin|pending|api/admin|api/orders)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
         {
           "key": "X-Robots-Tag",
           "value": "noindex"

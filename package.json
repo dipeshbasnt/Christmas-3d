@@ -2,13 +2,14 @@
   "name": "rato-panda-christmas-cards",
   "version": "1.0.0",
   "private": true,
-  "description": "Animated Christmas cards (gift box, sealed envelope, snow globe) with a card maker, by Rato Panda Digitals.",
+  "description": "Animated Christmas cards (gift box, sealed envelope, snow globe, Christmas tree, grand doors) with a card maker, by Rato Panda Digitals.",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "admin:setup": "node scripts/admin-setup.mjs",
     "test": "node --test tests/*.test.js"
   }
 }

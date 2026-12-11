@@ -243,7 +243,7 @@
     animation: breathe var(--speed, 3.2s) ease-in-out infinite; animation-delay: var(--d, 0s);
   }
   .bulb::before { content: ""; position: absolute; top: -3px; left: 2px; width: 8px; height: 4px; background: #070d1c; border-radius: 1px; }
-  @keyframes breathe { 0%, 100% { opacity: .95; filter: brightness(1); } 50% { opacity: .45; filter: brightness(.7); } }
+  @keyframes breathe { 0%, 100% { opacity: .95; } 50% { opacity: .38; } }
   .sky { position: fixed; top: 70px; left: 0; right: 0; height: 130px; overflow: hidden; pointer-events: none; z-index: 1; }
   .sleigh { position: absolute; left: 0; top: var(--y, 0px); width: 330px; height: 110px; opacity: .55; animation: fly var(--dur, 30s) linear infinite; animation-delay: var(--delay, 0s); will-change: transform; }
   .sleigh-inner { transform: scale(var(--s, 1)); transform-origin: 0 0; }
@@ -274,8 +274,9 @@
 </style>
 </head>
 <body>
+<script src="/assets/js/card-3d.js"></script>
 <canvas id="snow" aria-hidden="true"></canvas>
-<audio id="bells" src="/assets/audio/jingle-bells.mp3" loop preload="auto"></audio>
+<audio id="bells" src="/assets/audio/jingle-bells.mp3" loop preload="none"></audio>
 
 <div class="strand" aria-hidden="true"><svg id="wire"><path id="wirePath" d=""></path></svg></div>
 <div class="sky" id="sky" aria-hidden="true"></div>
@@ -857,5 +858,6 @@
   size(); addEventListener('resize', size); draw();
 })();
 </script>
+<script src="/assets/js/card-status.js" defer></script>
 </body>
 </html>

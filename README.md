@@ -9,6 +9,8 @@ Animated Christmas cards that open like the real thing, plus a card maker for se
 | `/gift` | Gift box: the ribbon unties, the lid lifts and the card rises out |
 | `/envelope` | Sealed envelope: the wax seal breaks and the invitation slides out |
 | `/globe` | Snow globe: shake it and the card rises out of the glass |
+| `/tree` | Christmas tree: tap the glowing ornament and it opens in golden light |
+| `/doors` | Grand doors: they swing open and the card comes out through the doorway |
 
 Every card has a 3D pop-up scene, a Christmas countdown, music, optional RSVP (WhatsApp or email) and "Add to calendar" for invitations.
 
@@ -41,7 +43,7 @@ To check it's working, open `https://your-site/api/cards`. It should say `{"enab
 ```
 public/                  The website (plain HTML, CSS and JavaScript, no build step)
   index.html             Card maker
-  gift.html, envelope.html, globe.html
+  gift.html, envelope.html, globe.html, tree.html, doors.html
   404.html
   assets/                Fonts, music, scripts, icons and link-preview pictures
 lib/og.js                Builds each link's preview (title, text and picture)
@@ -112,6 +114,25 @@ You can still drag the **`public`** folder (not the whole project) onto app.netl
 - Paste a card link into WhatsApp (send it to yourself). It should show the picture and "Sarah, Anna sent you a Christmas card".
 - WhatsApp and Facebook keep previews for a while. If you change a preview, test with a new link (for example, change the name).
 - To use your own domain, add it in the host's **Domains** settings. The preview pictures follow the domain automatically.
+
+## Packages and payments
+
+Prices (one card, unlimited guests): Free Rs 0 (Gift box in Classic green), Greeting card Rs 99 (any style or wrapping), Invitation Rs 299 (date, details, photo or replies). The rules live in one file, `public/assets/js/plans.js`, used by both the maker and the server.
+
+Colours: every style has Champagne gold, Silver frost and Rose gold (Greeting card, Rs 99); the gift box also keeps its free Classic green, Red velvet and Midnight. The colour list lives in `public/assets/js/plans.js` (`PREMIUM_THEMES`); the palettes are in `public/assets/js/card-3d.js`, which also tilts the open card with the phone (Android on its own, iPhone after tapping Tilt) and stops for Less motion.
+
+Payment is by your business QR. Each payment gets an order code (for example `RP-K7M2QX`) that the customer writes in the remarks; they then type the transaction ID, and you approve it on `/admin` after you see the money in your bank or wallet app. Until then, guests see the last paid version, or "This card is almost ready".
+
+Turn payments on:
+
+1. Run `npm run admin:setup`. Choose a password (12 characters or more) and scan the QR it shows with an authenticator app (Google Authenticator, Microsoft Authenticator, 2FAS…).
+2. Add the three settings it prints to Vercel (Project → Settings → Environment Variables), then redeploy: `ADMIN_PASSWORD_HASH`, `ADMIN_TOTP_SECRET`, `SESSION_SECRET`. Never commit or share them.
+3. Put your QR image(s) in `public/assets/pay/` and fill in `public/assets/pay/business.json` (company name, PAN, WhatsApp number, QR list). See `public/assets/pay/README.txt`.
+4. Open `/admin`, log in with the password and the 6-digit code.
+
+Without the three settings, payments stay off and every card works as before (free, no prices shown). Short links (Upstash Redis) are needed for payments.
+
+On `/admin`: approve or reject waiting payments, find an order by its code or transaction ID, make a new edit link for a customer who lost theirs, and see the activity log. Each transaction ID can be used once. Sessions last 8 hours.
 
 ## Link previews
 

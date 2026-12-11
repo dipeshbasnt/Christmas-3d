@@ -10,6 +10,8 @@ test('works out the card style from the address', () => {
   assert.equal(styleForPath('/gift.html'), 'gift');
   assert.equal(styleForPath('/envelope'), 'envelope');
   assert.equal(styleForPath('/globe/'), 'globe');
+  assert.equal(styleForPath('/tree.html'), 'tree');
+  assert.equal(styleForPath('/doors'), 'doors');
   assert.equal(styleForPath('/'), 'home');
   assert.equal(styleForPath('/assets/js/qr.js'), null);
 });
@@ -38,7 +40,7 @@ test('names cannot break out of the tags', () => {
 });
 
 test('every page carries a preview block that can be replaced', () => {
-  for (const name of ['index.html', 'gift.html', 'envelope.html', 'globe.html']) {
+  for (const name of ['index.html', 'gift.html', 'envelope.html', 'globe.html', 'tree.html', 'doors.html', 'pending.html']) {
     const html = page(name);
     assert.ok(html.includes('<!--og:start-->') && html.includes('<!--og:end-->'), name);
     const out = injectMeta(html, buildMeta('https://cards.example/' + name.replace('.html', '').replace('index', '') + '?to=Sam&from=Mum'));
@@ -49,7 +51,7 @@ test('every page carries a preview block that can be replaced', () => {
 });
 
 test('preview images exist', () => {
-  for (const s of ['home', 'gift', 'envelope', 'globe']) {
+  for (const s of ['home', 'gift', 'envelope', 'globe', 'tree', 'doors']) {
     const f = new URL('../public/assets/og/og-' + s + '.jpg', import.meta.url);
     assert.ok(fs.existsSync(f), s);
     assert.ok(fs.statSync(f).size < 300 * 1024, s + ' under 300 KB for WhatsApp');
@@ -64,5 +66,13 @@ test('Netlify and Vercel settings agree', () => {
   }
   for (const h of vercel.headers[0].headers) {
     assert.ok(toml.includes(h.key + ' = "' + h.value + '"'), 'header ' + h.key);
+  }
+  // Private pages and payment answers: never framed, never cached, never indexed, on both hosts.
+  const priv = vercel.headers.find(h => h.source === '/(admin|pending|api/admin|api/orders)');
+  assert.ok(priv, 'vercel private headers');
+  for (const path of ['/admin', '/pending', '/api/admin', '/api/orders']) {
+    const block = toml.split('[[headers]]').find(b => b.includes('for = "' + path + '"\n'));
+    assert.ok(block, 'netlify block for ' + path);
+    for (const h of priv.headers) assert.ok(block.includes(h.key + ' = "' + h.value + '"'), path + ' ' + h.key);
   }
 });

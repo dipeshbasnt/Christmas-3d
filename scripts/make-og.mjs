@@ -19,7 +19,9 @@ const SHOTS = [
   { name: 'gift', url: '/gift?to=you', title: 'A Christmas card is waiting for you', line: 'Tap to untie the ribbon and lift the lid' },
   { name: 'envelope', url: '/envelope?to=you', title: 'A Christmas card is waiting for you', line: 'Tap to break the wax seal' },
   { name: 'globe', url: '/globe?to=you', title: 'A Christmas card is waiting for you', line: 'Tap to shake the snow globe' },
-  { name: 'home', url: '/gift?to=you', title: 'Christmas cards that open like the real thing', line: 'Gift box, sealed envelope or snow globe' }
+  { name: 'tree', url: '/tree?to=you', title: 'A Christmas card is waiting for you', line: 'Tap the glowing ornament to open it' },
+  { name: 'doors', url: '/doors?to=you', title: 'A Christmas card is waiting for you', line: 'Tap the doors to step inside' },
+  { name: 'home', url: '/gift?to=you', title: 'Christmas cards that open like the real thing', line: 'Five ways to open a Christmas card' }
 ];
 
 // Puts the closed card on the right and a short title on the left.

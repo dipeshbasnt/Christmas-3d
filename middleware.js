@@ -5,11 +5,12 @@
 // swaps in the preview tags, and returns the result.
 import { buildMeta, injectMeta } from './lib/og.js';
 import { renderShortCard, storeFromEnv } from './lib/cards.js';
+import { paymentsEnabled } from './lib/orders.js';
 
 const PASS = 'x-card-preview-pass';
 
 export const config = {
-  matcher: ['/', '/index.html', '/gift', '/envelope', '/globe', '/c/:id']
+  matcher: ['/', '/index.html', '/gift', '/envelope', '/globe', '/tree', '/doors', '/c/:id']
 };
 
 export default async function middleware(request) {
@@ -20,7 +21,7 @@ export default async function middleware(request) {
 
   if (url.pathname.startsWith('/c/')) {
     const store = storeFromEnv(name => process.env[name], process.env);
-    return renderShortCard(request, store, fetchPage);
+    return renderShortCard(request, store, fetchPage, { payments: paymentsEnabled(name => process.env[name]) });
   }
 
   const meta = buildMeta(url);

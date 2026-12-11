@@ -7,6 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildMeta, injectMeta } from '../lib/og.js';
 import { handleCardsApi, renderShortCard, storeFromEnv, memoryStore } from '../lib/cards.js';
+import { handleOrdersApi, paymentsEnabled } from '../lib/orders.js';
+import { handleAdminApi } from '../lib/admin-actions.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pub = path.join(root, 'public');
@@ -18,6 +20,14 @@ const PORT = Number(process.env.PORT) || 8080;
 try { process.loadEnvFile(path.join(root, '.env')); } catch {}
 const realStore = storeFromEnv(name => process.env[name]);
 const store = realStore || memoryStore();
+
+const env = name => process.env[name];
+const cardOptions = { payments: paymentsEnabled(env) }; // off: every card is free, as on a site without payments
+const API = {
+  '/api/cards': (request, ip) => handleCardsApi(request, store, ip, cardOptions),
+  '/api/orders': (request, ip) => handleOrdersApi(request, store, ip, env),
+  '/api/admin': (request, ip) => handleAdminApi(request, store, env, ip)
+};
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -60,11 +70,12 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
 
-  if (p === '/api/cards') {
+  const api = API[p];
+  if (api) {
     const chunks = [];
     for await (const c of req) chunks.push(c);
     const request = new Request(url, { method: req.method, headers: req.headers, body: chunks.length ? Buffer.concat(chunks) : undefined });
-    return send(res, await handleCardsApi(request, store, req.socket.remoteAddress));
+    return send(res, await api(request, req.socket.remoteAddress));
   }
   if (p.startsWith('/c/')) {
     const page = async name => {
@@ -72,7 +83,7 @@ const server = http.createServer(async (req, res) => {
       const html = await fs.readFile(f || path.join(pub, '404.html'), 'utf8');
       return new Response(injectMeta(html, buildMeta(new URL(name, url))), { headers: headersFor(name) });
     };
-    return send(res, await renderShortCard(new Request(url), store, page));
+    return send(res, await renderShortCard(new Request(url), store, page, cardOptions));
   }
 
   const file = await resolveFile(p);
@@ -85,7 +96,7 @@ const server = http.createServer(async (req, res) => {
   const ext = path.extname(file);
   let body = await fs.readFile(file);
   if (ext === '.html') body = injectMeta(body.toString('utf8'), buildMeta(url));
-  res.writeHead(200, { ...headers, 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+  res.writeHead(200, { 'Cache-Control': 'no-cache', ...headers, 'Content-Type': TYPES[ext] || 'application/octet-stream' });
   res.end(body);
 });
 

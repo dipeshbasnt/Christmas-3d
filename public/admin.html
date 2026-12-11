@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Payments | Rato Panda admin</title>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+  :root {
+    --night: #0f2219; --panel: rgba(0, 0, 0, .24); --line: rgba(183, 211, 203, .2);
+    --paper: #f3e5c6; --gold: #e4b248; --frost: #b7d3cb; --ember: #e0644e; --ok: #7fd1a4;
+    --display: "Cormorant Garamond", Georgia, serif; --text: "Jost", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(120% 70% at 50% 0%, #1d3d2e 0%, var(--night) 60%, #08130e 100%) var(--night); color: var(--paper); font: 400 1rem/1.5 var(--text); }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { margin: 0; font: italic 600 2rem/1.1 var(--display); color: var(--gold); }
+  h2 { margin: 0 0 12px; font: 600 1.45rem/1.2 var(--display); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+  section { margin-top: 26px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  .muted { color: var(--frost); font-size: .92rem; }
+  label { display: block; margin: 12px 0 6px; color: var(--frost); font-size: .95rem; }
+  input, textarea { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid rgba(183, 211, 203, .35); background: rgba(0, 0, 0, .3); color: var(--paper); font: inherit; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  button { font: inherit; cursor: pointer; border-radius: 999px; padding: 9px 18px; border: 1px solid var(--gold); background: none; color: var(--paper); }
+  button.primary { background: var(--gold); color: #1b1408; font-weight: 500; }
+  button.danger { border-color: var(--ember); }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .error { min-height: 1.5em; margin: 10px 0 0; color: #ffb4a6; }
+  #login { max-width: 380px; margin: 12vh auto 0; }
+  .order { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .order:first-child { border-top: 0; padding-top: 0; }
+  .amount { font: 600 1.6rem/1 var(--display); color: var(--gold); }
+  .code, .txn { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .03em; }
+  .facts { color: var(--frost); font-size: .92rem; }
+  .actions { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 8px; align-items: center; }
+  .status-approved { color: var(--ok); } .status-rejected { color: #ffb4a6; }
+  .empty { color: var(--frost); }
+  dialog { max-width: 440px; width: calc(100% - 32px); border: 1px solid var(--line); border-radius: 16px; background: #13291f; color: var(--paper); padding: 22px; }
+  dialog::backdrop { background: rgba(0, 0, 0, .6); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chips button { padding: 6px 12px; font-size: .9rem; border-color: var(--line); }
+  .newlink { word-break: break-all; padding: 10px; border-radius: 10px; background: rgba(0, 0, 0, .3); margin: 10px 0; }
+  ol.log { margin: 0; padding-left: 20px; color: var(--frost); font-size: .92rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) { .order { grid-template-columns: 1fr; } .actions { grid-column: 1; grid-row: auto; } }
+</style>
+</head>
+<body>
+<main>
+  <form id="login" hidden>
+    <h1>Payments</h1>
+    <p class="muted">Rato Panda admin. Log in with your password and the 6-digit code from your authenticator app.</p>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <label for="otp">6-digit code</label>
+    <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <p class="error" id="loginError" role="alert"></p>
+    <button class="primary" type="submit">Log in</button>
+  </form>
+
+  <div id="app" hidden>
+    <header>
+      <h1>Payments</h1>
+      <button type="button" id="logout">Log out</button>
+    </header>
+
+    <section aria-labelledby="waitingTitle">
+      <h2 id="waitingTitle">To check</h2>
+      <p class="muted">Approve only after you find the payment, with this amount and code, in the company's bank or wallet app.</p>
+      <div id="waiting" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="findTitle">
+      <h2 id="findTitle">Find an order</h2>
+      <form id="find" class="row">
+        <label for="q" class="muted" style="margin:0;flex-basis:100%">Order code, or the transaction ID of an approved payment</label>
+        <input id="q" style="flex:1;min-width:200px" autocomplete="off" spellcheck="false" required>
+        <button type="submit">Find</button>
+      </form>
+      <div id="found"></div>
+    </section>
+
+    <section aria-labelledby="doneTitle">
+      <h2 id="doneTitle">History</h2>
+      <div id="done"></div>
+    </section>
+
+    <section aria-labelledby="logTitle">
+      <h2 id="logTitle">Activity</h2>
+      <ol class="log" id="log"></ol>
+    </section>
+  </div>
+</main>
+
+<dialog id="approveDialog">
+  <h2>Approve this payment?</h2>
+  <p id="approveText"></p>
+  <div class="row"><button class="primary" type="button" id="approveYes">Yes, approve</button><button type="button" data-close>Cancel</button></div>
+</dialog>
+
+<dialog id="rejectDialog">
+  <h2>Reject this payment</h2>
+  <p class="muted">The customer sees this reason and can try again.</p>
+  <label for="reason">Reason</label>
+  <textarea id="reason" rows="2" maxlength="120"></textarea>
+  <div class="chips">
+    <button type="button" data-reason>We could not find this payment</button>
+    <button type="button" data-reason>The amount is different</button>
+    <button type="button" data-reason>The code was missing</button>
+  </div>
+  <p class="error" id="rejectError" role="alert"></p>
+  <div class="row"><button class="primary danger" type="button" id="rejectYes">Reject</button><button type="button" data-close>Cancel</button></div>
+</dialog>
+
+<dialog id="linkDialog">
+  <h2>New edit link</h2>
+  <p class="muted">The old edit link has stopped working. Send this one to the customer. It is shown only once.</p>
+  <div class="newlink" id="linkText"></div>
+  <div class="row"><button class="primary" type="button" id="copyLink">Copy</button><button type="button" data-close>Done</button></div>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const PLAN = { greeting: 'Greeting', invite: 'Invitation' };
+  const WHAT = { login: 'Logged in', 'login-failed': 'Failed login', 'login-limited': 'Login blocked (too many tries)', logout: 'Logged out', approve: 'Approved', reject: 'Rejected', 'approve-refused': 'Approval refused', 'new-link': 'New edit link made' };
+
+  // Every call: same site only, never cached; changes carry the X-Rato-Admin header.
+  async function api(action, { method = 'GET', body, query = '' } = {}) {
+    const res = await fetch('/api/admin?do=' + action + query, {
+      method, credentials: 'same-origin', cache: 'no-store',
+      headers: method === 'GET' ? {} : { 'Content-Type': 'application/json', 'X-Rato-Admin': '1' },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && action !== 'login') { showLogin(); throw new Error('Log in again.'); }
+    if (res.status === 503 && data.enabled === false) throw new Error('Payments are off: the three admin settings are not set (see README, Payments).');
+    if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+    return data;
+  }
+
+  // Builds elements with text only: nothing from the server is ever read as HTML.
+  function el(tag, props = {}, ...kids) {
+    const n = Object.assign(document.createElement(tag), props);
+    for (const k of kids) n.append(k);
+    return n;
+  }
+  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; };
+  const when = t => new Date(t).toLocaleString();
+  const rupees = n => 'Rs ' + n;
+
+  function orderRow(o, withActions) {
+    const facts = el('div', { className: 'facts' },
+      el('span', { className: 'code', textContent: o.code }), ', ', PLAN[o.plan] || o.plan,
+      o.txn ? el('span', {}, ', transaction ', el('span', { className: 'txn', textContent: o.txn })) : '',
+      ', ', o.submitted ? 'sent ' + ago(o.submitted) : 'created ' + ago(o.created));
+    const row = el('div', { className: 'order' }, el('div', { className: 'amount', textContent: rupees(o.amount) }), facts);
+    if (withActions) {
+      row.append(el('div', { className: 'actions' },
+        el('button', { className: 'primary', type: 'button', textContent: 'Approve', onclick: () => askApprove(o) }),
+        el('button', { className: 'danger', type: 'button', textContent: 'Reject', onclick: () => askReject(o) })));
+    } else {
+      row.append(el('div', { className: 'facts status-' + o.status, textContent: o.status === 'approved' ? 'Approved' : o.status === 'rejected' ? 'Rejected: ' + (o.reason || '') : 'Waiting' }));
+    }
+    return row;
+  }
+
+  async function refresh() {
+    try {
+      const [waiting, done, log] = await Promise.all([api('orders', { query: '&list=submitted' }), api('orders', { query: '&list=done' }), api('audit')]);
+      $('#waiting').replaceChildren(...(waiting.orders.length ? waiting.orders.map(o => orderRow(o, true)) : [el('p', { className: 'empty', textContent: 'Nothing to check right now.' })]));
+      $('#done').replaceChildren(...(done.orders.length ? done.orders.map(o => orderRow(o, false)) : [el('p', { className: 'empty', textContent: 'No decided orders yet.' })]));
+      $('#log').replaceChildren(...log.entries.slice(0, 60).map(e => el('li', { textContent: when(e.at) + '  ' + (WHAT[e.what] || e.what) + (e.code ? '  ' + e.code : '') + (e.reason ? '  (' + e.reason + ')' : '') })));
+      document.title = (waiting.orders.length ? '(' + waiting.orders.length + ') ' : '') + 'Payments | Rato Panda admin';
+    } catch {}
+  }
+
+  // ----- Approve and reject
+  let current = null;
+  function askApprove(o) {
+    current = o;
+    $('#approveText').textContent = 'Did you find ' + rupees(o.amount) + ' with code ' + o.code + ' and transaction ID ' + o.txn + " in the company's bank or wallet app?";
+    $('#approveDialog').showModal();
+  }
+  function askReject(o) {
+    current = o;
+    $('#reason').value = ''; $('#rejectError').textContent = '';
+    $('#rejectDialog').showModal();
+  }
+  $('#approveYes').addEventListener('click', async e => {
+    e.target.disabled = true;
+    try { await api('approve', { method: 'POST', body: { code: current.code } }); $('#approveDialog').close(); }
+    catch (err) { $('#approveText').textContent = err.message; }
+    e.target.disabled = false; refresh();
+  });
+  $('#rejectYes').addEventListener('click', async e => {
+    e.target.disabled = true;
+    try { await api('reject', { method: 'POST', body: { code: current.code, reason: $('#reason').value } }); $('#rejectDialog').close(); }
+    catch (err) { $('#rejectError').textContent = err.message; }
+    e.target.disabled = false; refresh();
+  });
+  document.querySelectorAll('[data-reason]').forEach(b => b.addEventListener('click', () => { $('#reason').value = b.textContent; }));
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+  // ----- Find and new edit link
+  $('#find').addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      const { order } = await api('find', { query: '&q=' + encodeURIComponent($('#q').value.trim()) });
+      $('#found').replaceChildren(orderRow(order, false), el('div', { className: 'row' },
+        el('button', { type: 'button', textContent: 'Make a new edit link', onclick: () => newLink(order) }),
+        el('span', { className: 'muted', textContent: 'For a customer who lost their link. The old edit link stops working.' })));
+    } catch (err) { $('#found').replaceChildren(el('p', { className: 'error', textContent: err.message })); }
+  });
+  async function newLink(order) {
+    try {
+      const { editUrl } = await api('new-link', { method: 'POST', body: { code: order.code } });
+      $('#linkText').textContent = editUrl;
+      $('#linkDialog').showModal();
+      refresh();
+    } catch (err) { $('#found').append(el('p', { className: 'error', textContent: err.message })); }
+  }
+  $('#copyLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#linkText').textContent); $('#copyLink').textContent = 'Copied'; } catch {} });
+  $('#linkDialog').addEventListener('close', () => { $('#linkText').textContent = ''; $('#copyLink').textContent = 'Copy'; });
+
+  // ----- Login, logout and refreshing
+  let timer = 0;
+  function showLogin() { clearInterval(timer); $('#app').hidden = true; $('#login').hidden = false; $('#pw').focus(); }
+  function showApp() {
+    $('#login').hidden = true; $('#app').hidden = false;
+    refresh();
+    clearInterval(timer);
+    timer = setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 20000);
+  }
+  $('#login').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('#loginError').textContent = '';
+    try {
+      await api('login', { method: 'POST', body: { password: $('#pw').value, code: $('#otp').value.trim() } });
+      $('#pw').value = ''; $('#otp').value = '';
+      showApp();
+    } catch (err) { $('#loginError').textContent = err.message; $('#otp').value = ''; }
+  });
+  $('#logout').addEventListener('click', async () => { try { await api('logout', { method: 'POST' }); } catch {} showLogin(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('#app').hidden) refresh(); });
+
+  api('orders', { query: '&list=submitted' }).then(showApp, showLogin);
+})();
+</script>
+</body>
+</html>

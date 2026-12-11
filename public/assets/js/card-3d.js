@@ -1,0 +1,139 @@
+/*
+ * Premium feel shared by every card style (Rato Panda Digitals).
+ * Loaded at the very start of <body>, so the colours apply before anything is drawn.
+ *
+ * 1. Premium colours (?theme=gold|silver|rose): background, card ink, foil metal and,
+ *    on the gift box, the wrapping paper and ribbon.
+ * 2. Phone tilt: once the card is open, the phone's motion sensor feeds the card's own tilt
+ *    values (--rx, --ry, --sx on #invite), which already drive its shadow, depth layers and
+ *    light sheen. A finger drag or mouse still wins. iPhones ask for motion access only after
+ *    the guest taps "Tilt". Off with "Less motion", reduced motion, or a hidden page.
+ * 3. Paper edge: a thin layer behind the card that shows its thickness as it tilts.
+ */
+(function () {
+  'use strict';
+  var body = document.body;
+
+  // ----- 1. Premium colours. Names must match PREMIUM_THEMES in /assets/js/plans.js.
+  // [background glow, background, background deep, ink, ink deep, metal, metal soft, paper 1, paper 2, ribbon 1, ribbon 2, ribbon 3]
+  var THEMES = {
+    gold:   ['#4a3517', '#2b1f0e', '#130d05', '#74500f', '#4f360a', '#e6c170', '#f4dea4', '#d1ad5c', '#94702a', '#f6efdf', '#ffffff', '#c9bc99'],
+    silver: ['#3c4d64', '#1e293a', '#0c121b', '#31455e', '#1f2e40', '#cfd8e2', '#eef3f7', '#b4bfcc', '#727f91', '#2c4a73', '#5d7fa8', '#18304d'],
+    rose:   ['#5b2a3b', '#351523', '#16080e', '#8c3150', '#621f38', '#e7b39b', '#f5d6c7', '#dc9ea9', '#a5606e', '#e7b39b', '#f8dccd', '#ad775f']
+  };
+  var params = new URLSearchParams(window.RATO_CARD || location.search);
+  var theme = THEMES[params.get('theme')];
+  if (theme) {
+    var t = theme, sel = 'body[data-theme="' + params.get('theme') + '"]';
+    var css = document.createElement('style');
+    css.textContent = sel + '{--emerald:' + t[1] + ';--emerald-deep:' + t[2] + ';--velvet:' + t[3] + ';--velvet-deep:' + t[4] +
+      ';--gold:' + t[5] + ';--gold-soft:' + t[6] + ';--p1:' + t[7] + ';--p2:' + t[8] + ';--r1:' + t[9] + ';--r2:' + t[10] + ';--r3:' + t[11] +
+      ';background:radial-gradient(120% 80% at 50% 32%,' + t[0] + ' 0%,var(--emerald) 45%,var(--emerald-deep) 100%)}';
+    document.head.appendChild(css);
+    body.dataset.theme = params.get('theme');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = t[2];
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var card = document.getElementById('invite'), stage = document.getElementById('stage');
+    if (!card || !stage) return;
+
+    // ----- 3. Paper edge
+    var edge = document.createElement('span');
+    edge.className = 'rp-edge';
+    edge.setAttribute('aria-hidden', 'true');
+    card.insertBefore(edge, card.firstChild);
+    var style = document.createElement('style');
+    style.textContent =
+      '.rp-edge{position:absolute;inset:0;border-radius:inherit;pointer-events:none;transform:translateZ(-5px);' +
+      'background:linear-gradient(160deg,#e2d6bb,#b9a983);box-shadow:0 0 0 1px rgba(90,70,40,.25)}' +
+      '.rp-tilt[hidden]{display:none}';
+    document.head.appendChild(style);
+
+    // ----- 2. Phone tilt
+    if (matchMedia('(pointer: fine)').matches || !('DeviceOrientationEvent' in window)) return;
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    var off = function () {
+      return !stage.classList.contains('s4') || body.classList.contains('calm') || reduce.matches || document.hidden;
+    };
+    var base = null, goal = { x: 0, y: 0 }, now = { x: 0, y: 0 }, loop = 0, applied = false, lastSx = '';
+    var clamp = function (v) { return Math.max(-1, Math.min(1, v)); };
+
+    var gotData = false;
+    function onTurn(e) {
+      if (e.beta == null || e.gamma == null) return;
+      gotData = true;
+      if (off() || card.classList.contains('held')) { base = null; goal.x = goal.y = 0; return run(); }
+      if (!base) base = { b: e.beta, g: e.gamma };
+      // The centre follows slowly, so a guest who changes how they hold the phone is not left tilted.
+      base.b += (e.beta - base.b) * 0.01;
+      base.g += (e.gamma - base.g) * 0.01;
+      goal.x = clamp((e.gamma - base.g) / 22);
+      goal.y = clamp((e.beta - base.b) / 22);
+      run();
+    }
+    function run() { if (!loop) loop = requestAnimationFrame(step); }
+    function step() {
+      loop = 0;
+      if (card.classList.contains('held')) { applied = false; return; } // the finger drag owns the tilt
+      if (off()) { // Less motion or reduced motion: go still at once
+        now.x = now.y = goal.x = goal.y = 0; base = null;
+        if (applied) { ['--rx', '--ry', '--sx'].forEach(function (v) { card.style.removeProperty(v); }); applied = false; lastSx = ''; }
+        return;
+      }
+      now.x += (goal.x - now.x) * 0.12;
+      now.y += (goal.y - now.y) * 0.12;
+      var settled = Math.abs(goal.x - now.x) < 0.002 && Math.abs(goal.y - now.y) < 0.002;
+      if (settled && goal.x === 0 && goal.y === 0) {
+        if (applied) { ['--rx', '--ry', '--sx'].forEach(function (v) { card.style.removeProperty(v); }); applied = false; lastSx = ''; }
+        return;
+      }
+      card.style.setProperty('--ry', (now.x * 11).toFixed(2) + 'deg');
+      card.style.setProperty('--rx', (-now.y * 7).toFixed(2) + 'deg');
+      // The shadow and light sheen redraw the whole card, so they move in small steps; the turn itself is smooth.
+      var sx = (Math.round(now.x * 8) / 8).toFixed(3);
+      if (sx !== lastSx) { card.style.setProperty('--sx', sx); lastSx = sx; }
+      applied = true;
+      if (!settled) run();
+    }
+    function listen() { addEventListener('deviceorientation', onTurn); }
+
+    // Most phones send motion data straight away. iPhones send nothing until the guest allows it,
+    // so if nothing has arrived a moment after the card opens, offer a "Tilt" button that asks.
+    listen();
+    var ask = window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission;
+    var corner = document.querySelector('.corner');
+    if (typeof ask !== 'function' || !corner) return;
+    var watch = new MutationObserver(function () {
+      if (!stage.classList.contains('s4')) return;
+      watch.disconnect();
+      setTimeout(function () { if (!gotData) offerTilt(); }, 1200);
+    });
+    watch.observe(stage, { attributes: true, attributeFilter: ['class'] });
+    function offerTilt() {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'corner-btn rp-tilt';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = 'Tilt';
+      btn.title = 'Move the card by tilting your phone';
+      corner.appendChild(btn);
+      var syncBtn = function () { btn.hidden = body.classList.contains('calm') || reduce.matches; };
+      syncBtn();
+      new MutationObserver(syncBtn).observe(body, { attributes: true, attributeFilter: ['class'] });
+      btn.addEventListener('click', function () {
+        if (btn.getAttribute('aria-pressed') === 'true') {
+          removeEventListener('deviceorientation', onTurn);
+          btn.setAttribute('aria-pressed', 'false');
+          base = null; goal.x = goal.y = 0; return run();
+        }
+        ask.call(DeviceOrientationEvent).then(function (answer) {
+          if (answer !== 'granted') { btn.hidden = true; return; }
+          btn.setAttribute('aria-pressed', 'true');
+          listen();
+        }).catch(function () { btn.hidden = true; });
+      });
+    }
+  });
+})();

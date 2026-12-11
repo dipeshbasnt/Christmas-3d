@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rato Panda Digitals">
 <meta property="og:title" content="Send a Christmas card that opens like a real one">
-<meta property="og:description" content="Choose a gift box, a sealed envelope or a snow globe. Write a few words and share the link.">
+<meta property="og:description" content="Choose a gift box, a sealed envelope, a snow globe, a Christmas tree or grand doors. Write a few words and share the link.">
 <meta property="og:image" content="/assets/og/og-home.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -303,6 +303,11 @@
   .dot-classic { background: linear-gradient(160deg, #2a6e4a, #1f5a3c); }
   .dot-red { background: linear-gradient(160deg, #b23e2b, #8f1d2b); }
   .dot-midnight { background: linear-gradient(160deg, #2c3f6b, #1d2b4a); }
+  .dot-gold { background: linear-gradient(160deg, #f4dea4, #c99b45 55%, #8a6420); }
+  .dot-silver { background: linear-gradient(160deg, #f3f6f9, #aeb9c6 55%, #6c7a8c); }
+  .dot-rose { background: linear-gradient(160deg, #f8dccd, #dc9ea9 55%, #a5606e); }
+  .chip-price { margin-left: 6px; font-size: .78rem; opacity: .85; }
+  .chip.gift-only[hidden] { display: none; }
   .link-row[hidden], .actions[hidden] { display: none; }
   /* Phones: the preview sits below the form, so a button keeps it one tap away. */
   .peek-btn { display: none; }
@@ -323,6 +328,34 @@
   .save-row .btn.is-dirty { box-shadow: 0 0 0 3px rgba(212, 166, 74, .35); }
   .edit-box { display: grid; gap: 6px; margin-top: 8px; padding-top: 16px; border-top: 1px solid rgba(183, 211, 203, .18); }
   .edit-box .link-label, .edit-box .hint { margin: 0; }
+  /* Packages and payment */
+  .tile-price { font-size: .78rem; color: var(--gold); letter-spacing: .02em; }
+  .price-tag { margin-left: 6px; font-size: .78rem; color: var(--gold); font-weight: 400; white-space: nowrap; }
+  .price-line { margin: 0 0 4px; font-size: 1.02rem; color: var(--paper); }
+  .price-line strong { color: var(--gold); font-weight: 500; }
+  .biz-line { margin-top: 12px; }
+  .biz-line a, .recent-list a { color: var(--gold); text-underline-offset: 3px; }
+  .pay-panel { display: grid; gap: 12px; padding: 18px; border-radius: 14px; border: 1px solid rgba(228, 178, 72, .45); background: rgba(0, 0, 0, .25); }
+  .pay-panel[hidden] { display: none; }
+  .pay-panel h3 { margin: 0; font: 600 1.5rem/1.1 var(--font-display); color: var(--paper); }
+  .pay-panel h3 span, .pay-steps strong { color: var(--gold); }
+  .pay-qr { display: grid; justify-items: center; gap: 8px; }
+  .pay-qr img, .pay-qr canvas { width: min(240px, 70vw); height: auto; border-radius: 12px; background: #fff; padding: 8px; }
+  .pay-qr .hint { margin: 0; text-align: center; }
+  .pay-qr .chips { justify-content: center; }
+  .pay-steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+  .pay-code { font: 600 1.15rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; color: var(--gold); }
+  .pay-state { margin: 0; }
+  .pay-state.warn { color: #f0b19f; }
+  .pay-trust { margin: 0; }
+  .pay-trust a { color: var(--gold); text-underline-offset: 3px; }
+  .save-link { display: grid; gap: 4px; justify-items: start; margin-top: 6px; }
+  .recent { margin: 0 0 18px; padding: 14px 16px; border-radius: 14px; border: 1px dashed rgba(183, 211, 203, .35); }
+  .recent[hidden] { display: none; }
+  .recent .link-label { margin: 0 0 6px; }
+  .recent-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .recent-list li { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+  .recent-list button { background: none; border: 0; color: var(--frost); font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; padding: 6px 2px; }
   .send-preview { display: grid; gap: 6px; }
   .send-preview[hidden] { display: none; }
   .send-preview .link-label { margin: 0; }
@@ -345,13 +378,18 @@
   .step h2 { display: flex; align-items: center; gap: 12px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.55rem; line-height: 1.1; color: var(--paper); }
   .num { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--gold); font: 500 .95rem var(--font-text); color: var(--gold); }
   .opt { font: 400 .85rem var(--font-text); color: rgba(183, 211, 203, .75); }
-  .styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .style-tile { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 16px 10px 14px; border-radius: 14px; border: 1px solid rgba(183, 211, 203, .3); background: rgba(0, 0, 0, .2); color: var(--paper); font: inherit; text-align: center; cursor: pointer; transition: border-color .2s ease, background .2s ease, transform .2s ease; }
   .style-tile:hover { border-color: var(--gold); transform: translateY(-2px); }
   .style-tile[aria-pressed="true"] { border-color: var(--gold); background: rgba(228, 178, 72, .1); box-shadow: inset 0 0 0 1px var(--gold); }
   .tile-art { width: 80px; height: 64px; }
   .tile-name { font-family: var(--font-display); font-weight: 600; font-size: 1.22rem; line-height: 1.1; }
   .tile-desc { font-size: .82rem; line-height: 1.4; color: var(--frost); }
+  /* An odd last tile fills the row, laid out sideways like the phone tiles. */
+  @media (min-width: 521px) {
+    .style-tile:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: 80px minmax(0, 17rem); justify-content: center; align-content: center; justify-items: start; text-align: left; column-gap: 16px; row-gap: 2px; }
+    .style-tile:last-child:nth-child(odd) .tile-art { grid-row: span 2; align-self: center; }
+  }
   @media (max-width: 520px) {
     .styles { grid-template-columns: 1fr; }
     .style-tile { grid-template-columns: 70px 1fr; justify-items: start; text-align: left; column-gap: 14px; row-gap: 2px; padding: 12px 14px; }
@@ -397,6 +435,10 @@
     <p class="lede">Pick how it opens, write a few words, and send the link. It takes about a minute.</p>
 
     <form id="maker" autocomplete="off">
+      <div class="recent" id="recentBox" hidden>
+        <p class="link-label" id="recentLabel">Your recent cards on this device</p>
+        <ul class="recent-list" id="recentList" aria-labelledby="recentLabel"></ul>
+      </div>
       <section class="step" aria-labelledby="step1">
         <h2 id="step1"><span class="num" aria-hidden="true">1</span>Choose how it opens</h2>
         <div class="styles" role="radiogroup" aria-labelledby="step1">
@@ -428,13 +470,41 @@
             <span class="tile-name">Snow globe</span>
             <span class="tile-desc">Shake the globe and watch the snow swirl.</span>
           </button>
+          <button type="button" class="style-tile" data-design="tree" aria-pressed="false">
+            <svg class="tile-art" viewBox="0 0 80 64" aria-hidden="true">
+              <path d="M40 6 L22 30 L30 30 L16 48 L64 48 L50 30 L58 30Z" fill="#1f6443"/><path d="M40 6 L58 30 L50 30 L64 48 L40 48Z" fill="#000" opacity=".15"/>
+              <rect x="36" y="48" width="8" height="7" fill="#5a331a"/><path d="M40 1 l1.8 4 4.2.4 -3.2 2.8 1 4.2 -3.8-2.2 -3.8 2.2 1-4.2 -3.2-2.8 4.2-.4z" fill="#e9bd55"/>
+              <circle cx="40" cy="38" r="6" fill="#c0283b"/><path d="M34.5 37 Q40 35 45.5 37" stroke="#e8c46a" stroke-width="1.4" fill="none"/>
+              <circle cx="32" cy="27" r="1.8" fill="#ffd27a"/><circle cx="47" cy="22" r="1.8" fill="#ffd27a"/><circle cx="27" cy="43" r="1.8" fill="#ffd27a"/><circle cx="53" cy="42" r="1.8" fill="#e0b04f"/>
+              <path d="M10 58 Q40 52 70 58 L70 62 L10 62Z" fill="#eef4f7"/>
+            </svg>
+            <span class="tile-name">Christmas tree</span>
+            <span class="tile-desc">Tap the glowing ornament and it opens in golden light.</span>
+          </button>
+          <button type="button" class="style-tile" data-design="doors" aria-pressed="false">
+            <svg class="tile-art" viewBox="0 0 80 64" aria-hidden="true">
+              <path d="M18 60 V28 A22 22 0 0 1 62 28 V60Z" fill="#e2d6c2"/>
+              <path d="M23 58 V29 A17 17 0 0 1 57 29 V58Z" fill="#8a2234"/><path d="M40 12 V58" stroke="#ffd98f" stroke-width="1.6"/>
+              <circle cx="31" cy="30" r="4.5" fill="none" stroke="#2a6e4a" stroke-width="2.6"/><circle cx="49" cy="30" r="4.5" fill="none" stroke="#2a6e4a" stroke-width="2.6"/>
+              <circle cx="37.5" cy="42" r="1.3" fill="#e8c46a"/><circle cx="42.5" cy="42" r="1.3" fill="#e8c46a"/>
+              <path d="M17 29 A23 23 0 0 1 63 29" fill="none" stroke="#1f5a3c" stroke-width="4" stroke-linecap="round"/>
+              <g fill="#ffd27a"><circle cx="21" cy="20" r="1.4"/><circle cx="30" cy="11" r="1.4"/><circle cx="40" cy="7" r="1.4"/><circle cx="50" cy="11" r="1.4"/><circle cx="59" cy="20" r="1.4"/></g>
+              <rect x="14" y="58" width="52" height="4" rx="1" fill="#d9cfbf"/>
+            </svg>
+            <span class="tile-name">Grand doors</span>
+            <span class="tile-desc">The doors swing open and the card steps out to meet them.</span>
+          </button>
         </div>
+        <p class="hint biz-line" id="bizLine" hidden>Sending to 50 or more people from a business? <a id="bizLink" href="#" target="_blank" rel="noopener">Order the Business package on WhatsApp</a>.</p>
         <div id="themeBlock">
           <p class="link-label" id="themeLabel">Wrapping paper</p>
           <div class="chips" role="radiogroup" aria-labelledby="themeLabel">
-            <button type="button" class="chip swatch" data-theme="classic" aria-pressed="true"><span class="dot dot-classic" aria-hidden="true"></span>Classic green</button>
-            <button type="button" class="chip swatch" data-theme="red" aria-pressed="false"><span class="dot dot-red" aria-hidden="true"></span>Red velvet</button>
-            <button type="button" class="chip swatch" data-theme="midnight" aria-pressed="false"><span class="dot dot-midnight" aria-hidden="true"></span>Midnight</button>
+            <button type="button" class="chip swatch" data-theme="classic" aria-pressed="true"><span class="dot dot-classic" aria-hidden="true"></span><span id="classicName">Classic green</span></button>
+            <button type="button" class="chip swatch gift-only" data-theme="red" aria-pressed="false"><span class="dot dot-red" aria-hidden="true"></span>Red velvet</button>
+            <button type="button" class="chip swatch gift-only" data-theme="midnight" aria-pressed="false"><span class="dot dot-midnight" aria-hidden="true"></span>Midnight</button>
+            <button type="button" class="chip swatch" data-theme="gold" aria-pressed="false"><span class="dot dot-gold" aria-hidden="true"></span>Champagne gold<span class="chip-price" hidden></span></button>
+            <button type="button" class="chip swatch" data-theme="silver" aria-pressed="false"><span class="dot dot-silver" aria-hidden="true"></span>Silver frost<span class="chip-price" hidden></span></button>
+            <button type="button" class="chip swatch" data-theme="rose" aria-pressed="false"><span class="dot dot-rose" aria-hidden="true"></span>Rose gold<span class="chip-price" hidden></span></button>
           </div>
         </div>
       </section>
@@ -479,7 +549,7 @@
               <label class="switch">
                 <input type="checkbox" id="inviteOn" role="switch" aria-controls="inviteBox">
                 <span class="track" aria-hidden="true"><span class="knob"></span></span>
-                <span>It's an invitation (party, dinner or call)</span>
+                <span>It's an invitation (party, dinner or call) <span class="price-tag" data-price="invite" hidden></span></span>
               </label>
             </div>
             <div id="inviteBox" hidden>
@@ -516,7 +586,7 @@
               </div>
             </div>
             <div>
-              <label for="photo">Photo</label>
+              <label for="photo">Photo <span class="price-tag" data-price="invite" hidden></span></label>
               <input id="photo" type="url" maxlength="500" placeholder="https://… web address of a photo" aria-describedby="photoHint">
               <p class="hint" id="photoHint">Paste the address of a photo that's already online (it starts with https://). It replaces the pop-up scene at the top of the card.</p>
               <p class="hint warn-text" id="photoWarn" hidden>That address must start with https:// and point to a photo.</p>
@@ -527,6 +597,7 @@
 
       <section class="step" aria-labelledby="step4">
         <h2 id="step4"><span class="num" aria-hidden="true">4</span>Send it</h2>
+        <p class="price-line" id="priceLine" hidden></p>
         <div class="save-row" id="saveRow" hidden>
           <button type="button" class="btn" id="saveCard"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Create my card link</span></button>
           <button type="button" class="btn ghost" id="newCard" hidden><span>Make another card</span></button>
@@ -541,6 +612,23 @@
             </button>
           </div>
           <p id="status" role="status"></p>
+        </div>
+        <div class="pay-panel" id="payPanel" hidden aria-labelledby="payTitle">
+          <h3 id="payTitle" tabindex="-1">Pay <span id="payAmount"></span></h3>
+          <div class="pay-qr" id="payQr"></div>
+          <ol class="pay-steps">
+            <li><span id="payStep1">Scan the QR code with your bank or wallet app and pay exactly</span> <strong id="payAmount2"></strong>.</li>
+            <li><span id="payStep2">Write this code in the remarks:</span> <span class="pay-code" id="payCode"></span> <button type="button" class="icon-btn" id="copyCode"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></li>
+            <li>
+              <label for="txn">Transaction ID</label>
+              <input id="txn" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-describedby="txnHint">
+              <p class="hint" id="txnHint">Find it in your payment app after paying. Letters, numbers and dashes only.</p>
+            </li>
+          </ol>
+          <button type="button" class="btn" id="paidBtn"><svg aria-hidden="true"><use href="#i-check"/></svg><span>I have paid</span></button>
+          <p class="pay-state" id="payState" role="status"></p>
+          <a class="btn ghost" id="payTell" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-chat"/></svg><span>Send us your order code on WhatsApp</span></a>
+          <p class="hint pay-trust" id="payTrust"></p>
         </div>
         <div class="actions" id="sendActions">
           <a class="btn" id="waSend" href="#" target="_blank" rel="noopener" aria-disabled="true">
@@ -579,6 +667,10 @@
             </button>
           </div>
           <p class="hint">Keep this one to yourself. Open it later to change the words or the party details. The link and QR code you sent stay the same.</p>
+          <div class="save-link">
+            <a class="btn ghost" id="editToMe" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>Send it to myself on WhatsApp</span></a>
+            <p class="hint">Or bookmark this page now: it is your edit link.</p>
+          </div>
         </div>
       </section>
     </form>
@@ -622,6 +714,7 @@
   const copyBtn = $('#copy');
   const shareBtn = $('#share');
   const status = $('#status');
+  const priceLine = $('#priceLine');
   const openLink = $('#openCard');
   const noteInput = $('#note');
   const noteCount = $('#noteCount');
@@ -642,9 +735,9 @@
   const ICON = (id) => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
 
   // The card lives next to this page, so build its address from this page's address.
-  // Three card styles, each at a short address: /gift, /envelope and /globe.
+  // Five card styles, each at a short address: /gift, /envelope, /globe, /tree and /doors.
   const siteBase = location.href.split(/[?#]/)[0].replace(/[^/]*$/, '');
-  const DESIGNS = { gift: 'gift', envelope: 'envelope', globe: 'globe' };
+  const DESIGNS = { gift: 'gift', envelope: 'envelope', globe: 'globe', tree: 'tree', doors: 'doors' };
   let design = 'gift';
   const evDate = $('#evDate');
   const evTime = $('#evTime');
@@ -664,13 +757,14 @@
   const themeBlock = $('#themeBlock');
 
   // The gift lid colour. "classic" is the default and is left out of the link.
-  const THEMES = ['classic', 'red', 'midnight'];
+  const THEMES = [...document.querySelectorAll('[data-theme]')].map(b => b.dataset.theme); // from the chips
+  const giftOnly = t => Boolean(document.querySelector('.gift-only[data-theme="' + t + '"]'));
   let theme = 'classic';
   let replyBy = 'none';   // how guests answer an invitation: 'none', 'wa' or 'mail'
 
   function values() {
     return {
-      theme: theme,
+      theme: design !== 'gift' && giftOnly(theme) ? 'classic' : theme, // Red velvet and Midnight are the gift box's own
       to: toInput.value.trim().slice(0, MAX.to),
       msg: msgInput.value.trim().slice(0, MAX.msg),
       from: fromInput.value.trim().slice(0, MAX.from),
@@ -813,6 +907,7 @@
   const saveRow = $('#saveRow'), saveCard = $('#saveCard'), newCard = $('#newCard'), saveHint = $('#saveHint');
   const editBox = $('#editBox'), editField = $('#editField'), copyEdit = $('#copyEdit');
   let shortLinks = false;   // does this site save cards?
+  let linksDown = false;    // saving was checked and is not working
   let saved = null;         // { id, key, url } once the card is saved
   let savedPayload = '';    // what was last saved, to spot unsaved changes
   let saving = false;
@@ -820,8 +915,7 @@
   const isDirty = v => Boolean(saved) && payload(v) !== savedPayload;
   // The address to send: the short one when the card is saved, the full one on sites without saving.
   function sendUrl(v) {
-    if (!shortLinks) return cardUrl(v);
-    return saved ? saved.url : '';
+    return shortLinks && saved ? saved.url : '';
   }
   function editUrl() { return saved ? location.origin + '/?edit=' + saved.id + '#' + saved.key : ''; }
   function rememberSaved(card) {
@@ -844,12 +938,198 @@
       if (!res.ok) throw new Error(data.error || 'Could not save the card. Check your connection and try again.');
       if (creating) rememberSaved({ id: data.id, key: data.key, url: data.url });
       savedPayload = payload(v);
+      remember(v);
+      const due = owing(v);
+      if (due) {
+        setStatus('i-check', paid ? 'Saved. Guests keep seeing the last paid version until you pay ' + rupees(due) + ' more.' : 'Your card is saved. Pay ' + rupees(due) + ' below to send it.');
+        saving = false;
+        await startPayment();
+        return update();
+      }
       setStatus('i-check', creating ? 'Your link is ready. Send it on WhatsApp, share it, or print the QR card.' : 'Saved. Anyone who opens the link or scans the QR code now sees this version.');
     } catch (e) {
       setStatus('i-info', e.message || 'Could not save the card. Check your connection and try again.', true);
     }
     saving = false;
     update();
+  }
+
+  // ----- Packages and manual QR payment -----
+  // The price rules come from /assets/js/plans.js, the same file the server uses; the server
+  // still decides every price. Payments are on only when /api/orders says so.
+  let payments = false;     // does this site take payments?
+  let plans = null;         // the shared price rules
+  let paid = null;          // the package this card has been paid for (null: nothing yet)
+  let order = null;         // the open payment for this card, as the server last described it
+  let biz = {};             // company details and QR images, from /assets/pay/business.json
+  let payQr = null;         // makes amount-filled Fonepay QR codes (/assets/js/pay-qr.js)
+  let fonepay = false;      // business.json holds a valid Fonepay QR text
+  let pollTimer = 0;
+  const POLL_MS = 20000;
+  const rupees = n => 'Rs ' + n;
+  const neededFor = v => plans.needsPlan(v.design, cardQuery(v));
+  const owing = v => (payments && plans ? plans.owed(paid, neededFor(v)) : 0);
+  // A payment for this card's current package has been sent and is being checked.
+  const paymentWaiting = v => Boolean(order) && order.status === 'submitted' && payments && plans && order.plan === neededFor(v);
+  const payPanel = $('#payPanel'), payState = $('#payState'), txnInput = $('#txn');
+
+  async function orderApi(method, { body, query = '' } = {}) {
+    const res = await fetch('/api/orders' + query, {
+      method,
+      headers: method === 'GET' ? { 'X-Card-Key': saved.key } : { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const err = new Error(data.error || 'Payments are not working right now. Try again in a minute.'); err.status = res.status; throw err; }
+    return data;
+  }
+
+  async function startPayment() {
+    try {
+      order = await orderApi('POST', { body: { id: saved.id, key: saved.key } });
+      remember(values());
+      showOrder();
+      payPanel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      $('#payTitle').focus({ preventScroll: true });
+    } catch (e) { setStatus('i-info', e.message, true); }
+  }
+
+  // Shows the payment panel for the open order, or hides it.
+  function showOrder() {
+    clearTimeout(pollTimer);
+    const open = order && order.status !== 'approved';
+    payPanel.hidden = !open;
+    if (!open) return;
+    $('#payAmount').textContent = $('#payAmount2').textContent = rupees(order.amount);
+    $('#payCode').textContent = order.code;
+    const filled = fonepay && payQr.fonepayFor(biz.fonepay, { amount: order.amount, code: order.code });
+    if (filled) {
+      const canvas = $('#payCanvas');
+      RatoQR.toCanvas(canvas, filled, { scale: 6, margin: 4 });
+      canvas.setAttribute('aria-label', 'Fonepay QR code to pay ' + rupees(order.amount) + ' to ' + (biz.company || 'Rato Panda Digitals') + ', order ' + order.code);
+    }
+    $('#payStep1').textContent = filled ? 'Scan this QR with eSewa, Khalti or your bank app. The amount is already filled in: check it is' : 'Scan the QR code with your bank or wallet app and pay exactly';
+    $('#payStep2').textContent = filled ? 'Your order code (already inside the QR):' : 'Write this code in the remarks:';
+    const submitted = order.status === 'submitted';
+    txnInput.disabled = submitted;
+    $('#paidBtn').hidden = submitted;
+    payState.className = 'pay-state' + (order.status === 'rejected' ? ' warn' : '');
+    payState.textContent = submitted
+      ? 'We are checking your payment. This usually takes under 30 minutes between 8 am and 10 pm. You can send the link now: it opens for your guests as soon as the payment is confirmed. This page updates by itself.'
+      : order.status === 'rejected' ? 'We could not confirm your payment: ' + order.reason + '. Check the details and send the transaction ID again, or message us on WhatsApp.' : '';
+    const wa = String(biz.whatsapp || '').replace(/\D/g, '');
+    $('#payTell').hidden = !(submitted && wa);
+    if (wa) $('#payTell').href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Hello, I paid ' + rupees(order.amount) + ' for my card. Order code ' + order.code + '.');
+    if (submitted) pollTimer = setTimeout(pollOrder, POLL_MS);
+  }
+
+  async function pollOrder() {
+    if (document.visibilityState !== 'visible') { pollTimer = setTimeout(pollOrder, POLL_MS); return; }
+    try { order = await orderApi('GET', { query: '?code=' + encodeURIComponent(order.code) }); } catch (e) { /* try again next time */ }
+    if (order.status === 'approved') {
+      paid = paid && plans.owed(paid, order.plan) === 0 ? paid : order.plan;
+      order = null;
+      setStatus('i-check', 'Paid. Your card is ready to send. Thank you!');
+    }
+    showOrder();
+    update();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && order && order.status === 'submitted') { clearTimeout(pollTimer); pollOrder(); } });
+
+  $('#paidBtn').addEventListener('click', async () => {
+    const txn = txnInput.value.replace(/\s+/g, '');
+    if (!/^[A-Za-z0-9-]{4,40}$/.test(txn)) {
+      payState.className = 'pay-state warn';
+      payState.textContent = 'Check the transaction ID. Use only letters, numbers and dashes.';
+      return txnInput.focus();
+    }
+    try { order = await orderApi('PUT', { body: { code: order.code, key: saved.key, txn } }); showOrder(); update(); }
+    catch (e) {
+      payState.className = 'pay-state warn';
+      payState.textContent = e.message;
+      if (e.status === 410) { order = null; showOrder(); update(); }
+    }
+  });
+  $('#copyCode').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(order.code); payState.className = 'pay-state'; payState.textContent = 'Code copied. Paste it in the remarks.'; } catch (e) {}
+  });
+
+  // Company details, QR images and the Business package line.
+  function showBusiness() {
+    const qrs = Array.isArray(biz.qr) ? biz.qr.filter(q => q && /^\/assets\/pay\/[\w.-]+\.(png|jpe?g|webp|svg)$/.test(q.src)) : [];
+    const box = $('#payQr');
+    box.replaceChildren();
+    fonepay = Boolean(payQr && window.RatoQR && payQr.readFonepay(biz.fonepay));
+    if (fonepay) {
+      box.append(Object.assign(document.createElement('canvas'), { id: 'payCanvas', role: 'img' }),
+        Object.assign(document.createElement('p'), { className: 'hint', textContent: "If your app doesn't fill in the amount, type it in and add the order code in the remarks." }));
+    } else if (!qrs.length) {
+      box.append(Object.assign(document.createElement('p'), { className: 'hint warn-text', textContent: 'The payment QR code is not set up yet. Message us on WhatsApp to pay.' }));
+    } else {
+      const img = Object.assign(document.createElement('img'), { alt: 'QR code to pay ' + (biz.company || 'Rato Panda Digitals'), width: 240, height: 240 });
+      const pick = q => { img.src = q.src; tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === q.label))); };
+      const tabs = Object.assign(document.createElement('div'), { className: 'chips' });
+      if (qrs.length > 1) qrs.forEach(q => tabs.append(Object.assign(document.createElement('button'), { type: 'button', className: 'chip', textContent: q.label || 'QR', onclick: () => pick(q) })));
+      box.append(tabs, img);
+      pick(qrs[0]);
+    }
+    const wa = String(biz.whatsapp || '').replace(/\D/g, '');
+    const trust = $('#payTrust');
+    trust.replaceChildren();
+    const bits = [biz.company, biz.reg && 'Reg. No ' + biz.reg, biz.pan && 'PAN ' + biz.pan].filter(Boolean);
+    if (bits.length) trust.append(bits.join(', ') + '. ');
+    if (wa) trust.append(Object.assign(document.createElement('a'), { href: 'https://wa.me/' + wa, target: '_blank', rel: 'noopener', textContent: 'Questions? WhatsApp us' }), '. ');
+    trust.append('If your card does not work, we fix it or refund you.');
+    $('#bizLine').hidden = !wa;
+    $('#bizLink').href = wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Hello, I would like the Business card package.') : '#';
+  }
+
+  // Prices on the style tiles and the invitation options.
+  function showPrices() {
+    document.querySelectorAll('.style-tile[data-design]').forEach(tile => {
+      let tag = tile.querySelector('.tile-price');
+      if (!tag) tile.append(tag = Object.assign(document.createElement('span'), { className: 'tile-price' }));
+      const plan = plans.needsPlan(tile.dataset.design, '');
+      tag.textContent = plan === 'free' ? 'Free' : rupees(plans.PLANS[plan]);
+    });
+    document.querySelectorAll('.chip-price').forEach(t => { t.textContent = rupees(plans.PLANS.greeting); t.hidden = false; });
+    document.querySelectorAll('[data-price]').forEach(t => { t.textContent = plans.PLAN_NAMES[t.dataset.price] + ', ' + rupees(plans.PLANS[t.dataset.price]); t.hidden = false; });
+  }
+
+  // The price line in the send step.
+  function priceText(v) {
+    const need = neededFor(v), due = owing(v);
+    const line = document.createDocumentFragment();
+    const strong = t => Object.assign(document.createElement('strong'), { textContent: t });
+    if (!due) line.append(paid ? 'Paid: ' + plans.PLAN_NAMES[paid] + '. ' : strong(plans.PLAN_NAMES[need]), paid ? '' : '. Send it to as many people as you like.');
+    else if (paid) line.append('Upgrade to ' + plans.PLAN_NAMES[need] + ': ', strong(rupees(due) + ' more'), '.');
+    else line.append(plans.PLAN_NAMES[need] + ', ', strong(rupees(due)), '. Send it to as many people as you like.');
+    return line;
+  }
+
+  // Cards made on this device, so a customer can find them again without an account.
+  const RECENT = 'rato:recent';
+  const readRecent = () => { try { const l = JSON.parse(localStorage.getItem(RECENT) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+  function remember(v) {
+    if (!saved) return;
+    try {
+      const list = readRecent().filter(c => c.id !== saved.id);
+      list.unshift({ id: saved.id, key: saved.key, to: v.to, design: v.design, at: Date.now() });
+      localStorage.setItem(RECENT, JSON.stringify(list.slice(0, 10)));
+    } catch (e) { /* private mode: nothing kept */ }
+  }
+  function showRecent() {
+    const list = readRecent().filter(c => /^[a-z2-9]{7}$/.test(c.id) && /^[\w-]{20,}$/.test(c.key));
+    $('#recentBox').hidden = !list.length || Boolean(saved);
+    $('#recentList').replaceChildren(...list.map(c => {
+      const li = document.createElement('li');
+      li.append(Object.assign(document.createElement('a'), { href: '/?edit=' + c.id + '#' + c.key, textContent: 'Card for ' + (c.to || 'someone') }),
+        Object.assign(document.createElement('button'), { type: 'button', textContent: 'Remove', onclick: () => {
+          try { localStorage.setItem(RECENT, JSON.stringify(readRecent().filter(x => x.id !== c.id))); } catch (e) {}
+          showRecent();
+        } }));
+      return li;
+    }));
   }
 
   function setStatus(icon, text, warn) {
@@ -900,12 +1180,19 @@
     if (!hasName && !saved) setStatus('', '');
 
     // Saving: "Create my card link" first, then "Save changes" whenever something changed.
-    saveRow.hidden = !shortLinks;
+    saveRow.hidden = !shortLinks && !linksDown;
+    if (linksDown) {
+      saveCard.hidden = true; newCard.hidden = true;
+      saveHint.textContent = "Card links can't be made right now. Your words stay here: try again in a few minutes.";
+    }
     if (shortLinks) {
-      const label = saving ? 'Saving…' : !saved ? 'Create my card link' : dirty ? 'Save changes' : 'Saved';
+      const due = owing(v);
+      const waiting = paymentWaiting(v);
+      const pay = due > 0 && !waiting;
+      const label = saving ? 'Saving…' : pay ? 'Pay ' + rupees(due) : !saved ? 'Create my card link' : dirty ? 'Save changes' : 'Saved';
       saveCard.querySelector('span').textContent = label;
-      saveCard.disabled = saving || (saved && !dirty);
-      saveCard.hidden = Boolean(saved) && !dirty && !saving;   // nothing to save: keep the row quiet
+      saveCard.disabled = saving || (saved && !dirty && !pay);
+      saveCard.hidden = Boolean(saved) && !dirty && !saving && !pay;   // nothing to save: keep the row quiet
       saveCard.classList.toggle('is-dirty', dirty);
       newCard.hidden = !saved;
       saveHint.textContent = !saved
@@ -915,11 +1202,16 @@
           : 'Change anything above, then save. The link and QR code stay the same.';
     }
     editBox.hidden = !saved;
+    if (saved) $('#recentBox').hidden = true;
     // Until the card is saved there is nothing to send, so only "Create my card link" shows.
-    const locked = shortLinks && !saved;
+    // With payments on, a card that has never been paid for has nothing to send yet.
+    const locked = !shortLinks || !saved || (owing(v) > 0 && !paid && !paymentWaiting(v));
+    priceLine.hidden = !(payments && plans && hasName);
+    if (!priceLine.hidden) priceLine.replaceChildren(priceText(v));
     $('#linkRow').hidden = locked;
     $('#sendActions').hidden = locked;
     editField.value = editUrl();
+    $('#editToMe').href = saved ? 'https://wa.me/?text=' + encodeURIComponent('My Christmas card edit link (keep it private): ' + editUrl()) : '#';
 
     document.querySelectorAll('.chip[data-msg]').forEach(c => {
       c.setAttribute('aria-pressed', String(c.dataset.msg === v.msg));
@@ -930,7 +1222,11 @@
     document.querySelectorAll('[data-design]').forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.design === v.design));
     });
-    themeBlock.hidden = v.design !== 'gift';
+    // Every style has colours; the gift box also has its own two free ones.
+    const gift = v.design === 'gift';
+    document.querySelectorAll('.gift-only').forEach(b => { b.hidden = !gift; });
+    $('#themeLabel').textContent = gift ? 'Wrapping paper' : 'Colour';
+    $('#classicName').textContent = gift ? 'Classic green' : 'Its own colours';
     qrBlock.hidden = !ready || !window.RatoQR;
     if (ready) drawQR(url);
   }
@@ -1117,7 +1413,7 @@
   }
   saveCard.addEventListener('click', saveNow);
   newCard.addEventListener('click', () => {
-    saved = null; savedPayload = '';
+    saved = null; savedPayload = ''; paid = null; order = null; showOrder();
     history.replaceState(null, '', '/');
     toInput.focus(); toInput.select();
     setStatus('i-info', 'Your words are kept. Change the name, then create a new link for this person.');
@@ -1297,6 +1593,20 @@
   });
   update();
 
+  // Does this site take payments? If so, load the price rules and the company's payment details.
+  async function startPayments() {
+    try {
+      const res = await fetch('/api/orders', { headers: { Accept: 'application/json' } });
+      if (!res.ok || !(await res.json()).enabled) return;
+      plans = await import('/assets/js/plans.js');
+      payQr = await import('/assets/js/pay-qr.js');
+      biz = await fetch('/assets/pay/business.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+      payments = true;
+      showPrices();
+      showBusiness();
+    } catch (e) { payments = false; }
+  }
+
   // Does this site save cards? If so, switch to short links (and load a card opened with its edit link).
   (async function startShortLinks() {
     try {
@@ -1304,26 +1614,31 @@
       const info = await ping.json();
       if (!ping.ok || !info.enabled) throw new Error('off');
       shortLinks = true;
+      await startPayments();
     } catch (e) {
-      if (editId) setStatus('i-info', "This site can't open saved cards right now. Try again later.", true);
+      linksDown = true;
       update();
       return;
     }
     if (editId && editKey) {
       try {
-        const res = await fetch('/api/cards?id=' + encodeURIComponent(editId));
+        const res = await fetch('/api/cards?id=' + encodeURIComponent(editId), { headers: { 'X-Card-Key': editKey } });
         const card = await res.json();
         if (!res.ok) throw new Error(card.error || 'This card could not be opened.');
         prefill(new URLSearchParams(card.params));
         design = card.design;
+        paid = card.paid || null;
         saved = { id: editId, key: editKey, url: location.origin + '/c/' + editId };
         savedPayload = payload(values());
+        remember(values());
+        if (payments) { try { const o = await orderApi('GET', { query: '?card=' + encodeURIComponent(editId) }); order = o.code ? o : null; } catch (e) { order = null; } showOrder(); }
         setStatus('i-check', 'Your card is open. Change anything, then press Save changes.');
       } catch (e) {
         history.replaceState(null, '', '/');
         setStatus('i-info', e.message, true);
       }
     }
+    showRecent();
     update();
   })();
 })();
