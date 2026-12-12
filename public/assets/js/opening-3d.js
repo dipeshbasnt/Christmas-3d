@@ -6,6 +6,9 @@ import { openingLook, sceneFile, want3d, tooLate } from './opening-3d-look.js';
 
 const page = window.RatoOpening;
 const file = page && sceneFile(page.style);
+function makerWants3d() {
+  try { return window.parent.location.origin === location.origin && window.parent.RatoPreview3d === true; } catch (e) { return false; }
+}
 const webgl = () => {
   try { const c = document.createElement('canvas'); return Boolean(c.getContext('webgl2') || c.getContext('webgl')); }
   catch (e) { return false; }
@@ -14,7 +17,9 @@ const webgl = () => {
 if (file && want3d({
   reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   calm: document.body.classList.contains('calm'),
-  framed: window.top !== window.self,
+  // Inside a frame only when it is the card maker's own preview asking for it (Full size, Play again);
+  // its small live picture, redrawn as the customer types, stays light.
+  framed: window.top !== window.self && !makerWants3d(),
   webgl: webgl()
 })) {
   // Fetch every file the opening needs in parallel (otherwise each is only found after the one before it).

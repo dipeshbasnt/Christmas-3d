@@ -19,6 +19,7 @@ export const ease = t => 1 - Math.pow(1 - clamp01(t), 3);
 export const easeIO = t => { t = clamp01(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 export const span = (t, a, b) => (t - a) / (b - a);
 const SERIF = "'Cormorant Garamond', Georgia, serif";
+const SCRIPT = "'Great Vibes', 'Cormorant Garamond', Georgia, serif";   // the sender's handwritten signature
 
 // Seconds after the tap: the card rises, comes forward, the camera follows, the page takes over.
 const TIMES = { rise: [1.6, 3.0], forward: [3.0, 4.6], camera: [2.6, 4.8], handOver: 4.7 };
@@ -93,7 +94,7 @@ export async function play(page, look, build) {
   const stage = document.getElementById('stage');
   if (stage.classList.contains('s1')) return;             // the guest already opened the page's own object
 
-  await Promise.all(["600 80px 'Cormorant Garamond'", "italic 400 40px 'Cormorant Garamond'", "400 40px 'Jost'"]
+  await Promise.all(["400 80px 'Great Vibes'", "600 80px 'Cormorant Garamond'", "italic 400 40px 'Cormorant Garamond'", "400 40px 'Jost'"]
     .map(f => document.fonts.load(f).catch(() => {})));
 
   // ---------- Layer over the page ----------
@@ -172,7 +173,7 @@ export async function play(page, look, build) {
     y += 95 - Math.max(0, 140 - size) * .3;
     g.fillStyle = '#231915'; g.font = `400 48px ${SERIF}`;
     for (const line of wrap(g, words.message, w - 260, 3)) { g.fillText(line, w / 2, y); y += 62; }
-    if (words.from) { g.fillStyle = look.ink; g.font = `italic 600 60px ${SERIF}`; g.fillText(words.from, w / 2, Math.max(y + 40, 800)); }
+    if (words.from) { g.fillStyle = look.ink; g.font = `400 84px ${SCRIPT}`; g.fillText(words.from, w / 2, Math.max(y + 40, 800)); }
   });
   const CW = 2.9, CH = CW * 940 / 1400;
   const edge = new THREE.MeshStandardMaterial({ color: '#efe6d2', roughness: .9 });

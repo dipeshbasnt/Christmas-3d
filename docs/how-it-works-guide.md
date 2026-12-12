@@ -71,8 +71,14 @@ What the guest sees if the card isn't paid yet: "This card is almost ready. Chec
 3. **Find an order** by order code or transaction ID; **Make a new edit link** for a customer who lost theirs.
 4. **Never approve because of a screenshot.** Only approve money you can see in your own app.
 5. Each transaction ID can be approved once, so the same payment cannot unlock two cards.
+6. **Customer paid but never sent the transaction ID** (phone died, page closed, came back days later):
+   ask for their order code on WhatsApp → **Find an order** → find that payment in your own app →
+   type its transaction ID → **Approve with this ID**. Unpaid orders stay findable for 30 days.
 
 ## Common questions
+- **"The power went off / I closed the page after paying."** Reopen the site: the card is under
+  "Your recent cards on this device" (or use the edit link), and the same payment box comes back. Type the
+  transaction ID. Different phone? Send us the order code or payment screenshot on WhatsApp.
 - **"I paid but it still says checking."** You haven't approved yet; it updates by itself within 20 seconds of approval.
 - **"My app didn't fill in the amount."** Type the amount and write the order code in the remarks.
 - **"The countdown says 13 days."** It counts to Christmas Day in the guest's own time; on 25 December it

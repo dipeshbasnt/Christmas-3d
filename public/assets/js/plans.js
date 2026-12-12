@@ -34,3 +34,12 @@ export const owed = (paid, needed) => Math.max(0, PLANS[needed] - PLANS[paid || 
 
 // The higher of two packages.
 export const higher = (a, b) => (rank(a) >= rank(b) ? a : b);
+
+// What choosing an option does to the total, for the label next to it in the card maker.
+// Packages don't stack (Rs 299 covers every style, colour and extra), so the label is the change from
+// what this card costs now: "+Rs 200", "Included" or "Free".
+export function priceChange(paid, current, option) {
+  const now = owed(paid, current), then = owed(paid, option);
+  if (then === 0) return paid ? 'Included' : 'Free';
+  return then > now ? '+Rs ' + (then - now) : 'Included';
+}

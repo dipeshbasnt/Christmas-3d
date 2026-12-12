@@ -166,7 +166,8 @@
         el('button', { className: 'primary', type: 'button', textContent: 'Approve', onclick: () => askApprove(o) }),
         el('button', { className: 'danger', type: 'button', textContent: 'Reject', onclick: () => askReject(o) })));
     } else {
-      row.append(el('div', { className: 'facts status-' + o.status, textContent: o.status === 'approved' ? 'Approved' : o.status === 'rejected' ? 'Rejected: ' + (o.reason || '') : 'Waiting' }));
+      row.append(el('div', { className: 'facts status-' + o.status, textContent: o.status === 'approved' ? 'Approved' : o.status === 'rejected' ? 'Rejected: ' + (o.reason || '')
+        : o.status === 'pending' ? 'No transaction ID from the customer' + (o.expires < Date.now() ? ' (payment window closed)' : '') : 'Waiting' }));
     }
     return row;
   }
@@ -176,16 +177,16 @@
       const [waiting, done, log] = await Promise.all([api('orders', { query: '&list=submitted' }), api('orders', { query: '&list=done' }), api('audit')]);
       $('#waiting').replaceChildren(...(waiting.orders.length ? waiting.orders.map(o => orderRow(o, true)) : [el('p', { className: 'empty', textContent: 'Nothing to check right now.' })]));
       $('#done').replaceChildren(...(done.orders.length ? done.orders.map(o => orderRow(o, false)) : [el('p', { className: 'empty', textContent: 'No decided orders yet.' })]));
-      $('#log').replaceChildren(...log.entries.slice(0, 60).map(e => el('li', { textContent: when(e.at) + '  ' + (WHAT[e.what] || e.what) + (e.code ? '  ' + e.code : '') + (e.reason ? '  (' + e.reason + ')' : '') })));
+      $('#log').replaceChildren(...log.entries.slice(0, 60).map(e => el('li', { textContent: when(e.at) + '  ' + (WHAT[e.what] || e.what) + (e.code ? '  ' + e.code : '') + (e.byOwner ? '  (transaction ID typed by you)' : '') + (e.reason ? '  (' + e.reason + ')' : '') })));
       document.title = (waiting.orders.length ? '(' + waiting.orders.length + ') ' : '') + 'Payments | Rato Panda admin';
     } catch {}
   }
 
   // ----- Approve and reject
-  let current = null;
-  function askApprove(o) {
-    current = o;
-    $('#approveText').textContent = 'Did you find ' + rupees(o.amount) + ' with code ' + o.code + ' and transaction ID ' + o.txn + " in the company's bank or wallet app?";
+  let current = null, typedTxn = '';
+  function askApprove(o, txn = '') {
+    current = o; typedTxn = txn;
+    $('#approveText').textContent = 'Did you find ' + rupees(o.amount) + ' with code ' + o.code + ' and transaction ID ' + (txn || o.txn) + " in the company's bank or wallet app?";
     $('#approveDialog').showModal();
   }
   function askReject(o) {
@@ -195,7 +196,7 @@
   }
   $('#approveYes').addEventListener('click', async e => {
     e.target.disabled = true;
-    try { await api('approve', { method: 'POST', body: { code: current.code } }); $('#approveDialog').close(); }
+    try { await api('approve', { method: 'POST', body: typedTxn ? { code: current.code, txn: typedTxn } : { code: current.code } }); $('#approveDialog').close(); $('#found').replaceChildren(); }
     catch (err) { $('#approveText').textContent = err.message; }
     e.target.disabled = false; refresh();
   });
@@ -213,9 +214,23 @@
     e.preventDefault();
     try {
       const { order } = await api('find', { query: '&q=' + encodeURIComponent($('#q').value.trim()) });
-      $('#found').replaceChildren(orderRow(order, false), el('div', { className: 'row' },
+      $('#found').replaceChildren(orderRow(order, order.status === 'submitted'), el('div', { className: 'row' },
         el('button', { type: 'button', textContent: 'Make a new edit link', onclick: () => newLink(order) }),
         el('span', { className: 'muted', textContent: 'For a customer who lost their link. The old edit link stops working.' })));
+      // Paid but never sent the transaction ID (phone died, page closed, the 24 hours ran out):
+      // approve with the transaction ID you can see for this payment in your own app.
+      if (order.status === 'pending') {
+        const input = el('input', { id: 'lateTxn', autocomplete: 'off', spellcheck: false, maxLength: 40, style: 'flex:1;min-width:180px' });
+        const err = el('p', { className: 'error', role: 'alert' });
+        $('#found').append(el('form', { className: 'row', style: 'margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)', onsubmit: ev => {
+          ev.preventDefault();
+          const txn = input.value.replace(/\s+/g, '').toUpperCase();
+          if (!/^[A-Z0-9-]{4,40}$/.test(txn)) { err.textContent = 'Check the transaction ID. Use only letters, numbers and dashes.'; return input.focus(); }
+          err.textContent = ''; askApprove(order, txn);
+        } },
+          el('label', { htmlFor: 'lateTxn', className: 'muted', style: 'margin:0;flex-basis:100%', textContent: 'The customer paid but never sent the transaction ID? Find this payment (' + rupees(order.amount) + ', code ' + order.code + ') in your app and type its transaction ID:' }),
+          input, el('button', { className: 'primary', type: 'submit', textContent: 'Approve with this ID' })), err);
+      }
     } catch (err) { $('#found').replaceChildren(el('p', { className: 'error', textContent: err.message })); }
   });
   async function newLink(order) {

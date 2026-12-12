@@ -127,3 +127,50 @@ test('new edit link replaces the old key', async () => {
   const put = await handleCardsApi(jsonRequest('https://cards.test/api/cards?id=' + id, 'PUT', { key, design: 'tree', params: 'to=Sue' }), store, 'ip');
   assert.equal(put.status, 403);
 });
+
+async function pending(store = memoryStore()) {
+  const { id, key } = await withCard('tree', 'to=Sam', store);
+  const { order } = await createOrder(store, { id, key }, 'ip');
+  return { store, id, key, code: order.code };
+}
+
+test('a payment the customer never reported can be approved with the transaction ID from the bank app, even days later', async () => {
+  const { store, id, key, code } = await pending();
+  const r = await approveOrder(store, code, 'ip', Date.now() + 3 * DAY, ' tx 7788 ');
+  assert.equal(r.status, 200);
+  assert.equal(r.order.txn, 'TX7788');
+  assert.equal((await readCard(store, id)).paid, 'greeting');
+  assert.equal((await orderStatus(store, { code, key })).order.status, 'approved');
+  const log = (await store.lrange('audit', 0, 0)).map(e => JSON.parse(e))[0];
+  assert.equal(log.what, 'approve');
+  assert.equal(log.byOwner, true);                       // the log shows the owner typed the transaction ID
+});
+
+test('a typed transaction ID must look real and is checked like any other: it unlocks only one order', async () => {
+  const store = memoryStore();
+  const a = await submitted(store, 'TX-5555');
+  assert.equal((await approveOrder(store, a.code, 'ip')).status, 200);
+  const b = await pending(store);
+  assert.equal((await approveOrder(store, b.code, 'ip', Date.now(), 'tx-5555')).status, 409);
+  assert.equal((await approveOrder(store, b.code, 'ip', Date.now(), '<x>')).status, 400);
+  assert.equal((await readCard(store, b.id)).paid, null);
+});
+
+test('an unpaid order stays findable for 30 days, so a late payment can still be matched', async () => {
+  const store = memoryStore();
+  const ttls = [];
+  const set = store.set.bind(store);
+  store.set = (k, v, o) => { if (k.startsWith('order:')) ttls.push(o && o.ex); return set(k, v, o); };
+  await pending(store);
+  assert.ok(ttls.at(-1) >= 30 * 24 * 3600);
+});
+
+test('admin api: find a payment the customer never reported and approve it with the typed transaction ID', async () => {
+  const { store, id, code } = await pending();
+  const { call } = await session(store);
+  const found = await (await call('find?q=' + code)).json();
+  assert.equal(found.order.status, 'pending');
+  assert.equal((await call('approve', 'POST', { code })).status, 409);             // no ID, no approval
+  assert.equal((await call('approve', 'POST', { code, txn: 'FP-123456' })).status, 200);
+  assert.equal((await readCard(store, id)).paid, 'greeting');
+});

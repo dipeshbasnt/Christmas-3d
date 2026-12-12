@@ -52,8 +52,48 @@
       '.invite>:where(:not(.rp-edge)){translate:0 0 3px}' +
       '.rp-edge{position:absolute;inset:0;border-radius:inherit;pointer-events:none;transform:translateZ(-5px);' +
       'background:linear-gradient(160deg,#e2d6bb,#b9a983);box-shadow:0 0 0 1px rgba(90,70,40,.25)}' +
-      '.rp-tilt[hidden]{display:none}';
+      '.rp-tilt[hidden]{display:none}' +
+      '.rp-sheen{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:6;transform:translateZ(6px)}' +
+      '.rp-sheen i{position:absolute;top:-10%;bottom:-10%;left:0;width:45%;transform:translateX(-130%);' +
+      'background:linear-gradient(90deg,transparent,rgba(255,240,205,.0) 20%,rgba(255,236,190,.5) 50%,rgba(255,240,205,0) 80%,transparent);mix-blend-mode:soft-light}' +
+      // Signatures: the sender's name is handwritten (it is revealed left to right, like a pen), with a gold
+      // flourish drawn under it afterwards; the maker's name below the card is signed the same way.
+      ".sign span{font-family:'Great Vibes',var(--serif),cursive;font-weight:400;font-size:2.35rem;line-height:1.2;letter-spacing:.01em;padding:0 .2em}" +
+      '.sign span::after{content:"";display:block;height:2px;margin:2px auto 0;width:70%;border-radius:2px;' +
+      'background:linear-gradient(90deg,transparent,var(--gold,#d4a64a),transparent);transform-origin:left;transform:scaleX(0)}' +
+      '.s4 .sign span::after{animation:rpFlourish .9s ease-out calc(2.5s + var(--n,12) * var(--step,45ms)) forwards}' +
+      '@keyframes rpFlourish{to{transform:scaleX(1)}}' +
+      '@media (prefers-reduced-motion:reduce){.sign span::after,.s4 .sign span::after{animation:none;transform:none}}' +
+      '.calm .sign span::after{transform:none}' +
+      ".credit strong{font-family:'Great Vibes',var(--serif),cursive;font-weight:400;font-size:1.45rem;letter-spacing:.01em}";
     document.head.appendChild(style);
+
+    // ----- 4. Reveal: when the card appears it rises from lying back to upright, and a band of gold light
+    // sweeps across the paper. After a 3D opening only the light plays: the 3D card has already landed
+    // exactly where this card is. Nothing moves with "Less motion" or reduced motion.
+    var sheen = document.createElement('span');
+    sheen.className = 'rp-sheen';
+    sheen.setAttribute('aria-hidden', 'true');
+    card.appendChild(sheen);
+    var revealed = false;
+    var onReveal = function () {
+      if (revealed || !stage.classList.contains('s4')) return;
+      revealed = true;
+      if (body.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches || !card.animate) return;
+      var after3d = body.classList.contains('open3d');
+      if (!after3d) {
+        card.animate([
+          { rotate: '1 0 0 24deg', scale: '.94' },
+          { rotate: '1 0 0 -3deg', scale: '1.01', offset: .72 },
+          { rotate: '1 0 0 0deg', scale: '1' }
+        ], { duration: 1500, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      }
+      sheen.classList.add('go');
+      sheen.firstChild || sheen.appendChild(document.createElement('i'));
+      sheen.firstChild.animate([{ transform: 'translateX(-130%) skewX(-18deg)' }, { transform: 'translateX(230%) skewX(-18deg)' }],
+        { duration: 1300, delay: after3d ? 250 : 900, easing: 'cubic-bezier(.45, 0, .25, 1)', fill: 'both' });
+    };
+    if ('MutationObserver' in window) new MutationObserver(onReveal).observe(stage, { attributes: true, attributeFilter: ['class'] });
 
     // ----- 2. Phone tilt
     if (matchMedia('(pointer: fine)').matches || !('DeviceOrientationEvent' in window)) return;

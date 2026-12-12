@@ -40,3 +40,19 @@ test('premium colours cost a greeting card on every style; the gift box keeps it
   assert.ok(!themeAllowed('globe', 'red'));
   assert.ok(!themeAllowed('gift', 'purple'));
 });
+
+test('each option says what it adds to the total, so prices never look like they stack', async () => {
+  const { priceChange } = await import('../lib/plans.js');
+  // A free gift card: a paid style or a premium colour adds Rs 99; the invitation adds Rs 299.
+  assert.equal(priceChange(null, 'free', 'greeting'), '+Rs 99');
+  assert.equal(priceChange(null, 'free', 'invite'), '+Rs 299');
+  assert.equal(priceChange(null, 'free', 'free'), 'Free');
+  // A Rs 99 tree card: gold is already included; the invitation adds only the Rs 200 difference.
+  assert.equal(priceChange(null, 'greeting', 'greeting'), 'Included');
+  assert.equal(priceChange(null, 'greeting', 'invite'), '+Rs 200');
+  // An invitation: every style, colour and extra is included.
+  assert.equal(priceChange(null, 'invite', 'greeting'), 'Included');
+  // Already paid for a greeting card: going back to free costs nothing and is not called "Free".
+  assert.equal(priceChange('greeting', 'greeting', 'free'), 'Included');
+  assert.equal(priceChange('greeting', 'greeting', 'invite'), '+Rs 200');
+});
