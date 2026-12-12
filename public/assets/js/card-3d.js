@@ -1,3 +1,4 @@
+// When you change this file, raise ?v= on its <script> tag in all five card pages so phones fetch the new copy.
 /*
  * Premium feel shared by every card style (Rato Panda Digitals).
  * Loaded at the very start of <body>, so the colours apply before anything is drawn.

@@ -55,3 +55,10 @@ test('every style has its recorded 3D clip and tile picture for the card maker',
     }
   }
 });
+
+test('all five card pages load the same version of card-3d.js, so phones never mix old and new', async () => {
+  const { readFileSync } = await import('node:fs');
+  const tags = STYLES.map(s => readFileSync(new URL('../public/' + s + '.html', import.meta.url), 'utf8').match(/card-3d\.js\?v=\d+/)?.[0]);
+  assert.ok(tags[0], 'card-3d.js has no ?v= version');
+  assert.deepEqual(new Set(tags).size, 1, tags.join(' '));
+});

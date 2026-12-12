@@ -1657,6 +1657,7 @@
   function playClip(style) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || previewBox.classList.contains('is-full')) return;
     clip.classList.remove('out'); clip.hidden = false;
+    clip.poster = '/assets/previews/' + style + '.webp';   // the 3D picture until the clip starts
     clip.src = '/assets/previews/' + style + '.mp4';
     clip.play().catch(endClip);
   }
@@ -1708,6 +1709,7 @@
   document.addEventListener('focusin', e => { if (phone.matches && typingField(e.target)) previewBox.classList.add('is-small'); });
   document.addEventListener('focusout', () => setTimeout(() => { if (!typingField(document.activeElement)) previewBox.classList.remove('is-small'); }, 120));
   update();
+  if (!editId) playClip(design);   // first visit: the quick look starts with the real 3D opening, not the flat box
 
   // Does this site take payments? If so, load the price rules and the company's payment details.
   async function startPayments() {
