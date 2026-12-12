@@ -65,12 +65,15 @@
       '@keyframes rpFlourish{to{transform:scaleX(1)}}' +
       '@media (prefers-reduced-motion:reduce){.sign span::after,.s4 .sign span::after{animation:none;transform:none}}' +
       '.calm .sign span::after{transform:none}' +
+      // After a 3D opening the guest has already read the words on the 3D card: show them at once, not again.
+      '.from3d .rv{transition:none!important}.from3d #headline .ch,.from3d .sign span{animation:none!important}' +
+      '.from3d .sign span::after{animation:none!important;transform:none!important}' +
       ".credit strong{font-family:'Great Vibes',var(--serif),cursive;font-weight:400;font-size:1.45rem;letter-spacing:.01em}";
     document.head.appendChild(style);
 
     // ----- 4. Reveal: when the card appears it rises from lying back to upright, and a band of gold light
-    // sweeps across the paper. After a 3D opening only the light plays: the 3D card has already landed
-    // exactly where this card is. Nothing moves with "Less motion" or reduced motion.
+    // sweeps across the paper. After a 3D opening it fades in as it rises, under the 3D card flying past.
+    // Nothing moves with "Less motion" or reduced motion.
     var sheen = document.createElement('span');
     sheen.className = 'rp-sheen';
     sheen.setAttribute('aria-hidden', 'true');
@@ -81,13 +84,12 @@
       revealed = true;
       if (body.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches || !card.animate) return;
       var after3d = body.classList.contains('open3d');
-      if (!after3d) {
-        card.animate([
-          { rotate: '1 0 0 24deg', scale: '.94' },
-          { rotate: '1 0 0 -3deg', scale: '1.01', offset: .72 },
-          { rotate: '1 0 0 0deg', scale: '1' }
-        ], { duration: 1500, easing: 'cubic-bezier(.22, 1, .36, 1)' });
-      }
+      // After a 3D opening the card rises gently while the 3D card flies past and fades.
+      card.animate([
+        { rotate: '1 0 0 ' + (after3d ? 14 : 24) + 'deg', scale: after3d ? '.9' : '.94', opacity: after3d ? 0 : 1 },
+        { rotate: '1 0 0 -3deg', scale: '1.01', opacity: 1, offset: .72 },
+        { rotate: '1 0 0 0deg', scale: '1', opacity: 1 }
+      ], { duration: after3d ? 1100 : 1500, easing: 'cubic-bezier(.22, 1, .36, 1)' });
       sheen.classList.add('go');
       sheen.firstChild || sheen.appendChild(document.createElement('i'));
       sheen.firstChild.animate([{ transform: 'translateX(-130%) skewX(-18deg)' }, { transform: 'translateX(230%) skewX(-18deg)' }],

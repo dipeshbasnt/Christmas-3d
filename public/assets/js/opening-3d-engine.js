@@ -211,7 +211,7 @@ export async function play(page, look, build) {
   const cardFrom = { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), scale: 1 };
   const view = new THREE.Vector3();
   const tilt = { x: 0, y: 0, gx: 0, gy: 0 };
-  let base = null, opened = -1, handedOff = false, handedOver = false, stopped = false;
+  let base = null, opened = -1, handedOff = false, handedOver = false, stopped = false, away = 0;
 
   function onTilt(e) {
     if (e.beta == null) return;
@@ -253,8 +253,10 @@ export async function play(page, look, build) {
   function onKey(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }
 
   // Ends the 3D opening (after it played, or when the guest pressed Skip or Less motion) and frees the graphics memory.
-  function stop() {
+  // landed: the 3D card reached the guest with the words on it, so the page's card must not write them again.
+  function stop(landed) {
     if (stopped) return; stopped = true;
+    if (landed === true) document.body.classList.add('from3d');
     removeEventListener('deviceorientation', onTilt); removeEventListener('pointermove', onMouse); removeEventListener('resize', resize);
     ['skip', 'calmBtn'].forEach(id => document.getElementById(id)?.removeEventListener('click', stop));
     if (!handedOver) { handedOver = true; finish(); }
@@ -297,7 +299,10 @@ export async function play(page, look, build) {
         card.quaternion.slerpQuaternions(cardFrom.quat, cardTo.quat, c);
         card.scale.setScalar(THREE.MathUtils.lerp(cardFrom.scale, 1, c));
       }
-      if (k > T.handOver) stop();                            // the page's card fades in where the 3D card is
+      if (k > T.handOver) stop(true);
+      // While the layer fades, the 3D card keeps coming to the guest and glows, so it hands over to the page's
+      // card (a different shape: portrait on phones) as one motion instead of one card swapping for another.
+      if (stopped) { away += dt * 2.6; card.position.z += away; face.emissiveIntensity = Math.min(1.6, face.emissiveIntensity + dt * 2); }                            // the page's card fades in where the 3D card is
       for (let i = 0; i < dust.n; i++) {
         const j = i * 3; dust.vel[j + 1] -= .8 * dt;
         dust.pos[j] += dust.vel[j] * dt; dust.pos[j + 1] += dust.vel[j + 1] * dt; dust.pos[j + 2] += dust.vel[j + 2] * dt;
@@ -339,5 +344,5 @@ export async function play(page, look, build) {
   ['skip', 'calmBtn'].forEach(id => document.getElementById(id)?.addEventListener('click', stop));
   // A drawing error mid-opening (a driver bug, a lost graphics context) hands the guest the page's own card.
   renderer.setAnimationLoop(() => { try { frame(); } catch (e) { stop(); } });
-  canvas.focus({ preventScroll: true });
+  if (window.top === window.self) canvas.focus({ preventScroll: true });   // inside the maker's preview, focus stays with the maker
 }

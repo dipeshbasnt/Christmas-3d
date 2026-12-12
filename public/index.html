@@ -364,6 +364,12 @@
   .preview-total[hidden] { display: none; }
   .preview-mini-label, .preview-full-btn, .preview-close, .preview-tap, .watch-btn { display: none; }
   .preview-stage { position: relative; }
+  .preview-frame { transition: opacity .2s ease; }
+  /* A short recording of the style's real 3D opening, played over the preview when a style is chosen. */
+  .preview-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; background: var(--night); pointer-events: none; opacity: 1; transition: opacity .45s ease; }
+  .preview-clip.out { opacity: 0; }
+  .preview-clip[hidden] { display: none; }
+  .preview-frame.loading { opacity: .45; }
   .style-desc { display: none; }
   /* Phones and small tablets: the preview is a small phone-shaped picture pinned to the top while the
      form scrolls under it, so every change shows straight away. Tap it to see it full size. */
@@ -417,7 +423,7 @@
   .style-tile { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 16px 10px 14px; border-radius: 14px; border: 1px solid rgba(183, 211, 203, .3); background: rgba(0, 0, 0, .2); color: var(--paper); font: inherit; text-align: center; cursor: pointer; transition: border-color .2s ease, background .2s ease, transform .2s ease; }
   .style-tile:hover { border-color: var(--gold); transform: translateY(-2px); }
   .style-tile[aria-pressed="true"] { border-color: var(--gold); background: rgba(228, 178, 72, .1); box-shadow: inset 0 0 0 1px var(--gold); }
-  .tile-art { width: 80px; height: 64px; }
+  .tile-art { width: 80px; height: 64px; object-fit: cover; border-radius: 8px; background: rgba(0, 0, 0, .25); }
   .tile-name { font-family: var(--font-display); font-weight: 600; font-size: 1.22rem; line-height: 1.1; }
   .tile-desc { font-size: .82rem; line-height: 1.4; color: var(--frost); }
   /* An odd last tile fills the row, laid out sideways like the phone tiles. */
@@ -487,54 +493,27 @@
         <h2 id="step1"><span class="num" aria-hidden="true">1</span>Choose how it opens</h2>
         <div class="styles" role="radiogroup" aria-labelledby="step1">
           <button type="button" class="style-tile" data-design="gift" aria-pressed="true">
-            <svg class="tile-art" viewBox="0 0 80 64" aria-hidden="true">
-              <path d="M14 30 L40 40 L66 30 L66 56 L40 64 L14 56Z" fill="#1f5a3c"/><path d="M40 40 L66 30 L66 56 L40 64Z" fill="#143c28"/>
-              <path d="M10 24 L40 13 L70 24 L40 35Z" fill="#2a6e4a"/><path d="M10 24 L40 35 L40 41 L10 30Z" fill="#1f5a3c"/><path d="M40 35 L70 24 L70 30 L40 41Z" fill="#143c28"/>
-              <path d="M36 37 L44 37 L44 63 L36 61Z M24 19 L30 16.5 L56 28 L50 30.5Z" fill="#c8323b"/><path d="M50 18 L56 20 L30 31 L24 29Z" fill="#c8323b"/>
-              <path d="M40 22 C30 8 20 12 26 20 Z M40 22 C50 8 60 12 54 20 Z" fill="#e5525a"/><circle cx="40" cy="21" r="3.5" fill="#b3262e"/>
-            </svg>
+            <img class="tile-art" src="/assets/previews/gift.webp" alt="" width="80" height="64" decoding="async">
             <span class="tile-name">Gift box</span>
             <span class="tile-desc">Untie the ribbon and lift the lid. Lovely for greetings.</span>
           </button>
           <button type="button" class="style-tile" data-design="envelope" aria-pressed="false">
-            <svg class="tile-art" viewBox="0 0 80 64" aria-hidden="true">
-              <rect x="8" y="14" width="64" height="42" rx="4" fill="#7a1426"/><path d="M8 18 L40 38 L72 18 L72 52 Q72 56 68 56 L12 56 Q8 56 8 52Z" fill="#93203a"/>
-              <path d="M8 18 Q8 14 12 14 L68 14 Q72 14 72 18 L40 40Z" fill="#a2253f"/><circle cx="40" cy="38" r="8" fill="#d4a64a"/><circle cx="40" cy="38" r="5" fill="none" stroke="#94691f" stroke-width="1"/>
-            </svg>
+            <img class="tile-art" src="/assets/previews/envelope.webp" alt="" width="80" height="64" decoding="async">
             <span class="tile-name">Sealed envelope</span>
             <span class="tile-desc">Break the wax seal. Made for invitations.</span>
           </button>
           <button type="button" class="style-tile" data-design="globe" aria-pressed="false">
-            <svg class="tile-art" viewBox="0 0 80 64" aria-hidden="true">
-              <circle cx="40" cy="28" r="23" fill="#1d2f57"/><path d="M18 34 Q40 26 62 34 Q60 44 52 48 L28 48 Q20 44 18 34Z" fill="#eef4f7"/>
-              <rect x="34" y="26" width="12" height="9" fill="#7a1426"/><path d="M32 27 L40 20 L48 27Z" fill="#fff"/><rect x="37" y="29" width="3" height="3" fill="#f0c060"/>
-              <circle cx="30" cy="16" r="1.2" fill="#fff"/><circle cx="50" cy="14" r="1" fill="#fff"/><circle cx="46" cy="22" r="1" fill="#fff"/>
-              <ellipse cx="32" cy="15" rx="7" ry="4" fill="#fff" opacity=".25"/><path d="M22 48 L58 48 L62 60 L18 60Z" fill="#6a3d20"/>
-            </svg>
+            <img class="tile-art" src="/assets/previews/globe.webp" alt="" width="80" height="64" decoding="async">
             <span class="tile-name">Snow globe</span>
             <span class="tile-desc">Shake the globe and watch the snow swirl.</span>
           </button>
           <button type="button" class="style-tile" data-design="tree" aria-pressed="false">
-            <svg class="tile-art" viewBox="0 0 80 64" aria-hidden="true">
-              <path d="M40 6 L22 30 L30 30 L16 48 L64 48 L50 30 L58 30Z" fill="#1f6443"/><path d="M40 6 L58 30 L50 30 L64 48 L40 48Z" fill="#000" opacity=".15"/>
-              <rect x="36" y="48" width="8" height="7" fill="#5a331a"/><path d="M40 1 l1.8 4 4.2.4 -3.2 2.8 1 4.2 -3.8-2.2 -3.8 2.2 1-4.2 -3.2-2.8 4.2-.4z" fill="#e9bd55"/>
-              <circle cx="40" cy="38" r="6" fill="#c0283b"/><path d="M34.5 37 Q40 35 45.5 37" stroke="#e8c46a" stroke-width="1.4" fill="none"/>
-              <circle cx="32" cy="27" r="1.8" fill="#ffd27a"/><circle cx="47" cy="22" r="1.8" fill="#ffd27a"/><circle cx="27" cy="43" r="1.8" fill="#ffd27a"/><circle cx="53" cy="42" r="1.8" fill="#e0b04f"/>
-              <path d="M10 58 Q40 52 70 58 L70 62 L10 62Z" fill="#eef4f7"/>
-            </svg>
+            <img class="tile-art" src="/assets/previews/tree.webp" alt="" width="80" height="64" decoding="async">
             <span class="tile-name">Christmas tree</span>
             <span class="tile-desc">Tap the glowing ornament and it opens in golden light.</span>
           </button>
           <button type="button" class="style-tile" data-design="doors" aria-pressed="false">
-            <svg class="tile-art" viewBox="0 0 80 64" aria-hidden="true">
-              <path d="M18 60 V28 A22 22 0 0 1 62 28 V60Z" fill="#e2d6c2"/>
-              <path d="M23 58 V29 A17 17 0 0 1 57 29 V58Z" fill="#8a2234"/><path d="M40 12 V58" stroke="#ffd98f" stroke-width="1.6"/>
-              <circle cx="31" cy="30" r="4.5" fill="none" stroke="#2a6e4a" stroke-width="2.6"/><circle cx="49" cy="30" r="4.5" fill="none" stroke="#2a6e4a" stroke-width="2.6"/>
-              <circle cx="37.5" cy="42" r="1.3" fill="#e8c46a"/><circle cx="42.5" cy="42" r="1.3" fill="#e8c46a"/>
-              <path d="M17 29 A23 23 0 0 1 63 29" fill="none" stroke="#1f5a3c" stroke-width="4" stroke-linecap="round"/>
-              <g fill="#ffd27a"><circle cx="21" cy="20" r="1.4"/><circle cx="30" cy="11" r="1.4"/><circle cx="40" cy="7" r="1.4"/><circle cx="50" cy="11" r="1.4"/><circle cx="59" cy="20" r="1.4"/></g>
-              <rect x="14" y="58" width="52" height="4" rx="1" fill="#d9cfbf"/>
-            </svg>
+            <img class="tile-art" src="/assets/previews/doors.webp" alt="" width="80" height="64" decoding="async">
             <span class="tile-name">Grand doors</span>
             <span class="tile-desc">The doors swing open and the card steps out to meet them.</span>
           </button>
@@ -726,7 +705,7 @@
   <aside class="preview" id="preview" aria-labelledby="previewLabel">
     <div class="preview-head">
       <p class="preview-label" id="previewLabel">Live preview. Tap it to try the opening.</p>
-      <p class="preview-mini-label" aria-hidden="true">As guests see it</p>
+      <p class="preview-mini-label" aria-hidden="true">Quick look. Tap for the real 3D opening</p>
       <p class="preview-total" id="previewTotal" aria-live="polite" hidden></p>
       <div class="preview-tools">
         <button type="button" class="chip" id="replay">Play again</button>
@@ -736,6 +715,7 @@
     </div>
     <div class="preview-stage">
       <iframe class="preview-frame" id="frame" title="Card preview"></iframe>
+      <video class="preview-clip" id="clip" muted playsinline preload="none" aria-hidden="true" hidden></video>
       <button type="button" class="preview-tap" id="miniTap" aria-label="Show the card preview full size"></button>
     </div>
   </aside>
@@ -1227,7 +1207,7 @@
     clearTimeout(frameTimer);
     frameTimer = setTimeout(() => {
       window.RatoPreview3d = false;      // the picture redrawn while typing plays the light opening
-      if (frame.getAttribute('src') !== url) frame.src = url;
+      if (frame.getAttribute('src') !== url) { frame.classList.add('loading'); frame.src = url; }
     }, 350);
   }
 
@@ -1419,7 +1399,7 @@
   });
 
   document.querySelectorAll('[data-design]').forEach(b => {
-    b.addEventListener('click', () => { design = b.dataset.design; update(); });
+    b.addEventListener('click', () => { design = b.dataset.design; update(); playClip(design); });
   });
   [toInput, msgInput, fromInput, noteInput, photoInput, waInput, mailInput].forEach(el => el.addEventListener('input', update));
   extrasBox.addEventListener('input', update);
@@ -1668,7 +1648,25 @@
   const editKey = location.hash.slice(1);
   if (!editId) prefill(startQuery);
   // Plays the card again; with 3D, it opens exactly as guests see it (the card page checks RatoPreview3d).
-  function replay(with3d) { window.RatoPreview3d = with3d; if (frame.getAttribute('src')) frame.src = frame.getAttribute('src'); }
+  function replay(with3d) { window.RatoPreview3d = with3d; if (frame.getAttribute('src')) { frame.classList.add('loading'); frame.src = frame.getAttribute('src'); } }
+  // Choosing a style plays a few seconds of its real 3D opening (recorded in its classic colours), then fades
+  // to the customer's own card. Skipped with reduced motion, in the full-size view, or if the clip can't play.
+  const clip = $('#clip');
+  function playClip(style) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || previewBox.classList.contains('is-full')) return;
+    clip.classList.remove('out'); clip.hidden = false;
+    clip.src = '/assets/previews/' + style + '.mp4';
+    clip.play().catch(endClip);
+  }
+  function endClip() { clip.classList.add('out'); setTimeout(() => { if (clip.classList.contains('out')) { clip.hidden = true; clip.removeAttribute('src'); clip.load(); } }, 450); }
+  clip.addEventListener('ended', endClip);
+  clip.addEventListener('error', endClip);
+  // The old version is dimmed while the new one loads, so it never looks like the current card.
+  frame.addEventListener('load', () => {
+    frame.classList.remove('loading');
+    // Escape inside the card (after tapping it) still closes the full-size preview.
+    try { frame.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') showFull(false); }); } catch (e) { /* not our page */ }
+  });
   $('#replay').addEventListener('click', () => replay(!phone.matches || previewBox.classList.contains('is-full')));
 
   // Phones: the preview is pinned to the top as a small picture. It shrinks while a field is being
@@ -1681,7 +1679,7 @@
     previewBox.classList.toggle('is-full', on);
     document.documentElement.classList.toggle('preview-open', on);
     previewBox.setAttribute('role', on ? 'dialog' : 'complementary');
-    if (on) { previewBox.setAttribute('aria-modal', 'true'); previewBox.classList.remove('is-small'); $('#closeFull').focus(); replay(true); }
+    if (on) { previewBox.setAttribute('aria-modal', 'true'); previewBox.classList.remove('is-small'); $('#closeFull').focus(); endClip(); replay(true); }
     else { replay(false); previewBox.removeAttribute('aria-modal'); if (fullFrom && fullFrom.focus) fullFrom.focus({ preventScroll: true }); fullFrom = null; }
   }
   $('#miniTap').addEventListener('click', () => showFull(true));

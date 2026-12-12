@@ -44,3 +44,14 @@ test('a 3D opening that arrives late is skipped, so the guest never sees the car
   assert.equal(tooLate(1000, 1000 + LATE_MS + 1), true);
   assert.ok(LATE_MS >= 4000 && LATE_MS <= 10000);
 });
+
+test('every style has its recorded 3D clip and tile picture for the card maker', async () => {
+  const { existsSync, statSync } = await import('node:fs');
+  for (const style of STYLES) {
+    for (const file of [style + '.mp4', style + '.webp']) {
+      const p = new URL('../public/assets/previews/' + file, import.meta.url);
+      assert.ok(existsSync(p), file + ' is missing');
+      assert.ok(statSync(p).size < 400 * 1024, file + ' is too big for a phone');
+    }
+  }
+});
