@@ -45,8 +45,9 @@
   noscript p { text-align: center; padding: 40px 20px; font-size: 1.1rem; }
 
   #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-  .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
-  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+  .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas: "hero preview" "maker preview"; column-gap: 40px; align-items: start; }
+  .hero { grid-area: hero; } .maker { grid-area: maker; min-width: 0; } .preview { grid-area: preview; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; grid-template-areas: "hero" "preview" "maker"; } }
 
   h1 { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: clamp(2.2rem, 6vw, 3rem); line-height: 1.05; margin: 0 0 8px; color: var(--gold); }
   .lede { color: var(--frost); margin: 0 0 28px; font-size: 1.05rem; }
@@ -309,18 +310,6 @@
   .chip-price { margin-left: 6px; font-size: .78rem; opacity: .85; }
   .chip.gift-only[hidden] { display: none; }
   .link-row[hidden], .actions[hidden] { display: none; }
-  /* Phones: the preview sits below the form, so a button keeps it one tap away. */
-  .peek-btn { display: none; }
-  /* Keep focused fields clear of the floating button on phones. */
-  @media (max-width: 860px) { html { scroll-padding-bottom: 88px; } }
-  @media (max-width: 860px) {
-    .peek-btn:not([hidden]) { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
-      display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px;
-      background: var(--paper); color: #0f3b2e; font-weight: 500; text-decoration: none;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
-    .peek-btn svg { width: 18px; height: 18px; }
-    .peek-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-  }
   .save-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .save-row[hidden], .edit-box[hidden] { display: none; }
   .save-row .hint { flex-basis: 100%; margin: 0; }
@@ -365,11 +354,47 @@
   .preview { position: sticky; top: 24px; }
   .preview-label { font-size: 0.9rem; color: var(--frost); margin: 0 0 10px; }
   .preview-frame {
-    width: 100%; height: 680px; border: 0; display: block;
+    width: 100%; height: min(680px, calc(100vh - 88px)); min-height: 520px; border: 0; display: block;
     border-radius: var(--r); background: var(--night);
     box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(228, 178, 72, 0.25);
   }
-  @media (max-width: 860px) { .preview { position: static; } .preview-frame { height: 560px; } }
+  .preview-tools { display: flex; gap: 8px; }
+  .preview-mini-label, .preview-full-btn, .preview-close, .preview-tap, .watch-btn { display: none; }
+  .preview-stage { position: relative; }
+  .style-desc { display: none; }
+  /* Phones and small tablets: the preview is a small phone-shaped picture pinned to the top while the
+     form scrolls under it, so every change shows straight away. Tap it to see it full size. */
+  @media (max-width: 860px) {
+    .preview { --mh: 236px; --s: .3147;   /* --s = --mh / 750px: the card is drawn at 390 x 750 and shrunk */
+      position: sticky; top: 0; z-index: 15; margin: 0 -20px 22px; padding: max(10px, env(safe-area-inset-top)) 20px 12px;
+      display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px;
+      background: rgba(10, 26, 19, .97); border-bottom: 1px solid rgba(228, 178, 72, .25); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8); }
+    .preview-stage { order: -1; width: calc(var(--mh) * .52); height: var(--mh); border-radius: 14px; overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(228, 178, 72, .45), 0 10px 24px -10px rgba(0, 0, 0, .7); background: var(--night); transition: width .2s ease, height .2s ease; }
+    .preview .preview-frame { width: 390px; height: 750px; transform: scale(var(--s)); transform-origin: 0 0; border-radius: 0; box-shadow: none; pointer-events: none; }
+    .preview-tap { display: block; position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: none; cursor: zoom-in; }
+    .preview-tap:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; border-radius: 14px; }
+    .preview-head { display: grid; gap: 10px; align-content: center; margin: 0; }
+    .preview-label { display: none; }
+    .preview-mini-label { display: block; margin: 0; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.2; color: var(--paper); }
+    .preview-tools { flex-wrap: wrap; }
+    .preview-full-btn { display: inline-flex; align-items: center; gap: 6px; }
+    .preview-full-btn svg { width: 15px; height: 15px; }
+    /* While a field is being typed in, the picture shrinks so the keyboard and the field both fit. */
+    .preview.is-small { --mh: 128px; --s: .1707; }
+    .preview.is-small .preview-mini-label { font-size: 1rem; }
+    /* Full size: the card fills the screen and can be tapped to open, like a guest would. */
+    .preview.is-full { position: fixed; inset: 0; margin: 0; z-index: 60; display: flex; flex-direction: column; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)); border: 0; }
+    .preview.is-full .preview-head { display: flex; align-items: center; justify-content: space-between; }
+    .preview.is-full .preview-mini-label, .preview.is-full .preview-full-btn, .preview.is-full .preview-tap { display: none; }
+    .preview.is-full .preview-close { display: inline-flex; }
+    .preview.is-full .preview-stage { order: 0; flex: 1; width: 100%; height: auto; }
+    .preview.is-full .preview-frame { width: 100%; height: 100%; transform: none; pointer-events: auto; }
+    .watch-btn { display: inline-flex; justify-self: start; }
+    html.preview-open, html.preview-open body { overflow: hidden; }
+  }
+  @media (max-width: 860px) and (max-height: 640px) { .preview { --mh: 180px; --s: .24; } }
+  @media (min-width: 640px) and (max-width: 860px) { .preview { --mh: 300px; --s: .4; } }
 
   /* Steps */
   .brand { margin: 0 0 10px; font-size: .9rem; letter-spacing: .02em; color: var(--frost); }
@@ -390,10 +415,16 @@
     .style-tile:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: 80px minmax(0, 17rem); justify-content: center; align-content: center; justify-items: start; text-align: left; column-gap: 16px; row-gap: 2px; }
     .style-tile:last-child:nth-child(odd) .tile-art { grid-row: span 2; align-self: center; }
   }
+  /* Phones: the five styles sit in one row you can swipe; the chosen one's description shows below. */
   @media (max-width: 520px) {
-    .styles { grid-template-columns: 1fr; }
-    .style-tile { grid-template-columns: 70px 1fr; justify-items: start; text-align: left; column-gap: 14px; row-gap: 2px; padding: 12px 14px; }
-    .tile-art { grid-row: span 2; width: 70px; height: 56px; }
+    .styles { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -20px; padding: 2px 20px 6px; scrollbar-width: none; }
+    .styles::-webkit-scrollbar { display: none; }
+    .style-tile { position: relative; flex: 0 0 96px; scroll-snap-align: start; gap: 4px; padding: 10px 6px; }
+    .style-tile:hover { transform: none; }
+    .tile-art { width: 60px; height: 48px; }
+    .tile-name { font-size: 1rem; }
+    .tile-desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* still read out by screen readers */
+    .style-desc { display: block; margin: -6px 0 0; min-height: 1.4em; }
   }
   .more summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1px dashed rgba(183, 211, 203, .4); color: var(--paper); }
   .more summary::-webkit-details-marker { display: none; }
@@ -429,10 +460,12 @@
 </svg>
 
 <main class="wrap">
-  <section aria-labelledby="title">
+  <header class="hero">
     <p class="brand">Rato Panda Digitals</p>
     <h1 id="title">Send a Christmas card that opens like a real one</h1>
     <p class="lede">Pick how it opens, write a few words, and send the link. It takes about a minute.</p>
+  </header>
+  <section class="maker" aria-labelledby="title">
 
     <form id="maker" autocomplete="off">
       <div class="recent" id="recentBox" hidden>
@@ -495,6 +528,7 @@
             <span class="tile-desc">The doors swing open and the card steps out to meet them.</span>
           </button>
         </div>
+        <p class="hint style-desc" id="styleDesc" aria-hidden="true"></p>
         <p class="hint biz-line" id="bizLine" hidden>Sending to 50 or more people from a business? <a id="bizLink" href="#" target="_blank" rel="noopener">Order the Business package on WhatsApp</a>.</p>
         <div id="themeBlock">
           <p class="link-label" id="themeLabel">Wrapping paper</p>
@@ -597,6 +631,7 @@
 
       <section class="step" aria-labelledby="step4">
         <h2 id="step4"><span class="num" aria-hidden="true">4</span>Send it</h2>
+        <button type="button" class="btn ghost watch-btn" id="watchBtn"><svg aria-hidden="true"><use href="#i-open"/></svg><span>Watch your card full size first</span></button>
         <p class="price-line" id="priceLine" hidden></p>
         <div class="save-row" id="saveRow" hidden>
           <button type="button" class="btn" id="saveCard"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Create my card link</span></button>
@@ -627,6 +662,7 @@
           </ol>
           <button type="button" class="btn" id="paidBtn"><svg aria-hidden="true"><use href="#i-check"/></svg><span>I have paid</span></button>
           <p class="pay-state" id="payState" role="status"></p>
+          <p class="pay-state" id="payLater" role="status" hidden></p>
           <a class="btn ghost" id="payTell" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-chat"/></svg><span>Send us your order code on WhatsApp</span></a>
           <p class="hint pay-trust" id="payTrust"></p>
         </div>
@@ -676,16 +712,22 @@
     </form>
   </section>
 
-  <aside class="preview" aria-labelledby="previewLabel">
+  <aside class="preview" id="preview" aria-labelledby="previewLabel">
     <div class="preview-head">
       <p class="preview-label" id="previewLabel">Live preview. Tap it to try the opening.</p>
-      <button type="button" class="chip" id="replay">Play again</button>
+      <p class="preview-mini-label" aria-hidden="true">Your card, as guests see it</p>
+      <div class="preview-tools">
+        <button type="button" class="chip" id="replay">Play again</button>
+        <button type="button" class="chip preview-full-btn" id="fullBtn"><svg aria-hidden="true"><use href="#i-open"/></svg>Full size</button>
+        <button type="button" class="chip preview-close" id="closeFull">Back to editing</button>
+      </div>
     </div>
-    <iframe class="preview-frame" id="frame" title="Card preview" loading="lazy"></iframe>
+    <div class="preview-stage">
+      <iframe class="preview-frame" id="frame" title="Card preview"></iframe>
+      <button type="button" class="preview-tap" id="miniTap" aria-label="Show the card preview full size"></button>
+    </div>
   </aside>
 </main>
-
-<a class="peek-btn" id="peekBtn" href="#previewLabel" hidden><svg aria-hidden="true"><use href="#i-open"/></svg>See your card</a>
 
 <footer class="powered-foot">Powered by <strong>Rato Panda Digitals</strong></footer>
 
@@ -940,13 +982,18 @@
       savedPayload = payload(v);
       remember(v);
       const due = owing(v);
-      if (due) {
+      if (due && addedWhileChecking(v)) {
+        setStatus('i-check', 'Saved. ' + checkingNote(v));
+        saving = false;
+        return update();
+      }
+      if (due && !paymentWaiting(v)) {
         setStatus('i-check', paid ? 'Saved. Guests keep seeing the last paid version until you pay ' + rupees(due) + ' more.' : 'Your card is saved. Pay ' + rupees(due) + ' below to send it.');
         saving = false;
         await startPayment();
         return update();
       }
-      setStatus('i-check', creating ? 'Your link is ready. Send it on WhatsApp, share it, or print the QR card.' : 'Saved. Anyone who opens the link or scans the QR code now sees this version.');
+      setStatus('i-check', paymentWaiting(v) ? 'Saved. Guests see this version as soon as your payment is confirmed.' : creating ? 'Your link is ready. Send it on WhatsApp, share it, or print the QR card.' : 'Saved. Anyone who opens the link or scans the QR code now sees this version.');
     } catch (e) {
       setStatus('i-info', e.message || 'Could not save the card. Check your connection and try again.', true);
     }
@@ -969,8 +1016,16 @@
   const rupees = n => 'Rs ' + n;
   const neededFor = v => plans.needsPlan(v.design, cardQuery(v));
   const owing = v => (payments && plans ? plans.owed(paid, neededFor(v)) : 0);
-  // A payment for this card's current package has been sent and is being checked.
-  const paymentWaiting = v => Boolean(order) && order.status === 'submitted' && payments && plans && order.plan === neededFor(v);
+  // A payment has been sent and is being checked (for any version of the card).
+  const checking = () => Boolean(order) && order.status === 'submitted' && payments && Boolean(plans);
+  // ...and it covers the card as it is now.
+  const paymentWaiting = v => checking() && plans.covers(order.plan, neededFor(v));
+  // ...but the customer has added more since: the difference can be paid once it is confirmed.
+  const addedWhileChecking = v => checking() && !plans.covers(order.plan, neededFor(v));
+  const laterDue = v => plans.owed(plans.higher(paid, order.plan), neededFor(v));
+  const checkingNote = v => 'We are still checking your ' + rupees(order.amount) + ' payment. Once it is confirmed, you can pay ' + rupees(laterDue(v)) + ' for what you added.';
+  // The open payment no longer matches the card (changed since, or now free): its QR must not be paid.
+  const staleOrder = v => Boolean(order) && order.status !== 'submitted' && order.status !== 'approved' && (!payments || !plans || order.plan !== neededFor(v) || owing(v) === 0);
   const payPanel = $('#payPanel'), payState = $('#payState'), txnInput = $('#txn');
 
   async function orderApi(method, { body, query = '' } = {}) {
@@ -1043,7 +1098,7 @@
       payState.textContent = 'Check the transaction ID. Use only letters, numbers and dashes.';
       return txnInput.focus();
     }
-    try { order = await orderApi('PUT', { body: { code: order.code, key: saved.key, txn } }); showOrder(); update(); }
+    try { order = await orderApi('PUT', { body: { code: order.code, key: saved.key, txn } }); setStatus('i-check', 'Thank you. We are checking your payment. You can send your link now.'); showOrder(); update(); }
     catch (e) {
       payState.className = 'pay-state warn';
       payState.textContent = e.message;
@@ -1093,7 +1148,7 @@
       tag.textContent = plan === 'free' ? 'Free' : rupees(plans.PLANS[plan]);
     });
     document.querySelectorAll('.chip-price').forEach(t => { t.textContent = rupees(plans.PLANS.greeting); t.hidden = false; });
-    document.querySelectorAll('[data-price]').forEach(t => { t.textContent = plans.PLAN_NAMES[t.dataset.price] + ', ' + rupees(plans.PLANS[t.dataset.price]); t.hidden = false; });
+    document.querySelectorAll('[data-price]').forEach(t => { t.textContent = plans.PLAN_NAMES[t.dataset.price] + ', ' + rupees(plans.PLANS[t.dataset.price]) + ' in total, any style included'; t.hidden = false; });
   }
 
   // The price line in the send step.
@@ -1187,7 +1242,7 @@
     }
     if (shortLinks) {
       const due = owing(v);
-      const waiting = paymentWaiting(v);
+      const waiting = checking();
       const pay = due > 0 && !waiting;
       const label = saving ? 'Saving…' : pay ? 'Pay ' + rupees(due) : !saved ? 'Create my card link' : dirty ? 'Save changes' : 'Saved';
       saveCard.querySelector('span').textContent = label;
@@ -1205,7 +1260,10 @@
     if (saved) $('#recentBox').hidden = true;
     // Until the card is saved there is nothing to send, so only "Create my card link" shows.
     // With payments on, a card that has never been paid for has nothing to send yet.
-    const locked = !shortLinks || !saved || (owing(v) > 0 && !paid && !paymentWaiting(v));
+    const locked = !shortLinks || !saved || (owing(v) > 0 && !paid && !checking());
+    if (staleOrder(v)) { payPanel.hidden = true; if (/\bPay Rs \d/.test(status.textContent)) setStatus('', ''); } else if (order && order.status !== 'approved') payPanel.hidden = false;
+    $('#payLater').hidden = !addedWhileChecking(v);
+    if (addedWhileChecking(v)) $('#payLater').textContent = checkingNote(v);
     priceLine.hidden = !(payments && plans && hasName);
     if (!priceLine.hidden) priceLine.replaceChildren(priceText(v));
     $('#linkRow').hidden = locked;
@@ -1222,6 +1280,13 @@
     document.querySelectorAll('[data-design]').forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.design === v.design));
     });
+    // Phones: the chosen style's description, and its tile kept in view in the swipe row.
+    const chosen = document.querySelector('.style-tile[aria-pressed="true"]');
+    if (chosen) {
+      $('#styleDesc').textContent = chosen.querySelector('.tile-desc').textContent;
+      const row = chosen.parentElement, l = chosen.offsetLeft - row.offsetLeft, rgt = l + chosen.offsetWidth;
+      if (row.scrollWidth > row.clientWidth && (l < row.scrollLeft || rgt > row.scrollLeft + row.clientWidth)) row.scrollLeft = Math.max(0, l - 20);
+    }
     // Every style has colours; the gift box also has its own two free ones.
     const gift = v.design === 'gift';
     document.querySelectorAll('.gift-only').forEach(b => { b.hidden = !gift; });
@@ -1576,21 +1641,36 @@
   if (!editId) prefill(startQuery);
   $('#replay').addEventListener('click', () => { if (frame.src) frame.src = frame.src; });
 
-  // "See your card" button on phones: shown while the preview is off screen and nobody is typing.
-  // It also steps aside in the sending step, so it never covers "Create my card link" or the send buttons.
-  const peekBtn = $('#peekBtn'), previewBox = $('.preview'), sendStep = $('#step4').closest('section');
-  let previewInView = false, sendInView = false, typing = false;
-  const showPeek = () => { peekBtn.hidden = previewInView || sendInView || typing; };
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => { previewInView = e.isIntersecting; showPeek(); }, { threshold: 0.15 }).observe(previewBox);
-    new IntersectionObserver(([e]) => { sendInView = e.isIntersecting; showPeek(); }, { rootMargin: '0px 0px -40px 0px' }).observe(sendStep);
+  // Phones: the preview is pinned to the top as a small picture. It shrinks while a field is being
+  // typed in, and opens full size (so it can be tapped open, like a guest would) from the picture or step 4.
+  const previewBox = $('#preview'), phone = matchMedia('(max-width: 860px)');
+  let fullFrom = null;
+  function showFull(on) {
+    if (on === previewBox.classList.contains('is-full')) return;
+    if (on) fullFrom = document.activeElement;
+    previewBox.classList.toggle('is-full', on);
+    document.documentElement.classList.toggle('preview-open', on);
+    previewBox.setAttribute('role', on ? 'dialog' : 'complementary');
+    if (on) { previewBox.setAttribute('aria-modal', 'true'); previewBox.classList.remove('is-small'); $('#closeFull').focus(); if (frame.src) frame.src = frame.src; }
+    else { previewBox.removeAttribute('aria-modal'); if (fullFrom && fullFrom.focus) fullFrom.focus({ preventScroll: true }); fullFrom = null; }
   }
-  document.addEventListener('focusin', e => { typing = e.target.matches('input, textarea, select'); showPeek(); });
-  document.addEventListener('focusout', () => { typing = false; setTimeout(showPeek, 150); });
-  peekBtn.addEventListener('click', e => {
-    e.preventDefault();
-    previewBox.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  $('#miniTap').addEventListener('click', () => showFull(true));
+  $('#fullBtn').addEventListener('click', () => showFull(true));
+  $('#watchBtn').addEventListener('click', () => showFull(true));
+  $('#closeFull').addEventListener('click', () => showFull(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && previewBox.classList.contains('is-full')) showFull(false); });
+  // Keep keyboard focus inside the full-size preview while it is open.
+  previewBox.addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || !previewBox.classList.contains('is-full')) return;
+    const stops = [$('#replay'), $('#closeFull'), frame];
+    const i = stops.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); stops[stops.length - 1].focus(); }
+    else if (!e.shiftKey && i === stops.length - 1) { e.preventDefault(); stops[0].focus(); }
   });
+  phone.addEventListener('change', () => { if (!phone.matches) showFull(false); });
+  const typingField = t => t && t.matches && t.matches('input:not([type=hidden]):not([readonly]), textarea, select');
+  document.addEventListener('focusin', e => { previewBox.classList.toggle('is-small', phone.matches && typingField(e.target)); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!typingField(document.activeElement)) previewBox.classList.remove('is-small'); }, 120));
   update();
 
   // Does this site take payments? If so, load the price rules and the company's payment details.

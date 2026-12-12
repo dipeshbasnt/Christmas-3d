@@ -327,6 +327,7 @@
 </style>
 </head>
 <body>
+<noscript><div style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:24px;background:#0f2219;color:#f4ecdc;font:400 1.1rem/1.5 Jost,system-ui,sans-serif;text-align:center"><p style="max-width:22em;margin:0">This Christmas card opens with JavaScript, which is turned off in this browser. Turn it on in your browser settings, or open the link in Chrome or Safari.</p></div></noscript>
 <script src="/assets/js/card-3d.js"></script>
 <canvas id="snow" aria-hidden="true"></canvas>
 <audio id="bells" src="/assets/audio/jingle-bells.mp3" loop preload="none"></audio>
@@ -677,6 +678,14 @@
     reveal(false); done();
   });
   addEventListener('resize', () => { if (stage.classList.contains('s4')) tuck(); });
+  // The 3D opening (/assets/js/opening-3d.js) plays over this page with these words, then hands over to the card.
+  window.RatoOpening = {
+    style: 'gift', hint: 'Tap the gift to open it',
+    words: { to: name, headline: invited ? "You're invited" : msg, message: note, from },
+    initial: $('#monogram').textContent,
+    begin() { if (!opened) { opened = true; startBells(); } },
+    finish() { opened = true; timers.forEach(clearTimeout); timers = []; reveal(false); done(); }
+  };
 
   // ----- The card tilts towards the pointer (mouse), or follows a sideways drag (touch), and the light moves with it.
   const inviteEl = $('#invite');
@@ -880,5 +889,6 @@
 })();
 </script>
 <script src="/assets/js/card-status.js" defer></script>
+<script type="module" src="/assets/js/opening-3d.js"></script>
 </body>
 </html>

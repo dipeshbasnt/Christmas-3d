@@ -89,7 +89,7 @@
       ]
     },
     {
-      "source": "/assets/(fonts|audio|og|icons)/(.*)",
+      "source": "/assets/(fonts|audio|og|icons|vendor)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

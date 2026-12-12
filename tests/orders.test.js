@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryStore, markPaid, updateCard } from '../lib/cards.js';
-import { createOrder, submitOrder, orderStatus, handleOrdersApi, cleanTxn, isTxn } from '../lib/orders.js';
+import { createOrder, submitOrder, orderStatus, handleOrdersApi, cleanTxn, isTxn, EXPIRED } from '../lib/orders.js';
 import { ENV, envOf, withCard, jsonRequest } from './helpers.js';
 
 const CODE = /^RP-[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/;
@@ -70,7 +70,7 @@ test('expired orders cannot be submitted', async () => {
   const { order } = await createOrder(store, { id, key }, 'ip', now);
   const r = await submitOrder(store, { code: order.code, key, txn: 'TX01' }, 'ip', now + DAY + 1);
   assert.equal(r.status, 410);
-  assert.equal(r.error, 'This order has expired. Start a new payment.');
+  assert.equal(r.error, EXPIRED);
   const fresh = await createOrder(store, { id, key }, 'ip', now + DAY + 1);
   assert.notEqual(fresh.order.code, order.code, 'an expired order is replaced');
 });
@@ -99,4 +99,39 @@ test('API keeps the key out of the address and is off without settings', async (
 test('a transaction ID pasted with spaces or in small letters is accepted', () => {
   assert.equal(cleanTxn(' fp 1234 5678\n'), 'FP12345678');
   assert.ok(isTxn(cleanTxn('0abc 12d')));
+});
+
+test('while a payment is being checked, adding extras does not ask for the full price again', async () => {
+  const { store, id, key } = await withCard('tree');
+  const first = await createOrder(store, { id, key }, 'ip');
+  await submitOrder(store, { code: first.order.code, key, txn: 'TXN1001' }, 'ip');
+  await updateCard(store, id, key, { design: 'tree', params: 'to=Sam&date=2026-12-24' }, 'ip');
+  const r = await createOrder(store, { id, key }, 'ip');
+  assert.equal(r.status, 409);
+  assert.match(r.error, /still checking your Rs 99 payment/);
+  assert.match(r.error, /Rs 200/);                      // the difference they will owe once it is confirmed
+});
+
+test('while a payment is being checked, a change it still covers waits for that payment', async () => {
+  const { store, id, key } = await withCard('tree');
+  await updateCard(store, id, key, { design: 'tree', params: 'to=Sam&date=2026-12-24' }, 'ip');
+  const first = await createOrder(store, { id, key }, 'ip');
+  assert.equal(first.order.amount, 299);
+  await submitOrder(store, { code: first.order.code, key, txn: 'TXN1002' }, 'ip');
+  await updateCard(store, id, key, { design: 'tree', params: 'to=Sam' }, 'ip');   // extras removed: needs only Rs 99
+  const r = await createOrder(store, { id, key }, 'ip');
+  assert.equal(r.status, 200);
+  assert.equal(r.order.code, first.order.code);          // the same Rs 299 payment, no second charge
+});
+
+test('an unpaid order for an old version is replaced by one for the card as it is now', async () => {
+  const { store, id, key } = await withCard('tree');
+  const first = await createOrder(store, { id, key }, 'ip');
+  await updateCard(store, id, key, { design: 'tree', params: 'to=Sam&date=2026-12-24' }, 'ip');
+  const r = await createOrder(store, { id, key }, 'ip');
+  assert.equal(r.status, 201);
+  assert.equal(r.order.amount, 299);
+  assert.notEqual(r.order.code, first.order.code);
+  const old = await submitOrder(store, { code: first.order.code, key, txn: 'TXN1003' }, 'ip');
+  assert.equal(old.status, 410);                         // the old Rs 99 QR can no longer be paid
 });

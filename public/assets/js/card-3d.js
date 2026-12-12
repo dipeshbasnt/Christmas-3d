@@ -46,6 +46,10 @@
     card.insertBefore(edge, card.firstChild);
     var style = document.createElement('style');
     style.textContent =
+      // Everything on the card floats a little above the paper. Parts lying exactly on the paper's surface
+      // can lose the "which is in front" contest on a phone's graphics chip while the card tilts, and
+      // flicker or vanish (seen with the countdown). :where() keeps the cards' own bigger lifts in charge.
+      '.invite>:where(:not(.rp-edge)){translate:0 0 3px}' +
       '.rp-edge{position:absolute;inset:0;border-radius:inherit;pointer-events:none;transform:translateZ(-5px);' +
       'background:linear-gradient(160deg,#e2d6bb,#b9a983);box-shadow:0 0 0 1px rgba(90,70,40,.25)}' +
       '.rp-tilt[hidden]{display:none}';

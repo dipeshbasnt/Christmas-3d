@@ -1,0 +1,1 @@
+three.js 0.185.1 (MIT), copied from the npm package build/ folder. The folder is named by version so browsers can cache it for a year: to update, copy the new build into a new three-<version> folder and change the paths in assets/js/opening-3d-engine.js and assets/js/opening-3d.js.
