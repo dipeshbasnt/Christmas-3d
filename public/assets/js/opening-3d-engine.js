@@ -31,7 +31,7 @@ const CSS = `
   .open3d-live .corner-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .open3d-layer { position: fixed; inset: 0; z-index: 4; opacity: 0; transition: opacity .5s ease; }
   .open3d-layer.on { opacity: 1; }
-  .open3d-layer.off { opacity: 0; transition-duration: .8s; pointer-events: none; }
+  .open3d-layer.off { opacity: 0; transition-duration: .35s; pointer-events: none; }
   .open3d-layer canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
   .open3d-layer canvas:focus-visible { outline: 3px solid #f1d9a6; outline-offset: -6px; }
   .open3d-hint { position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); margin: 0 auto; width: max-content;
@@ -211,7 +211,7 @@ export async function play(page, look, build) {
   const cardFrom = { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), scale: 1 };
   const view = new THREE.Vector3();
   const tilt = { x: 0, y: 0, gx: 0, gy: 0 };
-  let base = null, opened = -1, handedOff = false, handedOver = false, stopped = false, away = 0;
+  let base = null, opened = -1, handedOff = false, handedOver = false, stopped = false;
 
   function onTilt(e) {
     if (e.beta == null) return;
@@ -300,9 +300,6 @@ export async function play(page, look, build) {
         card.scale.setScalar(THREE.MathUtils.lerp(cardFrom.scale, 1, c));
       }
       if (k > T.handOver) stop(true);
-      // While the layer fades, the 3D card keeps coming to the guest and glows, so it hands over to the page's
-      // card (a different shape: portrait on phones) as one motion instead of one card swapping for another.
-      if (stopped) { away += dt * 2.6; card.position.z += away; face.emissiveIntensity = Math.min(1.6, face.emissiveIntensity + dt * 2); }                            // the page's card fades in where the 3D card is
       for (let i = 0; i < dust.n; i++) {
         const j = i * 3; dust.vel[j + 1] -= .8 * dt;
         dust.pos[j] += dust.vel[j] * dt; dust.pos[j + 1] += dust.vel[j + 1] * dt; dust.pos[j + 2] += dust.vel[j + 2] * dt;

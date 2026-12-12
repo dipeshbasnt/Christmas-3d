@@ -82,3 +82,11 @@ test('audit keeps the last 1000 entries', async () => {
   assert.equal(JSON.parse(list[0]).n, 1004);
   assert.ok(!list.some(e => e.includes('9.9.9.9')));
 });
+
+test('junk logins from strangers never lock the owner out', async () => {
+  const { store, env, codeAt } = await setup();
+  const now = Date.now();
+  for (let i = 0; i < 40; i++) await login(store, env, { password: 'wrong', code: '000000' }, 'stranger-' + i, now);
+  const r = await login(store, env, { password: 'correct horse battery', code: await codeAt(now) }, 'owner', now);
+  assert.equal(r.status, 200);
+});

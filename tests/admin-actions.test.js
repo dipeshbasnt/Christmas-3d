@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryStore, readCard, createCard, handleCardsApi } from '../lib/cards.js';
-import { createOrder, submitOrder, orderStatus } from '../lib/orders.js';
+import { createOrder, submitOrder, orderStatus, saveOrder } from '../lib/orders.js';
 import { approveOrder, rejectOrder, findOrder, handleAdminApi } from '../lib/admin-actions.js';
 import { hashPassword } from '../lib/password.js';
 import { totpAt, randomBase32, base32Decode } from '../lib/totp.js';
@@ -173,4 +173,19 @@ test('admin api: find a payment the customer never reported and approve it with 
   assert.equal((await call('approve', 'POST', { code })).status, 409);             // no ID, no approval
   assert.equal((await call('approve', 'POST', { code, txn: 'FP-123456' })).status, 200);
   assert.equal((await readCard(store, id)).paid, 'greeting');
+});
+
+test('the admin list shows every waiting payment on a busy weekend, not just the newest 50', async () => {
+  const store = memoryStore();
+  // 60 payments waiting (written directly: one visitor may only start a few orders an hour).
+  const codes = Array.from({ length: 60 }, (_, i) => 'RP-' + 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[i % 31] + 'AAAA' + 'BC'[Math.floor(i / 31)]);
+  for (const code of codes) {
+    await saveOrder(store, { code, card: 'abcdefg', plan: 'greeting', amount: 99, status: 'submitted', txn: 'TX-' + code.slice(3), reason: '', created: 1, expires: 2 });
+    await store.lpush('orders:submitted', code);
+  }
+  const oldest = codes[0];
+  const { call } = await session(store);
+  const list = await (await call('orders?list=submitted')).json();
+  assert.equal(list.orders.length, 60);
+  assert.equal(list.orders.at(-1).code, oldest);
 });

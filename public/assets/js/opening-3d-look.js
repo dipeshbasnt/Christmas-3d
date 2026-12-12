@@ -33,5 +33,5 @@ export const want3d = ({ reduced, calm, framed, webgl }) => !reduced && !calm &&
 
 // If the 3D files take longer than this to arrive (a slow connection), the guest keeps the regular opening:
 // they have been looking at it for a while, and swapping it for the 3D one then would be jarring.
-export const LATE_MS = 7000;
+export const LATE_MS = 5000;   // the page's object is hidden while waiting, so keep it short
 export const tooLate = (started, now) => now - started > LATE_MS;

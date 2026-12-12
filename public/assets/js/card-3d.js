@@ -32,6 +32,16 @@
       });
     }
   } catch (e) { /* not inside our own maker */ }
+  // While the 3D opening downloads, the page's own (flat) object stays hidden, so the guest never sees a flat gift
+  // in other colours swap for the 3D one. opening-3d.js lifts this the moment it won't play; at most 5.5 s here,
+  // so a failed download can never leave the page without its gift.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var wait = document.createElement('style');
+    wait.textContent = '.open3d-wait #stage > :first-child{visibility:hidden}';
+    document.head.appendChild(wait);
+    body.classList.add('open3d-wait');
+    setTimeout(function () { body.classList.remove('open3d-wait'); }, 5500);
+  }
   var theme = THEMES[params.get('theme')];
   if (theme) {
     var t = theme, sel = 'body[data-theme="' + params.get('theme') + '"]';
@@ -93,16 +103,16 @@
       revealed = true;
       if (body.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches || !card.animate) return;
       var after3d = body.classList.contains('open3d');
-      // After a 3D opening the card rises gently while the 3D card flies past and fades.
+      // After a 3D opening the card rises in only once the 3D picture has faded (.35s), so two cards never show at once.
       card.animate([
         { rotate: '1 0 0 ' + (after3d ? 14 : 24) + 'deg', scale: after3d ? '.9' : '.94', opacity: after3d ? 0 : 1 },
         { rotate: '1 0 0 -3deg', scale: '1.01', opacity: 1, offset: .72 },
         { rotate: '1 0 0 0deg', scale: '1', opacity: 1 }
-      ], { duration: after3d ? 1100 : 1500, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      ], { duration: after3d ? 1100 : 1500, delay: after3d ? 350 : 0, fill: 'backwards', easing: 'cubic-bezier(.22, 1, .36, 1)' });
       sheen.classList.add('go');
       sheen.firstChild || sheen.appendChild(document.createElement('i'));
       sheen.firstChild.animate([{ transform: 'translateX(-130%) skewX(-18deg)' }, { transform: 'translateX(230%) skewX(-18deg)' }],
-        { duration: 1300, delay: after3d ? 250 : 900, easing: 'cubic-bezier(.45, 0, .25, 1)', fill: 'both' });
+        { duration: 1300, delay: after3d ? 600 : 900, easing: 'cubic-bezier(.45, 0, .25, 1)', fill: 'both' });
     };
     if ('MutationObserver' in window) new MutationObserver(onReveal).observe(stage, { attributes: true, attributeFilter: ['class'] });
 

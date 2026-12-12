@@ -244,3 +244,16 @@ test('while payments are off, every card works free, and keeps working once paym
   await updateCard(store, r.id, r.key, { design: 'tree', params: 'to=Sam&theme=rose' }, 'ip', off);
   assert.equal((await guestView(store, r.id)).params, 'to=Sam&theme=rose');
 });
+
+test('a save that crosses an approval never undoes the payment', async () => {
+  const store = memoryStore();
+  const r = await createCard(store, { design: 'tree', params: 'to=Sam' }, 'ip');
+  // The owner approves between the save reading the card and writing it back.
+  let fired = false;
+  const get = store.get.bind(store);
+  store.get = async k => { const v = await get(k); if (!fired && k === 'card:' + r.id) { fired = true; await markPaid(store, r.id, 'greeting'); } return v; };
+  await updateCard(store, r.id, r.key, { design: 'tree', params: 'to=Asha' }, 'ip');
+  const card = await readCard(store, r.id);
+  assert.equal(card.paid, 'greeting');
+  assert.deepEqual(card.lastPaid, { d: 'tree', p: 'to=Asha' });
+});

@@ -9,6 +9,7 @@ const file = page && sceneFile(page.style);
 function makerWants3d() {
   try { return window.parent.location.origin === location.origin && window.parent.RatoPreview3d === true; } catch (e) { return false; }
 }
+const unhide = () => document.body.classList.remove('open3d-wait');   // shows the page's own object (card-3d.js hid it)
 const webgl = () => {
   try { const c = document.createElement('canvas'); return Boolean(c.getContext('webgl2') || c.getContext('webgl')); }
   catch (e) { return false; }
@@ -29,13 +30,15 @@ if (file && want3d({
   const started = performance.now();
   Promise.all([import('./opening-3d-engine.js'), import(file)])
     .then(([engine, scene]) => {
-      if (tooLate(started, performance.now())) return;
+      // Too late, or card-3d.js already gave up waiting and showed the page's object: never swap it now.
+      if (tooLate(started, performance.now()) || !document.body.classList.contains('open3d-wait')) { unhide(); return; }
       return engine.play(page, openingLook(page.style, document.body.dataset.theme), scene.build);
     })
+    .finally(unhide)
     .catch(() => {
       // Anything going wrong leaves the page's own opening, never a blank or frozen screen.
       document.querySelector('.open3d-layer')?.remove();
       document.body.classList.remove('open3d', 'open3d-live');
       document.documentElement.style.overflow = '';
     });
-}
+} else unhide();

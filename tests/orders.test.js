@@ -135,3 +135,13 @@ test('an unpaid order for an old version is replaced by one for the card as it i
   const old = await submitOrder(store, { code: first.order.code, key, txn: 'TXN1003' }, 'ip');
   assert.equal(old.status, 410);                         // the old Rs 99 QR can no longer be paid
 });
+
+test('a payment being checked stays linked to its card as long as the order, not just 24 hours', async () => {
+  const { store, id, key } = await withCard('tree');
+  const ttls = {};
+  const set = store.set.bind(store);
+  store.set = (k, v, o) => { ttls[k.split(':')[0]] = o && o.ex; return set(k, v, o); };
+  const { order } = await createOrder(store, { id, key }, 'ip');
+  await submitOrder(store, { code: order.code, key, txn: 'TX-7001' }, 'ip');
+  assert.ok(ttls['order-for'] >= 30 * 24 * 3600, 'order-for kept ' + ttls['order-for'] + ' s');
+});
