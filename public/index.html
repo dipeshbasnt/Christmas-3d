@@ -350,7 +350,7 @@
   .send-preview .link-label { margin: 0; }
   .bubble { margin: 0; max-width: 34em; padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: #1f4d3a; color: var(--paper); font-size: .95rem; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
   .powered-foot { max-width: 1080px; margin: 40px auto 0; text-align: center; font-size: 0.85rem; color: var(--frost); }
-  .powered-foot strong { font-family: 'Great Vibes', var(--font-display), cursive; font-weight: 400; font-size: 1.5rem; color: var(--paper); }
+  .powered-foot strong { font-weight: 500; color: var(--paper); }
   .preview { position: sticky; top: 24px; }
   .preview-label { font-size: 0.9rem; color: var(--frost); margin: 0 0 10px; }
   .preview-frame {
@@ -413,7 +413,7 @@
   @media (min-width: 640px) and (max-width: 860px) { html { scroll-padding-top: 340px; } }
 
   /* Steps */
-  .brand { margin: 0 0 6px; font-family: 'Great Vibes', var(--font-display), cursive; font-size: 1.5rem; letter-spacing: .01em; color: var(--gold); }
+  .brand { margin: 0 0 10px; font-size: .9rem; letter-spacing: .02em; color: var(--frost); }
   h1 { color: var(--paper); }
   .step { display: grid; gap: 18px; min-width: 0; padding: 22px 20px; border-radius: var(--r); background: rgba(0, 0, 0, .2); border: 1px solid rgba(183, 211, 203, .14); }
   .step h2 { display: flex; align-items: center; gap: 12px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.55rem; line-height: 1.1; color: var(--paper); }
@@ -704,7 +704,7 @@
 
   <aside class="preview" id="preview" aria-labelledby="previewLabel">
     <div class="preview-head">
-      <p class="preview-label" id="previewLabel">Live preview. Tap it to try the opening.</p>
+      <p class="preview-label" id="previewLabel">Your card, live. Play again shows the 3D opening.</p>
       <p class="preview-mini-label" aria-hidden="true">Quick look. Tap for the real 3D opening</p>
       <p class="preview-total" id="previewTotal" aria-live="polite" hidden></p>
       <div class="preview-tools">
@@ -1202,11 +1202,11 @@
   }
 
   // The preview reloads after a short pause in typing, not on every key press.
-  let frameTimer = null;
+  let frameTimer = null, frameUrl = '';
   function setFrame(url) {
-    clearTimeout(frameTimer);
+    clearTimeout(frameTimer); frameUrl = url;
     frameTimer = setTimeout(() => {
-      window.RatoPreview3d = false;      // the picture redrawn while typing plays the light opening
+      window.RatoPreview3d = false; window.RatoPreviewOpen = true;   // while typing, show the card already open with the words
       if (frame.getAttribute('src') !== url) { frame.classList.add('loading'); frame.src = url; }
     }, 350);
   }
@@ -1648,7 +1648,9 @@
   const editKey = location.hash.slice(1);
   if (!editId) prefill(startQuery);
   // Plays the card again; with 3D, it opens exactly as guests see it (the card page checks RatoPreview3d).
-  function replay(with3d) { window.RatoPreview3d = with3d; if (frame.getAttribute('src')) { frame.classList.add('loading'); frame.src = frame.getAttribute('src'); } }
+  // open: show the card already opened (where the recorded clip ends), so the quick look never jumps back to the closed box.
+  function replay(with3d, open) { window.RatoPreview3d = with3d; window.RatoPreviewOpen = open; clearTimeout(frameTimer);   // a pending reload from typing must not undo this one
+    if (frameUrl) { frame.classList.add('loading'); frame.src = frameUrl; } }
   // Choosing a style plays a few seconds of its real 3D opening (recorded in its classic colours), then fades
   // to the customer's own card. Skipped with reduced motion, in the full-size view, or if the clip can't play.
   const clip = $('#clip');
@@ -1659,7 +1661,7 @@
     clip.play().catch(endClip);
   }
   function endClip() { clip.classList.add('out'); setTimeout(() => { if (clip.classList.contains('out')) { clip.hidden = true; clip.removeAttribute('src'); clip.load(); } }, 450); }
-  clip.addEventListener('ended', endClip);
+  clip.addEventListener('ended', () => { if (frame.classList.contains('loading')) frame.addEventListener('load', endClip, { once: true }); else endClip(); });   // never fade to a half-loaded card
   clip.addEventListener('error', endClip);
   // The old version is dimmed while the new one loads, so it never looks like the current card.
   frame.addEventListener('load', () => {
@@ -1667,7 +1669,11 @@
     // Escape inside the card (after tapping it) still closes the full-size preview.
     try { frame.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') showFull(false); }); } catch (e) { /* not our page */ }
   });
-  $('#replay').addEventListener('click', () => replay(!phone.matches || previewBox.classList.contains('is-full')));
+  $('#replay').addEventListener('click', () => {
+    const quick = phone.matches && !previewBox.classList.contains('is-full');
+    if (quick && !matchMedia('(prefers-reduced-motion: reduce)').matches) playClip(design);   // the quick look replays the recorded 3D clip
+    else replay(!quick, false);
+  });
 
   // Phones: the preview is pinned to the top as a small picture. It shrinks while a field is being
   // typed in, and opens full size (so it can be tapped open, like a guest would) from the picture or step 4.
@@ -1679,8 +1685,8 @@
     previewBox.classList.toggle('is-full', on);
     document.documentElement.classList.toggle('preview-open', on);
     previewBox.setAttribute('role', on ? 'dialog' : 'complementary');
-    if (on) { previewBox.setAttribute('aria-modal', 'true'); previewBox.classList.remove('is-small'); $('#closeFull').focus(); endClip(); replay(true); }
-    else { replay(false); previewBox.removeAttribute('aria-modal'); if (fullFrom && fullFrom.focus) fullFrom.focus({ preventScroll: true }); fullFrom = null; }
+    if (on) { previewBox.setAttribute('aria-modal', 'true'); previewBox.classList.remove('is-small'); $('#closeFull').focus(); endClip(); replay(true, false); }
+    else { replay(false, true); previewBox.removeAttribute('aria-modal'); if (fullFrom && fullFrom.focus) fullFrom.focus({ preventScroll: true }); fullFrom = null; }
   }
   $('#miniTap').addEventListener('click', () => showFull(true));
   $('#fullBtn').addEventListener('click', () => showFull(true));

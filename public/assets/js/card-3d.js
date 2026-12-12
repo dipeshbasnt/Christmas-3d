@@ -22,6 +22,15 @@
     rose:   ['#5b2a3b', '#351523', '#16080e', '#8c3150', '#621f38', '#e7b39b', '#f5d6c7', '#dc9ea9', '#a5606e', '#e7b39b', '#f8dccd', '#ad775f']
   };
   var params = new URLSearchParams(window.RATO_CARD || location.search);
+  // The card maker's quick look shows the card already open with the words (its recorded 3D clip ends there).
+  try {
+    if (window.top !== window.self && window.parent.RatoPreviewOpen === true) {
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.classList.add('from3d');
+        if (window.RatoOpening) window.RatoOpening.finish();
+      });
+    }
+  } catch (e) { /* not inside our own maker */ }
   var theme = THEMES[params.get('theme')];
   if (theme) {
     var t = theme, sel = 'body[data-theme="' + params.get('theme') + '"]';
@@ -67,8 +76,7 @@
       '.calm .sign span::after{transform:none}' +
       // After a 3D opening the guest has already read the words on the 3D card: show them at once, not again.
       '.from3d .rv{transition:none!important}.from3d #headline .ch,.from3d .sign span{animation:none!important}' +
-      '.from3d .sign span::after{animation:none!important;transform:none!important}' +
-      ".credit strong{font-family:'Great Vibes',var(--serif),cursive;font-weight:400;font-size:1.45rem;letter-spacing:.01em}";
+      '.from3d .sign span::after{animation:none!important;transform:none!important}';
     document.head.appendChild(style);
 
     // ----- 4. Reveal: when the card appears it rises from lying back to upright, and a band of gold light
