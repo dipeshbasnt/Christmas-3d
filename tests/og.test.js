@@ -22,10 +22,11 @@ test('greeting preview names both people', () => {
   assert.equal(m.image, 'https://cards.example/assets/og/og-gift.jpg');
 });
 
-test('invitation preview leads with the event', () => {
+test('invitation preview says who it is for and from, but keeps the event a surprise', () => {
   const m = buildMeta('https://cards.example/envelope?to=Sarah&from=Anna&msg=Christmas+Eve+dinner&date=2026-12-24');
-  assert.equal(m.title, "Sarah, you're invited: Christmas Eve dinner");
+  assert.equal(m.title, "Sarah, you're invited");
   assert.equal(m.description, 'From Anna. Tap to open your invitation.');
+  assert.ok(!JSON.stringify(m).includes('Christmas Eve dinner'));
 });
 
 test('no names gives the generic preview', () => {

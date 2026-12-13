@@ -42,6 +42,11 @@
     body.classList.add('open3d-wait');
     setTimeout(function () { body.classList.remove('open3d-wait'); }, 5500);
   }
+  // "Make your own card" opens the maker on the style and colour the guest just received (never the sender's words).
+  document.addEventListener('DOMContentLoaded', function () {
+    var own = document.getElementById('makeOwn'), style = window.RatoOpening && window.RatoOpening.style;
+    if (own && style) own.href = '/?design=' + encodeURIComponent(style) + (params.get('theme') ? '&theme=' + encodeURIComponent(params.get('theme')) : '');
+  });
   var theme = THEMES[params.get('theme')];
   if (theme) {
     var t = theme, sel = 'body[data-theme="' + params.get('theme') + '"]';

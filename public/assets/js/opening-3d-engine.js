@@ -18,9 +18,10 @@ export const easeIO = t => { t = clamp01(t); return t < .5 ? 4 * t * t * t : 1 -
 export const span = (t, a, b) => (t - a) / (b - a);
 const SERIF = "'Cormorant Garamond', Georgia, serif";
 
-// Seconds after the tap: by rise[0] the object is open; the page's card takes over just after.
+// Seconds after the tap: by rise[0] the object is open. Around then the camera glides into the opening, its light
+// fills the screen, and the page's card rises out of that light (FLY seconds after rise[0]).
 const TIMES = { rise: [1.6, 3.0] };
-const HAND_OVER = .5;   // seconds after the object opens
+const FLY = .9;
 
 const CSS = `
   .open3d #stage > :first-child { visibility: hidden; }
@@ -34,7 +35,8 @@ const CSS = `
   .open3d-layer canvas:focus-visible { outline: 3px solid #f1d9a6; outline-offset: -6px; }
   .open3d-hint { position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); margin: 0 auto; width: max-content;
     padding: 8px 16px; border-radius: 999px; background: rgba(20, 6, 10, .5); color: #f6efdf; font: 400 .95rem 'Jost', system-ui, sans-serif;
-    letter-spacing: .02em; pointer-events: none; transition: opacity .6s ease; }`;
+    letter-spacing: .02em; pointer-events: none; transition: opacity .6s ease; }
+  .open3d-glow { position: absolute; inset: 0; opacity: 0; pointer-events: none; }`;
 
 export function canvasTexture(w, h, draw, color = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -74,8 +76,7 @@ export async function play(page, look, build) {
   const stage = document.getElementById('stage');
   if (stage.classList.contains('s1')) return;             // the guest already opened the page's own object
 
-  await Promise.all(["400 80px 'Great Vibes'", "600 80px 'Cormorant Garamond'", "italic 400 40px 'Cormorant Garamond'", "400 40px 'Jost'"]
-    .map(f => document.fonts.load(f).catch(() => {})));
+  await document.fonts.load("600 80px 'Cormorant Garamond'").catch(() => {});   // the letter on seals and ornaments
 
   // ---------- Layer over the page ----------
   const style = document.createElement('style'); style.textContent = CSS;
@@ -84,7 +85,10 @@ export async function play(page, look, build) {
   canvas.tabIndex = 0; canvas.setAttribute('role', 'button');
   canvas.setAttribute('aria-label', 'A Christmas card for ' + (words.to || 'you') + '. Open it.');
   const hint = document.createElement('p'); hint.className = 'open3d-hint'; hint.textContent = page.hint || 'Tap to open';
-  layer.append(canvas, hint);
+  // The light inside the object, in the style's own metal colour (gold, or silver for Midnight and Silver frost).
+  const glow = document.createElement('div'); glow.className = 'open3d-glow';
+  glow.style.background = `radial-gradient(circle at 50% 50%, #fff8e8 0%, ${look.metalLight} 50%, ${look.metal} 100%)`;
+  layer.append(canvas, glow, hint);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   const lowEnd = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3;
@@ -161,6 +165,7 @@ export async function play(page, look, build) {
   // ---------- Camera, tilt and the opening ----------
   const camStart = { pos: new THREE.Vector3(), look: new THREE.Vector3(0, obj.size.y, 0) };
   const tilt = { x: 0, y: 0, gx: 0, gy: 0 };
+  const into = new THREE.Vector3(), look3 = new THREE.Vector3();   // where the light comes from; where the camera looks
   let base = null, opened = -1, handedOver = false, stopped = false;
 
   function onTilt(e) {
@@ -179,6 +184,25 @@ export async function play(page, look, build) {
     camStart.pos.set(0, .12, 1).normalize().multiplyScalar(Math.max(6, fit(obj.size.w * 1.15, obj.size.h * 1.6, .9))).add(camStart.look);
   }
 
+  // The moment it opens (`at` seconds from now): a soft bell chime, only while Music is on, and on Android a short
+  // buzz (iPhones do not let websites vibrate). Made in the browser, so no sound file to download.
+  let chime = null;
+  function opening(at) {
+    if (navigator.vibrate) setTimeout(() => { if (!stopped) navigator.vibrate(30); }, at * 1000);
+    if (document.getElementById('bellsBtn')?.getAttribute('aria-pressed') !== 'true') return;
+    try {
+      chime = new (window.AudioContext || window.webkitAudioContext)();   // made during the guest's tap, so it may play
+      const t0 = chime.currentTime + at;
+      [1318.5, 1975.5, 2637].forEach((hz, i) => {                          // E, B, E: a small bell, struck three times
+        const o = chime.createOscillator(), g = chime.createGain(), start = t0 + i * .07;
+        o.frequency.value = hz;
+        g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(.06, start + .01); g.gain.exponentialRampToValueAtTime(.0001, start + 1.8);
+        o.connect(g).connect(chime.destination); o.start(start); o.stop(start + 1.9);
+      });
+      const ctx = chime; setTimeout(() => ctx.close().catch(() => {}), (at + 2.5) * 1000);
+    } catch (e) { chime = null; }
+  }
+
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   function open() {
     if (opened >= 0 || stopped) return;
@@ -186,6 +210,8 @@ export async function play(page, look, build) {
     begin();                                                  // music starts on the guest's own tap
     hint.style.opacity = 0;
     const p = obj.burst();
+    into.copy(p);
+    opening(T.rise[0] - .25);
     for (let i = 0; i < dust.n; i++) {
       dust.pos.set([p.x, p.y, p.z], i * 3);
       const a = Math.random() * Math.PI * 2, s = .5 + Math.random() * 1.4;
@@ -204,6 +230,8 @@ export async function play(page, look, build) {
   // Ends the 3D opening (after it played, or when the guest pressed Skip or Less motion) and frees the graphics memory.
   function stop() {
     if (stopped) return; stopped = true;
+    // Skipped before it opened: the chime must not ring later over the page.
+    if (chime && (opened < 0 || clock.getElapsedTime() - opened < T.rise[0])) chime.close().catch(() => {});
     removeEventListener('deviceorientation', onTilt); removeEventListener('pointermove', onMouse); removeEventListener('resize', resize);
     ['skip', 'calmBtn'].forEach(id => document.getElementById(id)?.removeEventListener('click', stop));
     if (!handedOver) { handedOver = true; finish(); }
@@ -229,7 +257,8 @@ export async function play(page, look, build) {
     obj.animate(k, t, k < 0 ? 1 : 1 - ease(span(k, 0, 1)));
 
     if (k >= 0) {
-      if (k > T.rise[0] + HAND_OVER) stop();
+      if (k > T.rise[0] + FLY) stop();
+      glow.style.opacity = clamp01(span(k, T.rise[0] + .15, T.rise[0] + FLY)) ** 1.5;
       for (let i = 0; i < dust.n; i++) {
         const j = i * 3; dust.vel[j + 1] -= .8 * dt;
         dust.pos[j] += dust.vel[j] * dt; dust.pos[j + 1] += dust.vel[j + 1] * dt; dust.pos[j + 2] += dust.vel[j + 2] * dt;
@@ -239,10 +268,13 @@ export async function play(page, look, build) {
     }
 
     tilt.x += (tilt.gx - tilt.x) * .06; tilt.y += (tilt.gy - tilt.y) * .06;
-    camera.position.copy(camStart.pos);
-    camera.position.x += tilt.x * .5; camera.position.y += tilt.y * .3;
+    // Into the light: from just before the object opens, the camera speeds up towards where its light comes from.
+    const f = k < 0 ? 0 : clamp01(span(k, T.rise[0] - .5, T.rise[0] + FLY)) ** 2;
+    camera.position.lerpVectors(camStart.pos, into, f * .8);
+    camera.position.x += tilt.x * .5 * (1 - f); camera.position.y += tilt.y * .3 * (1 - f);
     camera.position.z -= k < 0 ? Math.sin(t * .35) * .1 : 0;
-    camera.lookAt(camStart.look);
+    look3.lerpVectors(camStart.look, into, Math.min(1, f * 2));
+    camera.lookAt(look3);
 
     for (let i = 0; i < snow.n; i++) {
       const j = i * 3;

@@ -141,7 +141,7 @@ When a card link is pasted into WhatsApp, iMessage, Telegram, Facebook or Slack,
 - Each page carries a general preview between `<!--og:start-->` and `<!--og:end-->`.
 - On Netlify and Vercel, `lib/og.js` replaces it for every link, for example:
   - Greeting: **"Sarah, Anna sent you a Christmas card"**, with "A gift is waiting for you. Tap to untie the ribbon and open it."
-  - Invitation: **"Sarah, you're invited: Christmas Eve dinner"**, with "From Anna. Tap to open your invitation."
+  - Invitation: **"Sarah, you're invited"**, with "From Anna. Tap to open your invitation." (the event stays a surprise until it is opened)
 - Pictures are in `public/assets/og/` (1200 × 630, under 300 KB each). After changing a design, run `npm run dev`, then `node scripts/make-og.mjs` (needs Playwright: `npm i -D playwright && npx playwright install chromium`).
 
 The card maker also sends the link with a short message ("🎄 Sarah, I made you a Christmas card. Tap to open it:") and can download a printable card with the QR code and the person's name.
