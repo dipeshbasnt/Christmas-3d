@@ -1,6 +1,6 @@
 /* The Snow globe card in 3D: a glass globe on a lacquered base with a little snowy village inside.
    A tap shakes it, the snow swirls, the glass melts into light and the card comes out.
-   The engine does the studio, card and hand-over. */
+   The engine does the studio and the hand-over. */
 import { clamp01, ease, easeIO, span } from './opening-3d-engine.js';
 
 export function build({ THREE, look, dot, lowEnd, shiny }) {
@@ -58,7 +58,6 @@ export function build({ THREE, look, dot, lowEnd, shiny }) {
     group,
     size: { w: 2.6, h: R * 2 + .7, y: CY - .2 },
     burst: () => glass.getWorldPosition(new THREE.Vector3()),
-    card: { parent: globe, from: new THREE.Vector3(0, CY, .1), to: new THREE.Vector3(0, CY + 1.6, .3), scale0: .2 },
     T: { rise: [1.5, 3.0] },
     animate(k, t, hold) {
       group.rotation.y = Math.sin(t * .45) * .16 * hold;

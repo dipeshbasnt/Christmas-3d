@@ -1,17 +1,15 @@
 /* The shared engine for the cards' 3D openings (loaded only by opening-3d.js).
-   It sets up a small studio (wall, soft lights, reflections, gentle snow), draws the card with the guest's own
-   words, and runs the opening: the guest taps the object, the style's own animation plays, the card comes out
-   and forward, and then the page's own card takes over (music, details, replies).
+   It sets up a small studio (wall, soft lights, reflections, gentle snow) and runs the opening: the guest taps
+   the object, the style's own animation plays, and as it opens the page's own card rises in its place. There is
+   no separate 3D card: one card only, the real one with the words, details and replies.
 
    Each style (opening-3d-<style>.js) only builds its object: build(kit) returns
      group      the object, added to the scene and the thing the guest taps
      size       { w, h, y }  how big it is and how high its middle sits, to frame it on any screen
      burst()    where the gold dust bursts from at the tap (a Vector3)
-     card       { parent, from, to, scale0, early }  where the card starts and rises to, inside `parent`;
-                scale0 is its size at the start (1 = full size); early: visible before it rises
      animate(k, t, hold)  k = seconds since the tap (-1 before), t = seconds since start,
                 hold = 1 while waiting and 0 once opened (for a gentle idle sway)
-     T          optional changes to the moments below */
+     T          optional { rise: [start, end] }: rise[0] is when the object has opened */
 import * as THREE from '../vendor/three-0.185.1/three.module.min.js';  // the folder is named by version, so it is cached for a year
 
 export const clamp01 = t => Math.min(1, Math.max(0, t));
@@ -19,10 +17,10 @@ export const ease = t => 1 - Math.pow(1 - clamp01(t), 3);
 export const easeIO = t => { t = clamp01(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 export const span = (t, a, b) => (t - a) / (b - a);
 const SERIF = "'Cormorant Garamond', Georgia, serif";
-const SCRIPT = "'Great Vibes', 'Cormorant Garamond', Georgia, serif";   // the sender's handwritten signature
 
-// Seconds after the tap: the card rises, comes forward, the camera follows, the page takes over.
-const TIMES = { rise: [1.6, 3.0], forward: [3.0, 4.6], camera: [2.6, 4.8], handOver: 4.7 };
+// Seconds after the tap: by rise[0] the object is open; the page's card takes over just after.
+const TIMES = { rise: [1.6, 3.0] };
+const HAND_OVER = .5;   // seconds after the object opens
 
 const CSS = `
   .open3d #stage > :first-child { visibility: hidden; }
@@ -43,24 +41,6 @@ export function canvasTexture(w, h, draw, color = true) {
   draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); if (color) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
-}
-
-// Splits text into at most `max` lines that fit `width`; the last line ends in "…" if text was left over.
-function wrap(g, text, width, max) {
-  const lines = []; let line = '';
-  for (const word of String(text).split(/\s+/).filter(Boolean)) {
-    const next = line ? line + ' ' + word : word;
-    if (g.measureText(next).width <= width || !line) line = next; else { lines.push(line); line = word; }
-  }
-  if (line) lines.push(line);
-  if (lines.length > max) { lines.length = max; lines[max - 1] = lines[max - 1].replace(/\s*\S*$/, '') + '…'; }
-  return lines;
-}
-
-// The largest font size, up to `size`, at which `text` fits `width`.
-function fitFont(g, text, style, size, width) {
-  for (; size > 40; size -= 4) { g.font = `${style} ${size}px ${SERIF}`; if (g.measureText(text).width <= width) break; }
-  return size;
 }
 
 // A metal medallion face (seal, ornament): raised rim, laurel wreath and a letter. Colour map and bump map.
@@ -157,37 +137,11 @@ export async function play(page, look, build) {
   pool.position.set(0, 1.5, 6); pool.target.position.set(0, 0, -2.4); scene.add(pool, pool.target);
   const rim = new THREE.DirectionalLight('#ffb98a', .9); rim.position.set(4, 3, -2); scene.add(rim);
 
-  // ---------- The card, with the guest's own words ----------
-  const cardTex = canvasTexture(1400, 940, (g, w, h) => {
-    g.fillStyle = '#f6efdf'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(120,90,50,${Math.random() * .05})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-    g.strokeStyle = look.metal; g.lineWidth = 4; g.strokeRect(34, 34, w - 68, h - 68); g.lineWidth = 1.5; g.strokeRect(48, 48, w - 96, h - 96);
-    g.textAlign = 'center';
-    let y = 220;
-    if (words.to) { g.fillStyle = '#5c4b40'; g.font = `italic 400 58px ${SERIF}`; g.fillText('Dear ' + words.to + ',', w / 2, y); }
-    y += 175;
-    const size = fitFont(g, words.headline, '600', 140, w - 200);
-    g.fillStyle = look.ink; g.fillText(words.headline, w / 2, y);
-    y += 70;
-    g.strokeStyle = look.metal; g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2 - 160, y); g.lineTo(w / 2 + 160, y); g.stroke();
-    y += 95 - Math.max(0, 140 - size) * .3;
-    g.fillStyle = '#231915'; g.font = `400 48px ${SERIF}`;
-    for (const line of wrap(g, words.message, w - 260, 3)) { g.fillText(line, w / 2, y); y += 62; }
-    if (words.from) { g.fillStyle = look.ink; g.font = `400 84px ${SCRIPT}`; g.fillText(words.from, w / 2, Math.max(y + 40, 800)); }
-  });
-  const CW = 2.9, CH = CW * 940 / 1400;
-  const edge = new THREE.MeshStandardMaterial({ color: '#efe6d2', roughness: .9 });
-  const face = new THREE.MeshStandardMaterial({ map: cardTex, roughness: .8, emissive: '#ffffff', emissiveMap: cardTex, emissiveIntensity: .35 });
-  const card = new THREE.Mesh(new THREE.BoxGeometry(CW, CH, .012), [edge, edge, edge, edge, face, edge]);
-  card.castShadow = true;
-
   // ---------- The style's object ----------
   const shiny = m => { m.envMap = env; return m; };
   const obj = build({ THREE, scene, look, linen, dot, lowEnd, canvasTexture, shiny, crest: () => crestTextures(look, initial) });
   const T = { ...TIMES, ...obj.T };
   scene.add(obj.group);
-  obj.card.parent.add(card);
-  card.position.copy(obj.card.from); card.scale.setScalar(obj.card.scale0 ?? 1); card.visible = Boolean(obj.card.early);
 
   // ---------- Gentle snow and golden dust ----------
   function particles(n, size, color, blending) {
@@ -206,12 +160,8 @@ export async function play(page, look, build) {
 
   // ---------- Camera, tilt and the opening ----------
   const camStart = { pos: new THREE.Vector3(), look: new THREE.Vector3(0, obj.size.y, 0) };
-  const cardTo = { pos: new THREE.Vector3(0, 1.35, 1.2), quat: new THREE.Quaternion() };
-  const camEnd = { pos: new THREE.Vector3(), look: cardTo.pos };
-  const cardFrom = { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), scale: 1 };
-  const view = new THREE.Vector3();
   const tilt = { x: 0, y: 0, gx: 0, gy: 0 };
-  let base = null, opened = -1, handedOff = false, handedOver = false, stopped = false;
+  let base = null, opened = -1, handedOver = false, stopped = false;
 
   function onTilt(e) {
     if (e.beta == null) return;
@@ -227,7 +177,6 @@ export async function play(page, look, build) {
     const vHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), hHalf = vHalf * camera.aspect;
     const fit = (ow, oh, share) => Math.max(ow / 2 / hHalf, oh / 2 / vHalf) / share;
     camStart.pos.set(0, .12, 1).normalize().multiplyScalar(Math.max(6, fit(obj.size.w * 1.15, obj.size.h * 1.6, .9))).add(camStart.look);
-    camEnd.pos.copy(cardTo.pos).add(new THREE.Vector3(0, 0, fit(CW, CH, .9)));
   }
 
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -253,10 +202,8 @@ export async function play(page, look, build) {
   function onKey(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }
 
   // Ends the 3D opening (after it played, or when the guest pressed Skip or Less motion) and frees the graphics memory.
-  // landed: the 3D card reached the guest with the words on it, so the page's card must not write them again.
-  function stop(landed) {
+  function stop() {
     if (stopped) return; stopped = true;
-    if (landed === true) document.body.classList.add('from3d');
     removeEventListener('deviceorientation', onTilt); removeEventListener('pointermove', onMouse); removeEventListener('resize', resize);
     ['skip', 'calmBtn'].forEach(id => document.getElementById(id)?.removeEventListener('click', stop));
     if (!handedOver) { handedOver = true; finish(); }
@@ -282,24 +229,7 @@ export async function play(page, look, build) {
     obj.animate(k, t, k < 0 ? 1 : 1 - ease(span(k, 0, 1)));
 
     if (k >= 0) {
-      // The card rises out of the object, then leaves it and comes forward to face the guest.
-      if (k >= T.rise[0] - .1) card.visible = true;
-      if (!handedOff) {
-        const r = easeIO(span(k, ...T.rise));
-        card.position.lerpVectors(obj.card.from, obj.card.to, r);
-        card.scale.setScalar(THREE.MathUtils.lerp(obj.card.scale0 ?? 1, ((obj.card.scale0 ?? 1) + 1) / 2, r));
-      }
-      if (!handedOff && k > T.forward[0]) {
-        scene.attach(card); handedOff = true;
-        cardFrom.pos.copy(card.position); cardFrom.quat.copy(card.quaternion); cardFrom.scale = card.scale.x;
-      }
-      if (handedOff) {
-        const c = easeIO(span(k, ...T.forward));
-        card.position.lerpVectors(cardFrom.pos, cardTo.pos, c);
-        card.quaternion.slerpQuaternions(cardFrom.quat, cardTo.quat, c);
-        card.scale.setScalar(THREE.MathUtils.lerp(cardFrom.scale, 1, c));
-      }
-      if (k > T.handOver) stop(true);
+      if (k > T.rise[0] + HAND_OVER) stop();
       for (let i = 0; i < dust.n; i++) {
         const j = i * 3; dust.vel[j + 1] -= .8 * dt;
         dust.pos[j] += dust.vel[j] * dt; dust.pos[j + 1] += dust.vel[j + 1] * dt; dust.pos[j + 2] += dust.vel[j + 2] * dt;
@@ -308,13 +238,11 @@ export async function play(page, look, build) {
       dust.p.material.opacity = .95 * (1 - clamp01(span(k, 1.5, 4.5)));
     }
 
-    const c = k < 0 ? 0 : easeIO(span(k, ...T.camera));
     tilt.x += (tilt.gx - tilt.x) * .06; tilt.y += (tilt.gy - tilt.y) * .06;
-    camera.position.lerpVectors(camStart.pos, camEnd.pos, c);
+    camera.position.copy(camStart.pos);
     camera.position.x += tilt.x * .5; camera.position.y += tilt.y * .3;
     camera.position.z -= k < 0 ? Math.sin(t * .35) * .1 : 0;
-    view.lerpVectors(camStart.look, camEnd.look, c);
-    camera.lookAt(view);
+    camera.lookAt(camStart.look);
 
     for (let i = 0; i < snow.n; i++) {
       const j = i * 3;
@@ -327,8 +255,7 @@ export async function play(page, look, build) {
 
   // ---------- Show it: only once the first picture is drawn does it cover the page's own object ----------
   resize();
-  // Prepare every part now, including the card that only appears later, so the opening never stalls on a phone.
-  card.visible = true; renderer.compile(scene, camera); card.visible = Boolean(obj.card.early);
+  renderer.compile(scene, camera);   // prepare every part now, so the opening never stalls on a phone
   frame();
   if (stage.classList.contains('s1')) { renderer.dispose(); return; }
   document.head.append(style); document.body.append(layer);

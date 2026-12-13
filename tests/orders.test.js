@@ -18,15 +18,6 @@ test('creates one order per card with the right amount', async () => {
   assert.equal(b.order.code, a.order.code);
 });
 
-test('an upgrade costs the difference', async () => {
-  const { store, id, key } = await withCard('tree');
-  await markPaid(store, id, 'greeting');
-  await updateCard(store, id, key, { design: 'tree', params: 'to=Sam&date=2026-12-24' }, 'ip');
-  const o = await createOrder(store, { id, key }, 'ip');
-  assert.equal(o.order.amount, 200);
-  assert.equal(o.order.plan, 'invite');
-});
-
 test('nothing owed means no order', async () => {
   const free = await withCard('gift');
   assert.equal((await createOrder(free.store, { id: free.id, key: free.key }, 'ip')).status, 409);
@@ -101,41 +92,6 @@ test('a transaction ID pasted with spaces or in small letters is accepted', () =
   assert.ok(isTxn(cleanTxn('0abc 12d')));
 });
 
-test('while a payment is being checked, adding extras does not ask for the full price again', async () => {
-  const { store, id, key } = await withCard('tree');
-  const first = await createOrder(store, { id, key }, 'ip');
-  await submitOrder(store, { code: first.order.code, key, txn: 'TXN1001' }, 'ip');
-  await updateCard(store, id, key, { design: 'tree', params: 'to=Sam&date=2026-12-24' }, 'ip');
-  const r = await createOrder(store, { id, key }, 'ip');
-  assert.equal(r.status, 409);
-  assert.match(r.error, /still checking your Rs 99 payment/);
-  assert.match(r.error, /Rs 200/);                      // the difference they will owe once it is confirmed
-});
-
-test('while a payment is being checked, a change it still covers waits for that payment', async () => {
-  const { store, id, key } = await withCard('tree');
-  await updateCard(store, id, key, { design: 'tree', params: 'to=Sam&date=2026-12-24' }, 'ip');
-  const first = await createOrder(store, { id, key }, 'ip');
-  assert.equal(first.order.amount, 299);
-  await submitOrder(store, { code: first.order.code, key, txn: 'TXN1002' }, 'ip');
-  await updateCard(store, id, key, { design: 'tree', params: 'to=Sam' }, 'ip');   // extras removed: needs only Rs 99
-  const r = await createOrder(store, { id, key }, 'ip');
-  assert.equal(r.status, 200);
-  assert.equal(r.order.code, first.order.code);          // the same Rs 299 payment, no second charge
-});
-
-test('an unpaid order for an old version is replaced by one for the card as it is now', async () => {
-  const { store, id, key } = await withCard('tree');
-  const first = await createOrder(store, { id, key }, 'ip');
-  await updateCard(store, id, key, { design: 'tree', params: 'to=Sam&date=2026-12-24' }, 'ip');
-  const r = await createOrder(store, { id, key }, 'ip');
-  assert.equal(r.status, 201);
-  assert.equal(r.order.amount, 299);
-  assert.notEqual(r.order.code, first.order.code);
-  const old = await submitOrder(store, { code: first.order.code, key, txn: 'TXN1003' }, 'ip');
-  assert.equal(old.status, 410);                         // the old Rs 99 QR can no longer be paid
-});
-
 test('a payment being checked stays linked to its card as long as the order, not just 24 hours', async () => {
   const { store, id, key } = await withCard('tree');
   const ttls = {};
@@ -144,4 +100,21 @@ test('a payment being checked stays linked to its card as long as the order, not
   const { order } = await createOrder(store, { id, key }, 'ip');
   await submitOrder(store, { code: order.code, key, txn: 'TX-7001' }, 'ip');
   assert.ok(ttls['order-for'] >= 30 * 24 * 3600, 'order-for kept ' + ttls['order-for'] + ' s');
+});
+
+test('invitation details never add to the price', async () => {
+  const { store, id, key } = await withCard('tree');
+  await markPaid(store, id, 'greeting');
+  await updateCard(store, id, key, { design: 'tree', params: 'to=Sam&date=2026-12-24&l1=Venue&v1=Hotel' }, 'ip');
+  assert.equal((await createOrder(store, { id, key }, 'ip')).status, 409);   // nothing to pay
+});
+
+test('while a payment is being checked, any change the Rs 99 covers waits for that payment', async () => {
+  const { store, id, key } = await withCard('tree');
+  const first = await createOrder(store, { id, key }, 'ip');
+  await submitOrder(store, { code: first.order.code, key, txn: 'TXN1002' }, 'ip');
+  await updateCard(store, id, key, { design: 'doors', params: 'to=Sam&date=2026-12-24&theme=gold' }, 'ip');
+  const r = await createOrder(store, { id, key }, 'ip');
+  assert.equal(r.status, 200);
+  assert.equal(r.order.code, first.order.code);          // the same payment, no second charge
 });

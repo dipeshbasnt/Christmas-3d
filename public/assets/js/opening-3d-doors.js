@@ -1,6 +1,6 @@
 /* The Grand doors card in 3D: an arched doorway with two panelled doors, ring handles and wreaths.
    The doors swing open into warm golden light and the card floats out to the guest.
-   The engine does the studio, card and hand-over. */
+   The engine does the studio and the hand-over. */
 import { ease, easeIO, span } from './opening-3d-engine.js';
 
 export function build({ THREE, look, linen, shiny }) {
@@ -60,7 +60,6 @@ export function build({ THREE, look, linen, shiny }) {
     group,
     size: { w: HW * 2 + 1, h: SPRING - BOT + HW + .6, y: -.25 },
     burst: () => new THREE.Vector3(0, BOT + 1.5, .3).applyMatrix4(group.matrixWorld),
-    card: { parent: group, from: new THREE.Vector3(0, -.2, -.7), to: new THREE.Vector3(0, .4, .6), scale0: .35 },
     T: { rise: [1.4, 3.0] },
     animate(k, t, hold) {
       group.rotation.y = Math.sin(t * .4) * .1 * hold;

@@ -7,9 +7,9 @@ Site: https://christmas-3d-pi.vercel.app · Admin: https://christmas-3d-pi.verce
 |---|---|---|
 | Free | Rs 0 | Gift box style in Classic green, Red velvet or Midnight, with a name and message |
 | Greeting card | Rs 99 | Any other style (Envelope, Snow globe, Christmas tree, Grand doors) or a premium colour (Champagne gold, Silver frost, Rose gold) |
-| Invitation | Rs 299 | Party date and time, detail lines (venue, dress code…), a photo, or RSVP replies by WhatsApp or email |
 
-Upgrading pays only the difference (Greeting → Invitation = Rs 200).
+Invitation details are free on any card: party date and time, detail lines (venue, dress code…), a photo,
+and RSVP replies by WhatsApp or email. (Cards paid at the old Rs 299 invitation price keep everything.)
 
 ---
 
@@ -27,7 +27,7 @@ Upgrading pays only the difference (Greeting → Invitation = Rs 200).
 Press **Create my card link** → the link and QR code appear → **Send on WhatsApp**, Share, copy, or print the QR card.
 
 ### 2b. Paid card
-1. Press **Pay Rs 99** (or Rs 299). The card is saved and the payment box opens.
+1. Press **Pay Rs 99**. The card is saved and the payment box opens.
 2. **Scan the QR** with eSewa, Khalti or a bank app. Rs 99 and the order code are already filled in; check the amount and pay.
 3. Type the **transaction ID** from the payment app and press **I have paid**.
 4. The page says "We are checking your payment…". The link can be sent straight away; guests see

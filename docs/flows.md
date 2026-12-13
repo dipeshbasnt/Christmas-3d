@@ -14,7 +14,7 @@ flowchart TD
     B --> C{"Price shown next to the preview"}
     C -->|"Free (gift box, classic colours)"| D["Create my card link"]
     D --> E["Link + QR appear → send on WhatsApp"]
-    C -->|"Rs 99 or Rs 299"| F["Pay Rs …: card is saved, payment box opens<br/>(QR with amount + order code)"]
+    C -->|"Rs 99 (other styles or premium colours)"| F["Pay Rs 99: card is saved, payment box opens<br/>(QR with amount + order code)"]
     F --> G["Pays in eSewa / Khalti / bank app"]
     G --> H["Types the transaction ID → I have paid"]
     H --> I["Link unlocks at once → can send it now"]
@@ -26,8 +26,8 @@ flowchart TD
 
 1. Pick a style, colour and words. The small preview at the top shows every change; **Full size**
    plays the real 3D opening.
-2. The running **Total** shows what it costs. Packages don't stack: Rs 99 covers any style and colour,
-   Rs 299 covers everything (party details, photo, replies).
+2. The running **Total** shows what it costs. Rs 99 covers any style and colour;
+   invitation details (date, details, photo, replies) are free on any card.
 3. Free card → **Create my card link** → send.
 4. Paid card → **Pay** → scan the QR (amount and order code are filled in) → type the **transaction ID**
    → **I have paid**. The link unlocks straight away and can be sent before you approve.

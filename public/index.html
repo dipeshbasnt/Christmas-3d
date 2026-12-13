@@ -319,7 +319,6 @@
   .edit-box .link-label, .edit-box .hint { margin: 0; }
   /* Packages and payment */
   .tile-price { font-size: .78rem; color: var(--gold); letter-spacing: .02em; }
-  .price-tag { margin-left: 6px; font-size: .78rem; color: var(--gold); font-weight: 400; white-space: nowrap; }
   .price-line { margin: 0 0 4px; font-size: 1.02rem; color: var(--paper); }
   .price-line strong { color: var(--gold); font-weight: 500; }
   .biz-line { margin-top: 12px; }
@@ -573,7 +572,7 @@
               <label class="switch">
                 <input type="checkbox" id="inviteOn" role="switch" aria-controls="inviteBox">
                 <span class="track" aria-hidden="true"><span class="knob"></span></span>
-                <span>It's an invitation (party, dinner or call) <span class="price-tag" data-price="invite" hidden></span></span>
+                <span>It's an invitation (party, dinner or call)</span>
               </label>
             </div>
             <div id="inviteBox" hidden>
@@ -610,7 +609,7 @@
               </div>
             </div>
             <div>
-              <label for="photo">Photo <span class="price-tag" data-price="invite" hidden></span></label>
+              <label for="photo">Photo</label>
               <input id="photo" type="url" maxlength="500" placeholder="https://… web address of a photo" aria-describedby="photoHint">
               <p class="hint" id="photoHint">Paste the address of a photo that's already online (it starts with https://). It replaces the pop-up scene at the top of the card.</p>
               <p class="hint warn-text" id="photoWarn" hidden>That address must start with https:// and point to a photo.</p>
@@ -652,7 +651,6 @@
           </ol>
           <button type="button" class="btn" id="paidBtn"><svg aria-hidden="true"><use href="#i-check"/></svg><span>I have paid</span></button>
           <p class="pay-state" id="payState" role="status"></p>
-          <p class="pay-state" id="payLater" role="status" hidden></p>
           <a class="btn ghost" id="payTell" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-chat"/></svg><span>Send us your order code on WhatsApp</span></a>
           <p class="hint pay-trust" id="payTrust"></p>
         </div>
@@ -974,13 +972,8 @@
       savedPayload = payload(v);
       remember(v);
       const due = owing(v);
-      if (due && addedWhileChecking(v)) {
-        setStatus('i-check', 'Saved. ' + checkingNote(v));
-        saving = false;
-        return update();
-      }
       if (due && !paymentWaiting(v)) {
-        setStatus('i-check', paid ? 'Saved. Guests keep seeing the last paid version until you pay ' + rupees(due) + ' more.' : 'Your card is saved. Pay ' + rupees(due) + ' below to send it.');
+        setStatus('i-check', 'Your card is saved. Pay ' + rupees(due) + ' below to send it.');
         saving = false;
         await startPayment();
         return update();
@@ -1012,10 +1005,6 @@
   const checking = () => Boolean(order) && order.status === 'submitted' && payments && Boolean(plans);
   // ...and it covers the card as it is now.
   const paymentWaiting = v => checking() && plans.covers(order.plan, neededFor(v));
-  // ...but the customer has added more since: the difference can be paid once it is confirmed.
-  const addedWhileChecking = v => checking() && !plans.covers(order.plan, neededFor(v));
-  const laterDue = v => plans.owed(plans.higher(paid, order.plan), neededFor(v));
-  const checkingNote = v => 'We are still checking your ' + rupees(order.amount) + ' payment. Once it is confirmed, you can pay ' + rupees(laterDue(v)) + ' for what you added.';
   // The open payment no longer matches the card (changed since, or now free): its QR must not be paid.
   const staleOrder = v => Boolean(order) && order.status !== 'submitted' && order.status !== 'approved' && (!payments || !plans || order.plan !== neededFor(v) || owing(v) === 0);
   const payPanel = $('#payPanel'), payState = $('#payState'), txnInput = $('#txn');
@@ -1147,16 +1136,11 @@
       t.textContent = ', ' + label(neededFor(Object.assign({}, v, { theme: t.closest('[data-theme]').dataset.theme })));
       t.hidden = false;
     });
-    const invite = label('invite');
-    document.querySelectorAll('[data-price]').forEach(t => {
-      t.textContent = invite + (invite.startsWith('+') ? ' (' + rupees(plans.PLANS.invite) + ' in total, any style and colour included)' : '');
-      t.hidden = false;
-    });
     const due = owing(v), total = $('#previewTotal');
     total.hidden = false;
     total.replaceChildren(due ? 'Total: ' : '', Object.assign(document.createElement('strong'), {
       textContent: due ? rupees(due) : paid ? 'Paid' : 'Free'
-    }), due ? ' (' + plans.PLAN_NAMES[need] + (paid ? ' upgrade' : '') + ')' : '');
+    }), due ? ' (' + plans.PLAN_NAMES[need] + ')' : '');
   }
 
   // The price line in the send step.
@@ -1165,7 +1149,6 @@
     const line = document.createDocumentFragment();
     const strong = t => Object.assign(document.createElement('strong'), { textContent: t });
     if (!due) line.append(paid ? 'Paid: ' + plans.PLAN_NAMES[paid] + '. ' : strong(plans.PLAN_NAMES[need]), paid ? '' : '. Send it to as many people as you like.');
-    else if (paid) line.append('Upgrade to ' + plans.PLAN_NAMES[need] + ': ', strong(rupees(due) + ' more'), '.');
     else line.append(plans.PLAN_NAMES[need] + ', ', strong(rupees(due)), '. Send it to as many people as you like.');
     return line;
   }
@@ -1271,8 +1254,6 @@
     // With payments on, a card that has never been paid for has nothing to send yet.
     const locked = !shortLinks || !saved || (owing(v) > 0 && !paid && !checking());
     if (staleOrder(v)) { payPanel.hidden = true; if (/\bPay Rs \d/.test(status.textContent)) setStatus('', ''); } else if (order && order.status !== 'approved') payPanel.hidden = false;
-    $('#payLater').hidden = !addedWhileChecking(v);
-    if (addedWhileChecking(v)) $('#payLater').textContent = checkingNote(v);
     priceLine.hidden = !(payments && plans && hasName);
     if (payments && plans) priceTags(v);
     if (!priceLine.hidden) priceLine.replaceChildren(priceText(v));

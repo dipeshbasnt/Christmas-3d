@@ -1,5 +1,5 @@
 /* The Gift box card in 3D: patterned wrapping paper, satin ribbon and a bow. The bow unties, the lid lifts
-   away, light spills out and the card rises from inside. The engine does the studio, card and hand-over. */
+   away, light spills out and the card rises from inside. The engine does the studio and the hand-over. */
 import { ease, easeIO, span } from './opening-3d-engine.js';
 
 export function build({ THREE, look, linen, canvasTexture, shiny }) {
@@ -51,7 +51,6 @@ export function build({ THREE, look, linen, canvasTexture, shiny }) {
     group,
     size: { w: BW * 1.45, h: BH + LH + .8, y: .1 },
     burst: () => knot.getWorldPosition(new THREE.Vector3()),
-    card: { parent: box, from: new THREE.Vector3(0, BH * .45, 0), to: new THREE.Vector3(0, BH + 1.35, .1), scale0: .6 },
     animate(k, t, hold) {
       // Turned three-quarters with a slow sway while waiting; it turns to face the guest as it opens.
       group.rotation.y = (Math.sin(t * .5) * .12 - .55) * hold;

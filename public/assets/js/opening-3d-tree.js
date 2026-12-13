@@ -1,6 +1,6 @@
 /* The Christmas tree card in 3D: a decorated tree with twinkling lights, baubles and a star.
    The big glowing ornament in front comes forward and opens; the card appears from inside it.
-   The engine does the studio, card and hand-over. */
+   The engine does the studio and the hand-over. */
 import { clamp01, ease, easeIO, span } from './opening-3d-engine.js';
 
 export function build({ THREE, look, dot, lowEnd, canvasTexture, crest, shiny }) {
@@ -75,7 +75,6 @@ export function build({ THREE, look, dot, lowEnd, canvasTexture, crest, shiny })
     group,
     size: { w: 3.3, h: 4.2, y: -.1 },
     burst: () => orn.getWorldPosition(new THREE.Vector3()),
-    card: { parent: tree, from: ORN.clone().add(new THREE.Vector3(0, 0, .6)), to: ORN.clone().add(new THREE.Vector3(0, 1.1, 1.0)), scale0: .15 },
     T: { rise: [1.3, 3.0] },
     animate(k, t, hold) {
       group.rotation.y = Math.sin(t * .4) * .12 * hold;

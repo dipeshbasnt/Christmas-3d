@@ -1,5 +1,5 @@
 /* The Envelope card in 3D: linen paper, a wax seal with a laurel wreath, a flap that opens and a lining inside.
-   The engine (opening-3d-engine.js) does the studio, the card and the hand-over. */
+   The engine (opening-3d-engine.js) does the studio and the hand-over. */
 import { clamp01, ease, easeIO, span } from './opening-3d-engine.js';
 
 export function build({ THREE, look, linen, canvasTexture, crest, shiny }) {
@@ -50,7 +50,6 @@ export function build({ THREE, look, linen, canvasTexture, crest, shiny }) {
     group,
     size: { w: W, h: H * 1.4, y: .05 },
     burst: () => seal.getWorldPosition(new THREE.Vector3()),
-    card: { parent: group, from: new THREE.Vector3(0, -.08, .05), to: new THREE.Vector3(0, 1.82, .05), scale0: 1, early: true },
     animate(k, t, hold) {
       // Held out with a slow sway; it settles as it opens.
       group.rotation.y = (Math.sin(t * .55) * .1 - .06) * hold;

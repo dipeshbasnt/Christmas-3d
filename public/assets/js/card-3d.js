@@ -85,7 +85,7 @@
       '@keyframes rpFlourish{to{transform:scaleX(1)}}' +
       '@media (prefers-reduced-motion:reduce){.sign span::after,.s4 .sign span::after{animation:none;transform:none}}' +
       '.calm .sign span::after{transform:none}' +
-      // After a 3D opening the guest has already read the words on the 3D card: show them at once, not again.
+      // from3d: the maker's quick look shows the opened card with its words at once, without writing them in.
       '.from3d .rv{transition:none!important}.from3d #headline .ch,.from3d .sign span{animation:none!important}' +
       '.from3d .sign span::after{animation:none!important;transform:none!important}';
     document.head.appendChild(style);
@@ -103,7 +103,7 @@
       revealed = true;
       if (body.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches || !card.animate) return;
       var after3d = body.classList.contains('open3d');
-      // After a 3D opening the card rises in only once the 3D picture has faded (.35s), so two cards never show at once.
+      // After a 3D opening the card rises in as the 3D picture fades (.35s), in the opened object's place.
       card.animate([
         { rotate: '1 0 0 ' + (after3d ? 14 : 24) + 'deg', scale: after3d ? '.9' : '.94', opacity: after3d ? 0 : 1 },
         { rotate: '1 0 0 -3deg', scale: '1.01', opacity: 1, offset: .72 },

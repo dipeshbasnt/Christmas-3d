@@ -117,7 +117,7 @@ You can still drag the **`public`** folder (not the whole project) onto app.netl
 
 ## Packages and payments
 
-Prices (one card, unlimited guests): Free Rs 0 (Gift box in Classic green), Greeting card Rs 99 (any style or wrapping), Invitation Rs 299 (date, details, photo or replies). The rules live in one file, `public/assets/js/plans.js`, used by both the maker and the server.
+Prices (one card, unlimited guests): Free Rs 0 (Gift box in Classic green), Greeting card Rs 99 (any style or wrapping). Invitation details (date, details, photo, replies) are free on any card. The rules live in one file, `public/assets/js/plans.js`, used by both the maker and the server.
 
 Colours: every style has Champagne gold, Silver frost and Rose gold (Greeting card, Rs 99); the gift box also keeps its free Classic green, Red velvet and Midnight. The colour list lives in `public/assets/js/plans.js` (`PREMIUM_THEMES`); the palettes are in `public/assets/js/card-3d.js`, which also tilts the open card with the phone (Android on its own, iPhone after tapping Tilt) and stops for Less motion.
 

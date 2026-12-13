@@ -158,19 +158,6 @@ test('paid card shows in full', async () => {
   assert.equal(v.mark, 'paid');
 });
 
-test('edited paid card falls back to last paid version', async () => {
-  const store = memoryStore();
-  const r = await createCard(store, { design: 'tree', params: 'to=Sam' }, 'ip');
-  await markPaid(store, r.id, 'greeting');
-  const u = await updateCard(store, r.id, r.key, { design: 'doors', params: 'to=Sam&date=2026-12-24' }, 'ip');
-  assert.equal(u.status, 200);
-  const v = await guestView(store, r.id);
-  assert.equal(v.used, '/tree');
-  assert.equal(v.params, 'to=Sam');
-  assert.equal(v.mark, 'paid');
-  assert.ok(!v.html.includes('2026-12-24'));
-});
-
 test('a free card edited into a paid style keeps showing the free version', async () => {
   const store = memoryStore();
   const r = await createCard(store, { design: 'gift', params: 'to=Sam' }, 'ip');
@@ -256,4 +243,14 @@ test('a save that crosses an approval never undoes the payment', async () => {
   const card = await readCard(store, r.id);
   assert.equal(card.paid, 'greeting');
   assert.deepEqual(card.lastPaid, { d: 'tree', p: 'to=Asha' });
+});
+
+test('invitation details on a paid card show at once, with nothing more to pay', async () => {
+  const store = memoryStore();
+  const r = await createCard(store, { design: 'tree', params: 'to=Sam' }, 'ip');
+  await markPaid(store, r.id, 'greeting');
+  await updateCard(store, r.id, r.key, { design: 'doors', params: 'to=Sam&date=2026-12-24' }, 'ip');
+  const v = await guestView(store, r.id);
+  assert.equal(v.used, '/doors');
+  assert.ok(v.html.includes('2026-12-24'));
 });
