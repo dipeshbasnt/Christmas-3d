@@ -530,6 +530,13 @@
             <button type="button" class="chip swatch" data-theme="rose" aria-pressed="false"><span class="dot dot-rose" aria-hidden="true"></span>Rose gold<span class="chip-price" hidden></span></button>
           </div>
         </div>
+        <div>
+          <p class="link-label" id="layoutLabel">Card design</p>
+          <div class="chips" role="radiogroup" aria-labelledby="layoutLabel">
+            <button type="button" class="chip" data-layout="classic" aria-pressed="true">Classic</button>
+            <button type="button" class="chip" data-layout="santa" aria-pressed="false">Santa's village<span class="chip-price" hidden></span></button>
+          </div>
+        </div>
       </section>
 
       <section class="step" aria-labelledby="step2">
@@ -792,11 +799,13 @@
   const THEMES = [...document.querySelectorAll('[data-theme]')].map(b => b.dataset.theme); // from the chips
   const giftOnly = t => Boolean(document.querySelector('.gift-only[data-theme="' + t + '"]'));
   let theme = 'classic';
+  let layout = 'classic';   // the card's look: Classic, or Santa's village (layout=santa)
   let replyBy = 'none';   // how guests answer an invitation: 'none', 'wa' or 'mail'
 
   function values() {
     return {
       theme: design !== 'gift' && giftOnly(theme) ? 'classic' : theme, // Red velvet and Midnight are the gift box's own
+      layout,
       to: toInput.value.trim().slice(0, MAX.to),
       msg: msgInput.value.trim().slice(0, MAX.msg),
       from: fromInput.value.trim().slice(0, MAX.from),
@@ -909,6 +918,7 @@
     if (v.wa) p.set('wa', v.wa);
     if (v.mail) p.set('mail', v.mail);
     if (v.theme !== 'classic') p.set('theme', v.theme);
+    if (v.layout !== 'classic') p.set('layout', v.layout);
     v.extras.forEach((x, i) => {
       p.set('l' + (i + 1), x.label);
       p.set('v' + (i + 1), x.value);
@@ -1133,7 +1143,8 @@
       tag.textContent = label(neededFor(Object.assign({}, v, { design: tile.dataset.design })));
     });
     document.querySelectorAll('.chip-price').forEach(t => {
-      t.textContent = ', ' + label(neededFor(Object.assign({}, v, { theme: t.closest('[data-theme]').dataset.theme })));
+      const chip = t.closest('.chip').dataset;
+      t.textContent = ', ' + label(neededFor(Object.assign({}, v, chip.theme ? { theme: chip.theme } : { layout: chip.layout })));
       t.hidden = false;
     });
     const due = owing(v), total = $('#previewTotal');
@@ -1267,6 +1278,9 @@
     });
     document.querySelectorAll('[data-theme]').forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.theme === v.theme));
+    });
+    document.querySelectorAll('[data-layout]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.layout === v.layout));
     });
     document.querySelectorAll('[data-design]').forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.design === v.design));
@@ -1586,6 +1600,9 @@
   document.querySelectorAll('[data-theme]').forEach(b => {
     b.addEventListener('click', () => { theme = b.dataset.theme; update(); });
   });
+  document.querySelectorAll('[data-layout]').forEach(b => {
+    b.addEventListener('click', () => { layout = b.dataset.layout; update(); });
+  });
   document.querySelectorAll('[data-reply]').forEach(b => {
     b.addEventListener('click', () => {
       replyBy = b.dataset.reply;
@@ -1606,6 +1623,7 @@
     noteInput.value = (q.get('note') || '').slice(0, MAX.note);
     photoInput.value = cleanPhoto(q.get('photo'));
     theme = THEMES.includes(q.get('theme')) ? q.get('theme') : 'classic';
+    layout = q.get('layout') === 'santa' ? 'santa' : 'classic';
     if (q.get('design') in DESIGNS) design = q.get('design');
     evDate.value = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '') ? q.get('date') : '';
     evTime.value = /^([01]\d|2[0-3]):[0-5]\d$/.test(q.get('time') || '') ? q.get('time') : '';

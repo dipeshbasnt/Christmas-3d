@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+<!-- Built by scripts/build-cards.mjs from templates/card-page.html and templates/styles/. Edit those, then run: npm run build:cards -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A Christmas {{description}}.">
+<title>You have a Christmas card</title>
+<!--og:start-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rato Panda Digitals">
+<meta property="og:title" content="You have a Christmas card">
+{{ogText}}
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!--og:end-->
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+  :root {
+{{palette}}
+    --ivory: #f6efdf; --ink: #231915; --ink-soft: #5c4b40;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Jost', system-ui, sans-serif;
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; overflow-x: hidden; overflow-x: clip; }
+  body {
+    min-height: 100vh; overflow-x: hidden;
+    background: radial-gradient(120% 80% at 50% 3{{bodyGlow}}%, var(--emerald-deep) 100%);
+    color: var(--ivory); font-family: var(--sans);
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  .corner { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 14px 16px; }
+  .corner-btn { font: 400 .85rem var(--sans); color: var(--ivory); background: rgba({{cornerTint}}, .72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+  .corner-btn:hover { background: rgba(255, 255, 255, .12); }
+  .corner-btn { display: inline-flex; align-items: center; gap: 6px; }
+  .corner-btn svg { width: 18px; height: 18px; flex: none; }
+  .corner-btn[aria-pressed="true"] { border-color: rgba(232, 199, 126, .75); color: #f3dc9e; }
+  .skip-btn { margin-right: auto; }
+  .corner-btn:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
+  .corner-btn:disabled { opacity: .6; cursor: default; }
+
+  .stage { position: relative; z-index: 2; min-height: calc(100vh - 140px); display: grid; place-items: center; padding: 16px 16px 40px; }
+  .stage > * { grid-area: 1 / 1; }
+
+{{objectCss}}
+
+  /* ---------- Invitation: printed stationery ---------- */
+  .card-wrap { position: relative; z-index: 2; width: min(470px, 100%); perspective: 1400px; visibility: hidden; transform-origin: 50% 50%; }
+  .s4 .card-wrap { visibility: visible; }
+  .invite {
+    position: relative; text-align: center;
+    background: var(--grain), radial-gradient(120% 80% at 50% 0%, #fbf6ea 0%, var(--ivory) 55%, #efe5cf 100%);
+    color: var(--ink); border-radius: 14px; padding: 50px 38px 30px;
+    /* Stacked edge = card thickness, then two soft shadows for lift. */
+    box-shadow: 0 1px 0 #ebe1c9, 0 2px 0 #e0d4b8, 0 3px 0 #d3c5a5, 0 4px 0 #c4b490,
+                calc(var(--sx, 0) * -16px) 26px 50px -18px rgba(0, 0, 0, .65), calc(var(--sx, 0) * -30px) 60px 90px -40px rgba(0, 0, 0, .55);
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .35s var(--ease-out);
+  }
+  .invite:focus { outline: none; }
+  /* Light catching the paper; follows the tilt. */
+  .invite::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 4;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .55) 48%, transparent 62%);
+    background-size: 260% 100%; background-position: calc(50% - var(--sx, 0) * 70%) 0;
+    mix-blend-mode: soft-light; opacity: .8;
+  }
+  .s4 .invite::after { animation: sheen 1.8s var(--ease-out) .5s both; }
+  @keyframes sheen { from { background-position: 130% 0; } to { background-position: calc(50% - var(--sx, 0) * 70%) 0; } }
+  /* Gold foil frame with small stars at the corners */
+  .foil { position: absolute; inset: 12px; border: 1px solid rgba(212, 166, 74, .8); border-radius: 9px; pointer-events: none; box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 3.6px rgba(212, 166, 74, .35); }
+  .foil i { position: absolute; width: 14px; height: 14px; background: #f6efdf; border-radius: 50%; }
+  .foil i::before { content: ""; position: absolute; inset: 1px; background: var(--gold); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+  .foil i:nth-child(1) { top: -7px; left: -7px; } .foil i:nth-child(2) { top: -7px; right: -7px; }
+  .foil i:nth-child(3) { bottom: -7px; left: -7px; } .foil i:nth-child(4) { bottom: -7px; right: -7px; }
+
+  .rv { opacity: 0; transform: translateY(8px); transition: opacity .7s ease, transform .7s var(--ease-out); }
+  .s4 .rv { opacity: 1; transform: none; transition-delay: calc(.75s + var(--i) * .08s); }
+  [hidden] { display: none !important; }
+
+  /* ---------- Depth: the words float above the paper, so they shift against it as the card tilts ---------- */
+  .invite > .photo { translate: 0 0 20px; }
+  .invite > .for { translate: 0 0 14px; }
+  .invite > h1 { translate: 0 0 28px; }
+  .invite > .ornament { translate: 0 0 18px; }
+  .invite > .details, .invite > .msg, .invite > .sign { translate: 0 0 10px; }
+  /* Dragging on a phone: follow the finger closely, then spring back on release. */
+  .invite { touch-action: pan-y; }
+  .invite.held { transition: transform .08s linear; }
+  .invite.spring { transition: transform .9s cubic-bezier(.3, 1.6, .5, 1); }
+  .touch.s4 .invite.touched { animation: none; }
+
+  /* ---------- Headline: written letter by letter in gold ink that settles to the card's colour ---------- */
+  #headline.rv { opacity: 1; transform: none; }
+  #headline .word { display: inline-block; white-space: nowrap; }
+  #headline .ch { display: inline-block; }
+  .s4 #headline .ch { animation: ink .95s cubic-bezier(.22, 1, .36, 1) calc(.85s + var(--c) * var(--step, 45ms)) backwards; }
+  @keyframes ink {
+    from { opacity: 0; transform: translateY(.38em) rotate(5deg); filter: blur(5px); color: var(--gold); }
+    55% { opacity: 1; filter: blur(0); color: var(--gold); }
+  }
+  /* The sender's name is signed from left to right once the headline is written. */
+  .sign span { display: table; margin-left: auto; margin-right: auto; }
+  .s4 .sign span { animation: signName 1.3s cubic-bezier(.6, 0, .3, 1) calc(1.3s + var(--n, 12) * var(--step, 45ms)) backwards; }
+  @keyframes signName { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .s4 #headline .ch, .s4 .sign span { animation: none; }
+  }
+
+
+  /* ---------- Pop-up scene: three paper layers that stand up as the card opens ---------- */
+  .invite { transform-style: preserve-3d; }
+  .popup { position: relative; aspect-ratio: 400 / 120; margin: -22px -8px 6px; transform-style: preserve-3d; pointer-events: none; }
+  .popup::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: -4px; height: 10px; border-radius: 50%; background: radial-gradient(closest-side, rgba(60, 35, 15, .28), transparent); }
+  .pl { position: absolute; inset: 0; transform-origin: 50% 100%; transform: rotateX(-88deg); transition: transform .95s cubic-bezier(.3, 1.45, .5, 1); }
+  .pl svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 4px rgba(60, 30, 10, .22)); }
+  .pl2 { translate: 0 0 18px; } .pl3 { translate: 0 0 36px; }
+  .s4 .pl { transform: none; }
+  .s4 .pl1 { transition-delay: .55s; } .s4 .pl2 { transition-delay: .72s; } .s4 .pl3 { transition-delay: .89s; }
+  .pl .house { fill: var(--house, #7a1426); }
+  .pl1 .monogram { position: absolute; left: 50%; top: 2%; width: 15%; height: auto; aspect-ratio: 1; max-width: 54px; margin: 0; transform: translateX(-50%); font-size: clamp(1.05rem, 4.4vw, 1.45rem); }
+  /* On phones and tablets (no mouse to tilt with), the card turns gently twice so the depth shows. */
+  .touch.s4 .invite { animation: cardTurn 6s ease-in-out 1.8s 2; }
+  @keyframes cardTurn { 0%, 100% { transform: none; } 30% { transform: rotateY(-7deg) rotateX(3deg); } 70% { transform: rotateY(7deg) rotateX(-2deg); } }
+  /* Tilt is a little stronger now that the card has depth */
+
+  /* One focal point at the top: the wax-seal monogram, or the photo when there is one. */
+  .monogram {
+    width: 54px; height: 54px; margin: 0 auto 18px; display: grid; place-items: center;
+    border-radius: 48% 52% 50% 46% / 50% 46% 54% 50%;
+{{monogramColours}}
+    font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.45rem; color: #f1d9a0;
+  }
+  .photo { width: 112px; height: 138px; margin: 0 auto 18px; border-radius: 56px 56px 10px 10px; overflow: hidden; box-shadow: 0 0 0 3px var(--ivory), 0 0 0 4px rgba(212, 166, 74, .8), 0 12px 22px -10px rgba(0, 0, 0, .4); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .for { margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: var(--ink-soft); }
+  .for strong { color: var(--velvet); font-weight: 600; }
+  h1 { margin: 6px 0 0; font-family: var(--serif); font-weight: 600; font-size: clamp(2.3rem, 9vw, 3rem); line-height: 1.02; color: var(--velvet); letter-spacing: -.012em; overflow-wrap: anywhere; text-wrap: balance; }
+  .ornament { display: block; width: 132px; height: 14px; margin: 18px auto 22px; }
+
+  /* Event details: centred lines divided by hairlines, the way printed invitations set them. */
+  .details { margin: 0 auto 24px; max-width: 320px; }
+  .details div { padding: 10px 0; }
+  .details div + div { border-top: 1px solid rgba(35, 25, 21, .1); }
+  .details dt { font: 400 .78rem var(--sans); letter-spacing: .06em; color: var(--ink-soft); }
+  .details dd { margin: 3px 0 0; font-family: var(--serif); font-weight: 600; font-size: 1.28rem; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+
+  .msg { margin: 0 auto 20px; max-width: 34ch; font-family: var(--serif); font-size: 1.2rem; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; text-wrap: pretty; }
+  .sign { margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--ink-soft); }
+  .sign span { display: block; margin-top: 2px; font-style: normal; font-weight: 600; font-size: 1.45rem; color: var(--velvet); overflow-wrap: anywhere; }
+
+
+  /* Countdown to Christmas, set like a small printed panel under the signature */
+  .countdown { margin: 22px auto 0; max-width: 320px; padding-top: 16px; border-top: 1px solid rgba(212, 166, 74, .6); }
+  .cd-head { margin: 0 0 10px; font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: var(--ink-soft); }
+  .cd-row { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .cd-row > div + div { border-left: 1px solid rgba(35, 25, 21, .12); }
+  .cd-n { display: block; font-family: var(--serif); font-weight: 600; font-size: 1.9rem; line-height: 1; color: var(--velvet); font-variant-numeric: lining-nums tabular-nums; }
+  .cd-u { display: block; margin-top: 5px; font: 400 .72rem var(--sans); color: var(--ink-soft); }
+  .countdown.is-today .cd-head { margin: 0; font-size: 1.45rem; font-weight: 600; color: var(--velvet); }
+
+  /* Reply card: a tear-off slip at the foot of the invitation. */
+  .rsvp { margin: 28px -10px 0; padding: 20px 16px 16px; border-radius: 10px; background: rgba({{rsvpTint}}, .3); }
+  .rsvp-q { margin: 0 0 12px; font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: var(--ink); }
+  .rsvp-btns { display: flex; justify-content: center; gap: 8px; }
+  .rsvp-btns button { flex: 0 1 112px; min-height: 44px; min-width: 0; padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--velvet); background: transparent; color: var(--velvet); font: 600 .95rem var(--sans); cursor: pointer; transition: background .2s ease, color .2s ease; }
+  .rsvp-btns button:first-child { background: var(--velvet); color: var(--ivory); }
+  .rsvp-btns button:hover, .rsvp-btns button:focus-visible { background: var(--velvet-deep); color: var(--ivory); outline: none; box-shadow: 0 0 0 3px rgba(212, 166, 74, .55); }
+  .rsvp-hint { margin: 10px 0 0; font-size: .78rem; color: var(--ink-soft); }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin-top: 14px; }
+  a.act { display: inline-flex; align-items: center; }
+  .act[hidden] { display: none; }
+  .act { font: 500 .9rem var(--sans); color: var(--ink-soft); background: none; border: 0; padding: 8px 4px; min-height: 44px; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(212, 166, 74, .8); text-underline-offset: 4px; }
+  .act:hover, .act:focus-visible { color: var(--velvet); outline: none; }
+
+  .credit { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; padding: 0 16px 22px; text-align: center; font-size: .8rem; line-height: 1.5; color: rgba(246, 239, 223, .65); }
+  .credit a { color: var(--gold-soft); }
+  .credit p { margin: 6px 0 0; }
+  .credit strong { color: var(--ivory); font-weight: 500; }
+  .toast { position: fixed; left: 50%; bottom: 22px; z-index: 20; transform: translate(-50%, 20px); opacity: 0; max-width: min(92vw, 420px); padding: 10px 16px; border-radius: 12px; background: rgba({{toastTint}}, .95); border: 1px solid rgba(232, 199, 126, .4); color: var(--ivory); font-size: .88rem; text-align: center; transition: opacity .3s ease, transform .3s var(--ease-out); pointer-events: none; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+
+  /* ---------- Christmas layer: lights, sleighs, Santa, holly ---------- */
+  .strand { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: min(760px, 100%); height: 92px; z-index: 1; pointer-events: none; }
+  .strand svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .strand path { fill: none; stroke: #{{cord}}; stroke-width: 1.5; }
+  .bulb {
+    position: absolute; width: 12px; height: 17px; margin: -8px 0 0 -6px;
+    border-radius: 50% 50% 46% 46% / 42% 42% 58% 58%;
+    background: radial-gradient(circle at 40% 35%, #fff8e0 0%, var(--c) 45%, #2a0f08 150%);
+    box-shadow: 0 0 8px 1px var(--c), 0 0 26px 4px color-mix(in srgb, var(--c) 45%, transparent);
+    animation: breathe var(--speed, 3.2s) ease-in-out infinite; animation-delay: var(--d, 0s);
+  }
+  .bulb::before { content: ""; position: absolute; top: -3px; left: 2px; width: 8px; height: 4px; background: #{{cord}}; border-radius: 1px; }
+  @keyframes breathe { 0%, 100% { opacity: .95; } 50% { opacity: .38; } }
+  .sky { position: fixed; top: 70px; left: 0; right: 0; height: 130px; overflow: hidden; pointer-events: none; z-index: 1; }
+  .sleigh { position: absolute; left: 0; top: var(--y, 0px); width: 330px; height: 110px; opacity: .55; animation: fly var(--dur, 30s) linear infinite; animation-delay: var(--delay, 0s); will-change: transform; }
+  .sleigh-inner { transform: scale(var(--s, 1)); transform-origin: 0 0; }
+  .sleigh-inner svg { display: block; width: 330px; height: 110px; overflow: visible; animation: bob .5s ease-in-out infinite alternate; }
+  @keyframes fly { from { transform: translateX(-400px); } to { transform: translateX(calc(100vw + 400px)); } }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+  .legs { transform-box: fill-box; transform-origin: 50% 0; animation: gallop .5s ease-in-out infinite alternate; }
+  .legs.b { animation-delay: -.25s; }
+  @keyframes gallop { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+  .gift-bob { animation: bob .45s ease-in-out infinite alternate; }
+  .reins { stroke: #6b4226; stroke-width: 1; fill: none; opacity: .8; }
+  .flyby { position: fixed; left: 0; top: 30vh; z-index: 6; width: 330px; height: 110px; pointer-events: none; animation: flyby 3s cubic-bezier(.4, 0, .2, 1) both; }
+  .flyby .sleigh-inner { transform: scale(1.15); }
+  @keyframes flyby { from { transform: translateX(-380px); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } to { transform: translateX(calc(100vw + 380px)); opacity: 0; } }
+  .santa { position: absolute; top: -40px; right: 14px; width: 84px; height: 92px; pointer-events: none; z-index: 3; transform-origin: 50% 90%; backface-visibility: hidden; animation: santaTurn 4.5s ease-in-out infinite; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); }
+  .santa svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  /* Santa stays a little in front of the card (translateZ) so the card's 3D turn never slices through him. */
+  @keyframes santaTurn { 0%, 100% { transform: translateZ(24px) rotate(-5deg); } 50% { transform: translateZ(24px) rotate(5deg) translateY(-4px); } }
+{{hollyCss}}
+  .calm .sleigh, .calm .flyby { display: none; }
+  @media (max-width: 480px) {
+    .santa { width: 64px; height: 70px; top: -30px; right: 10px; }
+    .bulb { width: 10px; height: 14px; }
+    .strand { height: 74px; }
+{{hollyCssSmall}}
+  }
+  @media (max-width: 480px) { .invite { padding: 44px 24px 24px; } .rsvp { margin: 24px -6px 0; } .stage { padding-top: 46px; } }
+
+  /* ---------- Santa layout (layout=santa): your picture is the card, whole and uncut (/assets/santa/scene.webp).
+     The words sit inside its cream panel: the panel's edges, measured on the 1304 x 681 picture, are 330-1005 across
+     and 215-585 down. Santa peeks over the top; the snowman and more presents stand in the picture's snow
+     (the picture already has its own lamp, so the separate lamp is not used).
+     Sizes are in cqw (hundredths of the card's width), so everything keeps its place at any screen size. ---------- */
+  html body[data-layout="santa"] { background: #3d0812 radial-gradient(120% 70% at 50% 18%, #9a2235 0%, #6b1222 48%, #3d0812 100%) no-repeat fixed; }
+  [data-layout="santa"] .card-wrap { width: min(1100px, calc(100% - 24px)); margin: clamp(80px, 13vw, 150px) 0 24px; container-type: inline-size; }
+  [data-layout="santa"] .invite {
+    z-index: 1; aspect-ratio: 1304 / 681; border-radius: 0; box-shadow: none; filter: drop-shadow(0 16px 24px rgba(30, 4, 10, .5));
+    background: url(/assets/santa/scene.webp) center / 100% 100% no-repeat;
+    padding: 18cqw 22.9cqw 7.2cqw 25.3cqw;   /* top clears the bow */
+    display: grid; grid-template-columns: 1fr 1fr; column-gap: 3cqw; align-content: center; align-items: center;
+  }
+  [data-layout="santa"] .invite::after, [data-layout="santa"] .invite .foil, [data-layout="santa"] .invite .rp-edge, [data-layout="santa"] .invite .rp-sheen,
+  [data-layout="santa"] .invite .santa, [data-layout="santa"] .invite .popup { display: none; }
+  /* Left half of the panel: who it is for, the headline, the message, the signature. Right half: the details and the countdown. */
+  [data-layout="santa"] .invite > .photo, [data-layout="santa"] .invite > .for, [data-layout="santa"] .invite > h1, [data-layout="santa"] .invite > .ornament,
+  [data-layout="santa"] .invite > .msg, [data-layout="santa"] .invite > .sign { grid-column: 1; }
+  [data-layout="santa"] .invite > .details { grid-column: 2; grid-row: span 4; align-self: center; }
+  [data-layout="santa"] .invite > .countdown { grid-column: 2; grid-row: span 3; align-self: start; }
+  /* With no details or countdown, the words use the whole panel. */
+  [data-layout="santa"] .invite:not(:has(> .details:not([hidden]), > .countdown:not([hidden]))) { grid-template-columns: 1fr; }
+  [data-layout="santa"] .photo { width: 7cqw; height: 8.6cqw; margin: 0 auto .8cqw; border-radius: 3.5cqw 3.5cqw .6cqw .6cqw; }
+  .rs-below { position: relative; z-index: 3; display: grid; gap: 10px; justify-items: center; margin-top: 18px; text-align: center; }
+  .rs-below .rsvp { margin: 0; max-width: 420px; width: 100%; background: rgba(251, 246, 234, .95); border: 1px solid var(--gold); border-top-style: solid; }
+  .rs-art { position: absolute; pointer-events: none; user-select: none; height: auto; }
+  .rs-santa { z-index: -1; left: 50%; top: 0; width: 22%; margin-top: -17.5%; translate: -50% 0; }
+  .rs-presents { z-index: 2; left: 1.5%; top: 41cqw; width: 12%; }
+  .rs-snowman { z-index: 2; right: 1.5%; top: 37.5cqw; width: 9.5%; }
+  /* The opening object is not needed once this card is open (Classic tucks it under the card). */
+  [data-layout="santa"] .stage.s4 > :first-child { visibility: hidden; }
+  /* They arrive once the card is open: Santa pops up from behind it, the others settle beside it. */
+  .rs-santa, .rs-snowman, .rs-presents { opacity: 0; transition: opacity .7s ease, transform .9s cubic-bezier(.3, 1.4, .5, 1); }
+  .rs-santa { transform: translateY(28%); } .rs-snowman, .rs-presents { transform: translateY(14px) scale(.9); }
+  .s4 .rs-santa, .s4 .rs-snowman, .s4 .rs-presents { opacity: 1; transform: none; }
+  .s4 .rs-santa { transition-delay: .9s; } .s4 .rs-presents { transition-delay: 1.25s; } .s4 .rs-snowman { transition-delay: 1.4s; }
+
+  [data-layout="santa"] .for { font-style: normal; font-size: 1.45cqw; color: var(--ink); }
+  [data-layout="santa"] .for strong { color: inherit; font-weight: 500; }
+  [data-layout="santa"] .for::before, [data-layout="santa"] .for::after { content: ""; display: inline-block; width: 3cqw; height: 1px; margin: 0 .8cqw; vertical-align: middle; background: linear-gradient(90deg, transparent, var(--gold)); }
+  [data-layout="santa"] .for::after { transform: scaleX(-1); }
+  [data-layout="santa"] h1 { margin-top: .5cqw; font-weight: 700; font-size: calc(4.6cqw * min(1, 16 / max(16, var(--n, 16)))); line-height: .95; text-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 2px 6px rgba(122, 20, 38, .15); }
+  [data-layout="santa"] .details { display: grid; grid-template-columns: 1fr 1fr; gap: .8cqw; max-width: none; margin: 0 0 1cqw; }
+  [data-layout="santa"] .ornament { width: 10cqw; height: 1.1cqw; margin: 1cqw auto; }
+  [data-layout="santa"] .msg { max-width: none; margin: 0 auto .8cqw; font-size: 1.3cqw; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+  [data-layout="santa"] .sign { font-size: 1.2cqw; }
+  [data-layout="santa"] .sign span { font-size: 2.7cqw; }
+  [data-layout="santa"] .details div, [data-layout="santa"] .details div + div {
+    position: relative; padding: .8cqw .6cqw .8cqw 3.5cqw; text-align: left; border: 1px solid rgba(212, 166, 74, .6); border-radius: 1cqw;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 248, 232, .45)); box-shadow: inset 0 1px 0 #fff, 0 3px 8px -5px rgba(90, 50, 20, .45);
+  }
+  [data-layout="santa"] .details div::before { content: ""; position: absolute; left: .8cqw; top: 50%; width: 2cqw; height: 2cqw; translate: 0 -50%; background: var(--velvet); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+  [data-layout="santa"] .details dt { font-size: .72cqw; letter-spacing: .1em; text-transform: uppercase; }
+  [data-layout="santa"] .details dd { margin-top: .2cqw; font-size: 1.15cqw; }
+  [data-layout="santa"] .details div:last-child:nth-child(odd):not(:nth-child(5)) { grid-column: 1 / -1; }
+  /* The fifth detail is the highlight, like "What to bring". */
+  [data-layout="santa"] .details div:nth-child(5) { grid-column: 1 / -1; padding: .4cqw 0 0; text-align: center; border: 0; background: none; box-shadow: none; }
+  [data-layout="santa"] .details div:nth-child(5)::before { display: none; }
+  [data-layout="santa"] .details div:nth-child(5) dt { display: flex; align-items: center; justify-content: center; gap: .8cqw; color: var(--velvet); font-weight: 500; font-size: .8cqw; }
+  [data-layout="santa"] .details div:nth-child(5) dt::before, [data-layout="santa"] .details div:nth-child(5) dt::after { content: ""; flex: 0 1 4cqw; height: 1px; background: var(--gold); }
+  [data-layout="santa"] .details div:nth-child(5) dd { font-size: 1.6cqw; font-weight: 700; color: var(--velvet); }
+  [data-icon="cal"] { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M7 2h2v2h6V2h2v2h2.5A1.5 1.5 0 0 1 21 5.5v14a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-14A1.5 1.5 0 0 1 4.5 4H7zM5 9v10h14V9zm2 2h3v3H7zm5 0h3v3h-3z'/></svg>"); } [data-icon="pin"] { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'/></svg>"); } [data-icon="food"] { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M7 2h1.5v7a2 2 0 0 0 1.5 1.9V22h-2V11a3.5 3.5 0 0 1-2.5-3.4V2H7v5h1V2zm-3 0h1.5v5.6A3.5 3.5 0 0 0 5 8.5V2zm12.5 0C18.4 2 20 4.5 20 8.5c0 2.3-1 3.8-2.5 4.3V22h-2V2z'/></svg>"); }
+  [data-icon="dress"] { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M8 3l4 2 4-2 5 3-2 5-2-1v11H7V10l-2 1-2-5zm2 7v2h4v-2zm0 4v2h4v-2z'/></svg>"); } [data-icon="gift"] { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M4 9h16v4H4zm1 5h6v7H5zm8 0h6v7h-6zM11 9h2v12h-2zm1-1c-1-3-5-5-6-3s3 3 6 3zm0 0c1-3 5-5 6-3s-3 3-6 3z'/></svg>"); } [data-icon="star"] { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z'/></svg>"); }
+  [data-layout="santa"] .msg { font-style: italic; }
+  [data-layout="santa"] .countdown { max-width: none; margin: .6cqw 0 0; padding: .7cqw .5cqw .8cqw; border: 1.5px solid var(--gold); border-radius: 1.2cqw; color: var(--ivory);
+    background: radial-gradient(120% 100% at 50% 0%, #a3263a, var(--velvet) 55%, var(--velvet-deep)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 10px 22px -10px rgba(60, 8, 18, .7); }
+  [data-layout="santa"] .cd-head, [data-layout="santa"] .countdown.is-today .cd-head { display: flex; align-items: center; justify-content: center; gap: .8cqw; margin: 0 0 .4cqw; color: var(--ivory); font-size: 1.2cqw; font-style: normal; }
+  [data-layout="santa"] .cd-head::before, [data-layout="santa"] .cd-head::after { content: ""; flex: 0 1 3cqw; height: 1px; background: var(--gold-soft); }
+  [data-layout="santa"] .cd-n { color: #fff8ea; font-size: 2.2cqw; }
+  [data-layout="santa"] .cd-u { margin-top: .3cqw; color: rgba(246, 239, 223, .85); font-size: .75cqw; }
+  [data-layout="santa"] .cd-row > div + div { border-left-color: rgba(246, 239, 223, .22); }
+  [data-layout="santa"] .actions { gap: 10px; margin: 0; }
+  [data-layout="santa"] #cal, [data-layout="santa"] #share { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 10px 20px; border-radius: 999px; text-decoration: none; font-weight: 500; font-size: .95rem; }
+  [data-layout="santa"] #cal { color: var(--velvet); background: linear-gradient(180deg, #fffaf0, #f2e5c9); border: 1px solid var(--gold); box-shadow: 0 4px 10px -6px rgba(90, 50, 20, .6); }
+  [data-layout="santa"] #share { color: var(--ivory); background: linear-gradient(180deg, #a3263a, var(--velvet-deep)); border: 1px solid var(--gold); box-shadow: 0 4px 10px -6px rgba(60, 8, 18, .8); }
+  [data-layout="santa"] #cal::before, [data-layout="santa"] #share::before { content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+  [data-layout="santa"] #cal { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M7 2h2v2h6V2h2v2h2.5A1.5 1.5 0 0 1 21 5.5v14a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-14A1.5 1.5 0 0 1 4.5 4H7zM5 9v10h14V9zm2 2h3v3H7zm5 0h3v3h-3z'/></svg>"); } [data-layout="santa"] #share { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z'/></svg>"); }
+  [data-layout="santa"] #cal:hover, [data-layout="santa"] #cal:focus-visible, [data-layout="santa"] #share:hover, [data-layout="santa"] #share:focus-visible { box-shadow: 0 0 0 3px rgba(212, 166, 74, .55); }
+  [data-layout="santa"] #makeOwn { flex-basis: 100%; justify-content: center; color: var(--gold-soft); text-decoration-color: rgba(232, 199, 126, .5); }
+  /* Phones held upright: the panel is too small for every word, so the picture stays whole at the top with the greeting
+     inside its panel, and the card continues on the same cream paper just below it. Turned sideways, the phone shows it
+     all inside the picture, like a computer. */
+  @media (max-width: 640px) and (orientation: portrait) {
+    [data-layout="santa"] .card-wrap { width: calc(100% - 16px); margin-top: 74px; }
+    [data-layout="santa"] .invite {
+      aspect-ratio: auto; display: block; padding: 55cqw 5.5cqw 5cqw; border-radius: 0 0 14px 14px;
+      background: url(/assets/santa/scene.webp) top / 100% auto no-repeat, linear-gradient(#fbf3e0, #f1e3c4) 0 50cqw / 100% calc(100% - 50cqw) no-repeat;
+    }
+    [data-layout="santa"] .invite > .for { position: absolute; left: 25.3cqw; right: 22.9cqw; top: 17.4cqw; font-size: 3.5cqw; }
+    [data-layout="santa"] .invite > h1 { position: absolute; left: 25.3cqw; right: 22.9cqw; top: 23cqw; margin: 0; font-size: calc(8.4cqw * min(1, 16 / max(16, var(--n, 16)))); }
+    [data-layout="santa"] .invite > .ornament { width: 30cqw; height: 3.4cqw; margin: 0 auto 4cqw; }
+    [data-layout="santa"] .photo { width: 22cqw; height: 27cqw; margin: 0 auto 4cqw; border-radius: 11cqw 11cqw 2cqw 2cqw; }
+    [data-layout="santa"] .details { gap: 2.4cqw; margin-bottom: 4cqw; }
+    [data-layout="santa"] .details div, [data-layout="santa"] .details div + div { padding: 10cqw 2cqw 2.6cqw; text-align: center; border-radius: 3cqw; }
+    [data-layout="santa"] .details div::before { left: 50%; top: 2.6cqw; translate: -50% 0; width: 6cqw; height: 6cqw; }
+    [data-layout="santa"] .details dt { font-size: 2.6cqw; } [data-layout="santa"] .details dd { font-size: 4cqw; margin-top: .6cqw; }
+    [data-layout="santa"] .details div:nth-child(5) dt { font-size: 2.8cqw; gap: 2.4cqw; } [data-layout="santa"] .details div:nth-child(5) dt::before, [data-layout="santa"] .details div:nth-child(5) dt::after { flex-basis: 12cqw; }
+    [data-layout="santa"] .details div:nth-child(5) dd { font-size: 5.6cqw; }
+    [data-layout="santa"] .msg { font-size: 4.6cqw; margin-bottom: 4cqw; -webkit-line-clamp: none; line-clamp: none; }
+    [data-layout="santa"] .sign { font-size: 4.2cqw; } [data-layout="santa"] .sign span { font-size: 9cqw; }
+    [data-layout="santa"] .countdown { margin: 5cqw -1cqw 0; padding: 3cqw 2cqw; border-radius: 4cqw; }
+    [data-layout="santa"] .cd-head, [data-layout="santa"] .countdown.is-today .cd-head { font-size: 4.4cqw; gap: 2.4cqw; margin-bottom: 1.6cqw; }
+    [data-layout="santa"] .cd-head::before, [data-layout="santa"] .cd-head::after { flex-basis: 8cqw; }
+    [data-layout="santa"] .cd-n { font-size: 7.4cqw; } [data-layout="santa"] .cd-u { font-size: 2.8cqw; margin-top: 1cqw; }
+    .rs-santa { width: 44%; margin-top: -26%; }
+    .rs-presents { display: none; }
+    .rs-snowman { width: 11%; right: 1%; top: 38cqw; }
+    [data-layout="santa"] .actions { gap: 8px; }
+    [data-layout="santa"] #cal, [data-layout="santa"] #share { padding: 10px 15px; font-size: .9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rs-santa, .rs-snowman, .rs-presents { transition: none; transform: none; opacity: 1; } }
+  /* Gentler motion: everything still happens, just without movement. */
+  .calm *, .calm *::before, .calm *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
+</style>
+</head>
+<body>
+<noscript><div style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:24px;background:#0f2219;color:#f4ecdc;font:400 1.1rem/1.5 Jost,system-ui,sans-serif;text-align:center"><p style="max-width:22em;margin:0">This Christmas card opens with JavaScript, which is turned off in this browser. Turn it on in your browser settings, or open the link in Chrome or Safari.</p></div></noscript>
+<script src="/assets/js/card-3d.js?v=5"></script>
+<canvas id="snow" aria-hidden="true"></canvas>
+{{extraCanvas}}
+<audio id="bells" src="/assets/audio/jingle-bells.mp3" loop preload="none"></audio>
+
+<div class="strand" aria-hidden="true"><svg id="wire"><path id="wirePath" d=""></path></svg></div>
+<div class="sky" id="sky" aria-hidden="true"></div>
+<template id="sleighTpl">
+  <div class="sleigh"><div class="sleigh-inner">
+    <svg viewBox="0 0 330 110">
+      <path class="reins" d="M128 58 L150 44 M128 58 L196 40 M128 58 L250 36"/>
+      <g transform="translate(150 40)">
+        <g class="legs"><path d="M-14 18 L-18 40 M-6 18 L-8 40" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="legs b"><path d="M8 18 L6 40 M16 18 L18 40" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/></g>
+        <ellipse cx="0" cy="12" rx="20" ry="10" fill="#9a6a44"/>
+        <path d="M16 6 L26 -4" stroke="#9a6a44" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="28" cy="-7" r="6" fill="#9a6a44"/>
+        <circle cx="34" cy="-7" r="2.2" fill="#b23e2b"/>
+        <path d="M26 -12 L22 -24 M26 -12 L33 -22 M22 -24 L18 -27 M33 -22 L39 -26" stroke="#5a3a22" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(205 38)">
+        <g class="legs"><path d="M-14 18 L-18 40 M-6 18 L-8 40" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="legs b"><path d="M8 18 L6 40 M16 18 L18 40" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/></g>
+        <ellipse cx="0" cy="12" rx="20" ry="10" fill="#8a5a3b"/>
+        <path d="M16 6 L26 -4" stroke="#8a5a3b" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="28" cy="-7" r="6" fill="#8a5a3b"/>
+        <path d="M26 -12 L22 -24 M26 -12 L33 -22 M22 -24 L18 -27 M33 -22 L39 -26" stroke="#5a3a22" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(260 36)">
+        <g class="legs"><path d="M-14 18 L-18 40 M-6 18 L-8 40" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="legs b"><path d="M8 18 L6 40 M16 18 L18 40" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/></g>
+        <ellipse cx="0" cy="12" rx="20" ry="10" fill="#9a6a44"/>
+        <path d="M16 6 L26 -4" stroke="#9a6a44" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="28" cy="-7" r="6" fill="#9a6a44"/>
+        <path d="M26 -12 L22 -24 M26 -12 L33 -22 M22 -24 L18 -27 M33 -22 L39 -26" stroke="#5a3a22" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g>
+      <path d="M40 60 Q40 72 60 72 L124 72 Q134 72 132 60 L126 40 L44 40 Z" fill="#b23e2b"/>
+      <path d="M32 84 Q90 94 146 80" stroke="#e4b248" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="68" cy="34" r="9" fill="#f2c9a0"/>
+      <path d="M59 30 Q62 14 72 16 Q80 14 78 30 Z" fill="#b23e2b"/>
+      <circle cx="78" cy="14" r="3" fill="#f5eedc"/>
+      <path d="M60 36 Q68 46 76 36 Q70 42 68 42 Q66 42 60 36 Z" fill="#f5eedc"/>
+      <ellipse cx="68" cy="56" rx="13" ry="15" fill="#b23e2b"/>
+      <path d="M58 52 Q68 58 78 52" stroke="#1c1210" stroke-width="2" fill="none"/>
+      <path d="M82 46 Q92 32 94 22" stroke="#f2c9a0" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g class="gift-bob">
+        <rect x="92" y="10" width="26" height="22" fill="#1f5a3c" stroke="#e4b248" stroke-width="1.5"/>
+        <path d="M105 10 V32 M92 21 H118" stroke="#b23e2b" stroke-width="3"/>
+        <circle cx="105" cy="9" r="3" fill="#e4b248"/>
+      </g>
+    </svg>
+  </div></div>
+</template>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ic-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ic-calm" viewBox="0 0 24 24"><path d="M3 12c2.5-3 4.5-3 7 0s4.5 3 7 0 3.5-2 4-1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+<div class="corner">
+  <button class="corner-btn skip-btn" id="skip" type="button">Skip</button>
+  <button class="corner-btn" id="bellsBtn" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#ic-sound"/></svg><span>Music</span></button>
+  <button class="corner-btn" id="calmBtn" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-calm"/></svg><span>Less motion</span></button>
+</div>
+
+<main class="stage" id="stage">
+{{objectHtml}}
+  </div>
+
+  <div class="card-wrap" id="cardWrap">
+  <article class="invite" id="invite" tabindex="-1" aria-label="Your card">
+    <span class="foil" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div class="santa" aria-hidden="true">
+        <svg viewBox="0 0 100 110">
+          <defs>
+            <radialGradient id="santaSkin" cx="36%" cy="32%" r="75%">
+              <stop offset="0" stop-color="#fbe0c4"/>
+              <stop offset="0.7" stop-color="#f2c09a"/>
+              <stop offset="1" stop-color="#d9986f"/>
+            </radialGradient>
+            <linearGradient id="santaHat" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#d4493a"/>
+              <stop offset="1" stop-color="#8f1d2b"/>
+            </linearGradient>
+            <radialGradient id="santaFur" cx="40%" cy="30%" r="70%">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#dfe6ea"/>
+            </radialGradient>
+          </defs>
+          <!-- hat -->
+          <path d="M20 40 C 22 18, 40 6, 60 8 C 72 10, 80 22, 84 40 Z" fill="url(#santaHat)"/>
+          <path d="M60 8 C 74 12, 80 24, 84 40" fill="none" stroke="#5e1220" stroke-opacity=".25" stroke-width="2"/>
+          <circle cx="86" cy="12" r="8" fill="url(#santaFur)"/>
+          <!-- fur trim -->
+          <rect x="16" y="34" width="72" height="14" rx="7" fill="url(#santaFur)"/>
+          <!-- face -->
+          <ellipse cx="50" cy="60" rx="26" ry="27" fill="url(#santaSkin)"/>
+          <!-- beard -->
+          <path d="M23 58 C 22 84, 34 100, 50 100 C 66 100, 78 84, 77 58 C 72 70, 64 74, 58 72 C 54 76, 46 76, 42 72 C 36 74, 28 70, 23 58 Z" fill="url(#santaFur)"/>
+          <path d="M34 92 Q 50 102 66 92" fill="none" stroke="#c9d2d8" stroke-width="1.5" opacity=".7"/>
+          <!-- eyes, brows, cheeks, nose, smile -->
+          <circle cx="41" cy="56" r="2.8" fill="#1c1210"/>
+          <circle cx="59" cy="56" r="2.8" fill="#1c1210"/>
+          <circle cx="41.8" cy="55" r=".9" fill="#fff"/>
+          <circle cx="59.8" cy="55" r=".9" fill="#fff"/>
+          <path d="M36 50 Q 41 47 45 49 M55 49 Q 59 47 64 50" fill="none" stroke="#f5eedc" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="34" cy="65" rx="4.5" ry="3" fill="#e8838a" opacity=".55"/>
+          <ellipse cx="66" cy="65" rx="4.5" ry="3" fill="#e8838a" opacity=".55"/>
+          <ellipse cx="50" cy="64" rx="4" ry="3.2" fill="#e08a6e"/>
+          <path d="M45 72 Q 50 75 55 72" fill="none" stroke="#8f3b2a" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+    <div class="popup" id="popup" aria-hidden="true">
+      <div class="pl pl1">
+        <svg viewBox="0 0 400 120"><path d="M0 120 V84 C50 64 90 70 130 74 C170 78 196 58 236 60 C286 62 322 48 400 66 V120Z" fill="#{{popupHill}}"/>
+          <path d="M70 30 l2 5 5 1 -4 3 1 5 -4-3 -4 3 1-5 -4-3 5-1z M332 22 l1.6 4 4 .8 -3 2.4 .8 4 -3.4-2.2 -3.4 2.2 .8-4 -3-2.4 4-.8z M300 52 l1.2 3 3 .6 -2.4 1.8 .6 3 -2.4-1.6 -2.4 1.6 .6-3 -2.4-1.8 3-.6z" fill="#d4a64a"/></svg>
+        <div class="monogram" id="monogram"></div>
+      </div>
+      <div class="pl pl2"><svg viewBox="0 0 400 120"><path d="M40 68 L51.6 91.4 L46.4 91.4 L56.1 113.8 L23.9 113.8 L33.6 91.4 L28.4 91.4Z M37 113.8 h6 V120 h-6Z M78 54 L92.7 83.7 L86.2 83.7 L98.5 112.1 L57.5 112.1 L69.8 83.7 L63.3 83.7Z M75 112.1 h6 V120 h-6Z M118 72 L128.7 93.6 L124.0 93.6 L132.9 114.2 L103.1 114.2 L112.0 93.6 L107.3 93.6Z M115 114.2 h6 V120 h-6Z M286 70 L297.2 92.5 L292.2 92.5 L301.5 114.0 L270.5 114.0 L279.8 92.5 L274.8 92.5Z M283 114.0 h6 V120 h-6Z M326 50 L341.6 81.5 L334.7 81.5 L347.7 111.6 L304.3 111.6 L317.3 81.5 L310.4 81.5Z M323 111.6 h6 V120 h-6Z M366 66 L378.1 90.3 L372.7 90.3 L382.7 113.5 L349.3 113.5 L359.3 90.3 L353.9 90.3Z M363 113.5 h6 V120 h-6Z" fill="#1f5a3c"/></svg></div>
+      <div class="pl pl3"><svg viewBox="0 0 400 120">
+        <path d="M0 120 V106 C60 96 120 110 200 104 C280 98 340 108 400 100 V120Z" fill="#fbf7ee"/>
+        <rect class="house" x="170" y="76" width="60" height="32"/>
+        <path d="M162 80 L200 52 L238 80Z" fill="#fbf7ee"/><path d="M168 80 L200 57 L232 80Z" fill="#000" opacity=".12"/>
+        <rect x="214" y="58" width="8" height="14" class="house"/><rect x="179" y="84" width="14" height="11" rx="1" fill="#f4c45e"/>
+        <rect x="203" y="86" width="13" height="22" rx="1.5" fill="#000" opacity=".4"/><circle cx="212" cy="98" r="1" fill="#e9b949"/>
+        <path d="M168 76 Q200 70 232 76 L232 78 Q200 73 168 78Z" fill="#fbf7ee"/></svg></div>
+    </div>
+    <figure class="photo rv" id="photo" style="--i:0" hidden><img id="photoImg" alt="" decoding="async"></figure>
+    <p class="for rv" id="forLine" style="--i:1"></p>
+    <h1 class="rv" id="headline" style="--i:2"></h1>
+    <svg class="ornament rv" style="--i:2" viewBox="0 0 132 14" aria-hidden="true">
+      <path d="M2 7 H52 M80 7 H130" stroke="#d4a64a" stroke-width="1"/>
+      <path d="M66 1 L69 6 L74 7 L69 8 L66 13 L63 8 L58 7 L63 6 Z" fill="#d4a64a"/>
+      <circle cx="55" cy="7" r="1.4" fill="#d4a64a"/><circle cx="77" cy="7" r="1.4" fill="#d4a64a"/>
+    </svg>
+    <dl class="details rv" id="details" style="--i:3" hidden></dl>
+    <p class="msg rv" id="message" style="--i:4"></p>
+    <p class="sign rv" id="sign" style="--i:5" hidden>With love,<span id="signName"></span></p>
+    <div class="countdown rv" id="countdown" role="timer" style="--i:6" hidden>
+      <p class="cd-head">Until Christmas</p>
+      <div class="cd-row" aria-hidden="true">
+        <div><span class="cd-n" data-n="d">0</span><span class="cd-u" data-u="d">days</span></div>
+        <div><span class="cd-n" data-n="h">00</span><span class="cd-u" data-u="h">hours</span></div>
+        <div><span class="cd-n" data-n="m">00</span><span class="cd-u" data-u="m">minutes</span></div>
+        <div><span class="cd-n" data-n="s">00</span><span class="cd-u" data-u="s">seconds</span></div>
+      </div>
+    </div>
+    <section class="rsvp rv" id="rsvp" style="--i:6" aria-labelledby="rsvpQ" hidden>
+      <p class="rsvp-q" id="rsvpQ">Will you join us?</p>
+      <div class="rsvp-btns">
+        <button type="button" data-answer="yes">Yes</button>
+        <button type="button" data-answer="no">No</button>
+        <button type="button" data-answer="maybe">Maybe</button>
+      </div>
+      <p class="rsvp-hint" id="rsvpHint"></p>
+    </section>
+    <div class="actions rv" style="--i:7">
+      <button class="act" id="cal" type="button" hidden>Add to calendar</button>
+      <button class="act" id="share" type="button">Share</button>
+      <a class="act" id="makeOwn" href="/">Make your own card</a>
+    </div>
+  </article>
+  </div>
+</main>
+
+<footer class="credit">
+  Music: &ldquo;Jingle Bells&rdquo; by Kevin MacLeod (<a href="https://incompetech.com" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.
+  <p>Powered by <strong>Rato Panda Digitals</strong></p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/assets/js/countdown.js" defer></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const el = (tag, text) => { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; };
+
+  // ----- Read the card from the link. Values are length-limited and only ever shown as text.
+  // A card at a short address (/c/...) gets its details from the server; otherwise from the link.
+  const params = new URLSearchParams(window.RATO_CARD || location.search);
+  const clean = (v, max) => (v || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max);
+  const MAX = { name: 30, msg: 80, from: 30, note: 240, label: 20, value: 60 };
+  const WISH = 'Wishing you warmth, a little light in the dark, and a season that feels like home.';
+  const name = clean(params.get('to'), MAX.name);
+  const msg = clean(params.get('msg'), MAX.msg) || 'Merry Christmas';
+  const from = clean(params.get('from'), MAX.from);
+  const note = clean(params.get('note'), MAX.note) || WISH;
+  const extras = [];
+  for (let i = 1; i <= 4; i++) {
+    const label = clean(params.get('l' + i), MAX.label);
+    const value = clean(params.get('v' + i), MAX.value);
+    if (label && value) extras.push({ label, value });
+  }
+
+  // Event date (YYYY-MM-DD) and time (HH:MM): only well-formed values are used.
+  const dateStr = params.get('date') || '';
+  const timeStr = params.get('time') || '';
+  // A real calendar date only: 31 February is rejected rather than rolled over into March.
+  const [yy, mo, dd] = dateStr.split('-').map(Number);
+  const probe = new Date(yy, mo - 1, dd);
+  const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) && probe.getFullYear() === yy && probe.getMonth() === mo - 1 && probe.getDate() === dd;
+  const timeOk = dateOk && /^([01]\d|2[0-3]):[0-5]\d$/.test(timeStr);
+  const [hh, mi] = timeOk ? timeStr.split(':').map(Number) : [0, 0];
+  const start = dateOk ? new Date(yy, mo - 1, dd, hh, mi) : null;
+  const invited = dateOk || extras.length > 0;
+
+  // ----- Fill the {{fillComment}} and the card
+  document.title = (invited ? 'An invitation for ' : 'A Christmas card for ') + (name || 'you');
+{{fillObject}}
+
+  // Layout: Classic (the standard card) or Santa (layout=santa).
+  const layout = params.get('layout') === 'santa' ? 'santa' : 'classic';
+  if (layout === 'santa') {
+    document.body.dataset.layout = 'santa';
+    const wrap = $('#cardWrap');
+    [['santa', 'rs-santa'], ['presents', 'rs-presents'], ['snowman', 'rs-snowman']].forEach(([file, cls]) => {
+      const n = document.createElement('img');
+      n.className = 'rs-art ' + cls; n.setAttribute('aria-hidden', 'true');
+      n.alt = ''; n.decoding = 'async'; n.src = '/assets/santa/' + file + '.webp';
+      wrap.append(n);
+    });
+    // The reply box and the buttons sit under the picture, so the panel holds only the card's words.
+    const below = document.createElement('div'); below.className = 'rs-below';
+    below.append($('#rsvp'), $('.actions'));
+    wrap.append(below);
+  }
+
+  const forLine = $('#forLine');
+  if (invited) {
+    if (name) forLine.append(el('strong', name), ", you're invited");
+    else forLine.textContent = "You're invited";
+  } else {
+    forLine.append('Dear ', el('strong', name || 'friend'), ',');
+  }
+  // The headline is set letter by letter so it can be written in; screen readers get the whole text.
+  function inkHeadline(el, text) {
+    el.textContent = '';
+    el.setAttribute('aria-label', text);
+    // Letters of Devanagari and other joined scripts must stay together, so those animate word by word.
+    const byWord = /[^\u0000-\u024F\u2000-\u206F\s]/.test(text);
+    let n = 0;
+    text.split(/(\s+)/).forEach(part => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { el.append(' '); return; }
+      const word = document.createElement('span');
+      word.className = 'word'; word.setAttribute('aria-hidden', 'true');
+      for (const ch of byWord ? [part] : Array.from(part)) {
+        const c = document.createElement('span');
+        c.className = 'ch'; c.style.setProperty('--c', n++); c.textContent = ch;
+        word.append(c);
+      }
+      el.append(word);
+    });
+    const step = Math.min(45, 1400 / Math.max(1, n));
+    el.closest('.invite').style.setProperty('--step', step.toFixed(1) + 'ms');
+    el.closest('.invite').style.setProperty('--n', n);
+  }
+  inkHeadline($('#headline'), msg);
+  $('#message').textContent = note;
+  if (from) { $('#signName').textContent = from; $('#sign').hidden = false; }
+
+  const rows = [];
+  if (dateOk) {
+    let when = start.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
+    if (timeOk) when += ', ' + start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+    rows.push({ label: layout === 'santa' ? 'Date & time' : 'When', value: when });
+  }
+  rows.push(...extras);
+  if (rows.length) {
+    const dl = $('#details');
+    // Santa layout: each detail gets a small picture that matches its name.
+    const icon = label => /date|when|time/i.test(label) ? 'cal' : /place|where|venue|location|address/i.test(label) ? 'pin'
+      : /food|dinner|lunch|meal|menu|drink/i.test(label) ? 'food' : /dress|wear|attire|outfit/i.test(label) ? 'dress' : /bring|gift|present/i.test(label) ? 'gift' : 'star';
+    rows.slice(0, 5).forEach(r => {
+      const d = el('div'); d.append(el('dt', r.label), el('dd', r.value));
+      if (layout === 'santa') d.dataset.icon = icon(r.label);
+      dl.append(d);
+    });
+    dl.hidden = false;
+  }
+
+  // Optional photo: only an https address is used. If it cannot load, the frame stays hidden.
+  const photoUrl = (params.get('photo') || '').trim();
+  if (/^https:\/\/[^\s"'<>]{4,500}$/i.test(photoUrl)) {
+    const img = $('#photoImg');
+    img.addEventListener('load', () => { $('#photo').hidden = false; $('#popup').hidden = true; });
+    img.src = photoUrl;
+  }
+
+  // ----- Opening sequence
+  const stage = $('#stage'), seal = $('#{{sealId}}'), skip = $('#skip'), toast = $('#toast');
+  const isCalm = () => document.body.classList.contains('calm');
+  let timers = [], opened = false;
+  const at = (ms, fn) => timers.push(setTimeout(fn, isCalm() ? 0 : ms));
+  const cardWrap = $('#cardWrap'), {{objectRefs}}');
+  function done() {
+    skip.hidden = true;
+    seal.tabIndex = -1; seal.setAttribute('aria-hidden', 'true');
+    // Inside the maker's preview the guest is not here: the person typing keeps the keyboard.
+    if (window.top === window.self) requestAnimationFrame(() => requestAnimationFrame(() => $('#invite').focus({ preventScroll: true })));
+  }
+  // The {{tuckComment}} showing below it.
+  function tuck() {
+{{tuckCalc}}
+  }
+  // The {{growComment}}.
+  function reveal(animate) {
+    const from = {{growFrom}}.getBoundingClientRect();
+    tuck();
+    const to = cardWrap.getBoundingClientRect();
+    stage.classList.add('s1', 's2', 's3', 's4');
+    if (!animate || !cardWrap.animate) return;
+    const sx = from.width / to.width, sy = from.height / to.height;
+    const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+    const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+{{growAnim}}
+  }
+  function open() {
+    if (opened) return; opened = true;
+    startBells();
+    stage.classList.add('s1');
+{{openSteps}}
+  }
+  seal.addEventListener('click', open);
+  skip.addEventListener('click', () => {
+    if (!opened) { opened = true; startBells(); }
+    timers.forEach(clearTimeout); timers = [];
+    reveal(false); done();
+  });
+  addEventListener('resize', () => { if (stage.classList.contains('s4')) tuck(); });
+  // The 3D opening (/assets/js/opening-3d.js) plays over this page with these words, then hands over to the card.
+  window.RatoOpening = {
+    style: '{{openingInfo}}',
+    words: { to: name, headline: invited ? "You're invited" : msg, message: note, from },
+    initial: $('#monogram').textContent,
+    begin() { if (!opened) { opened = true; startBells(); } },
+    finish() { opened = true; timers.forEach(clearTimeout); timers = []; reveal(false); done(); }
+  };
+
+  // ----- The card tilts towards the pointer (mouse), or follows a sideways drag (touch), and the light moves with it.
+  const inviteEl = $('#invite');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const still = () => !stage.classList.contains('s4') || isCalm() || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = n => Math.max(-1, Math.min(1, n));
+  function tilt(mx, my, ry, rx) {
+    inviteEl.style.setProperty('--ry', (mx * ry).toFixed(2) + 'deg');
+    inviteEl.style.setProperty('--rx', (-my * rx).toFixed(2) + 'deg');
+    inviteEl.style.setProperty('--sx', mx.toFixed(3));
+  }
+  const untilt = () => ['--rx', '--ry', '--sx'].forEach(v => inviteEl.style.removeProperty(v));
+  if (!fine) stage.classList.add('touch');
+  if (fine) {
+    addEventListener('pointermove', e => {
+      if (still()) return;
+      const r = inviteEl.getBoundingClientRect();
+      tilt(clamp((e.clientX - (r.left + r.width / 2)) / r.width), clamp((e.clientY - (r.top + r.height / 2)) / r.height), 8, 6);
+    });
+    document.addEventListener('pointerleave', untilt);
+  } else {
+    // Sideways drags tilt the card; up and down still scroll the page.
+    let from = null;
+    inviteEl.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' || still() || e.target.closest('button, a')) return;
+      from = { x: e.clientX, y: e.clientY };
+      inviteEl.classList.add('touched', 'held'); inviteEl.classList.remove('spring');
+    });
+    inviteEl.addEventListener('pointermove', e => {
+      if (!from) return;
+      const r = inviteEl.getBoundingClientRect();
+      tilt(clamp((e.clientX - from.x) / (r.width * .5)), clamp((e.clientY - from.y) / (r.height * .3)), 16, 8);
+    });
+    const release = () => {
+      if (!from) return;
+      from = null;
+      inviteEl.classList.remove('held'); inviteEl.classList.add('spring');
+      untilt();
+    };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => inviteEl.addEventListener(t, release));
+  }
+
+  // ----- Gentler motion: full motion by default, with a button in the corner.
+  const calmBtn = $('#calmBtn');
+  function setCalm(on) {
+    document.body.classList.toggle('calm', on);
+    calmBtn.setAttribute('aria-pressed', String(on));
+    if (on) untilt();
+  }
+  calmBtn.addEventListener('click', () => setCalm(!isCalm()));
+  // Inside the card maker's preview, the "Make your own card" link would only open the maker inside itself.
+  if (window.top !== window.self) document.getElementById('makeOwn').hidden = true;
+
+  // ----- Bells: start on the first tap (browsers block sound before that) and fade in.
+  const bells = $('#bells'), bellsBtn = $('#bellsBtn');
+  let bellsOn = true, bellsUnavailable = false, fadeTimer = null;
+  function setBellsLabel() {
+    bellsBtn.setAttribute('aria-pressed', String(bellsOn));
+    bellsBtn.querySelector('use').setAttribute('href', bellsOn ? '#ic-sound' : '#ic-mute');
+  }
+  function startBells() {
+    if (!bellsOn || bellsUnavailable) return;
+    clearInterval(fadeTimer);
+    bells.volume = 0;
+    let p;
+    try { p = bells.play(); } catch (e) { blocked(); return; }
+    Promise.resolve(p).then(() => {
+      let v = 0;
+      fadeTimer = setInterval(() => { v = Math.min(.7, v + .035); bells.volume = v; if (v >= .7) clearInterval(fadeTimer); }, 100);
+    }).catch(blocked);
+  }
+  // Some phones refuse the first try. Then the button offers the music, and the next tap anywhere starts it.
+  function blocked() {
+    if (bellsUnavailable) return;
+    bellsOn = false; setBellsLabel();
+    const retry = e => {
+      document.removeEventListener('click', retry, true);
+      if (bellsBtn.contains(e.target) || bellsUnavailable) return;
+      bellsOn = true; setBellsLabel(); startBells();
+    };
+    document.addEventListener('click', retry, true);
+  }
+  bellsBtn.addEventListener('click', () => {
+    bellsOn = !bellsOn; setBellsLabel();
+    if (bellsOn) { if (opened) startBells(); } else bells.pause();
+  });
+  bells.addEventListener('error', () => { bellsUnavailable = true; bellsBtn.disabled = true; bellsBtn.querySelector('span').textContent = 'No music'; });
+
+  function say(text) { toast.textContent = text; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), 2800); }
+
+  // ----- RSVP: only shown when the sender added a WhatsApp number or email.
+  // Nothing is sent or stored by this page. The guest's own app opens with the reply ready.
+  const wa = (() => { const d = (params.get('wa') || '').replace(/[\s+()\-.]/g, ''); return /^\d{8,15}$/.test(d) ? d : ''; })();
+  const mail = (() => { const m = (params.get('mail') || '').trim().slice(0, 120); return /^[^\s@<>"',?&=]+@[^\s@<>"',?&=]+\.[^\s@<>"',?&=]+$/.test(m) ? m : ''; })();
+  if (wa || mail) {
+    const ANSWERS = { yes: "Yes, I'll be there!", no: "Sorry, I can't make it this time.", maybe: "I'm not sure yet. I'll let you know." };
+    $('#rsvpHint').textContent = wa
+      ? 'Opens WhatsApp with your reply ready. Nothing is saved on this site.'
+      : 'Opens your email app with your reply ready. Nothing is saved on this site.';
+    document.querySelectorAll('[data-answer]').forEach(b => b.addEventListener('click', () => {
+      const text = (name || 'A guest') + ' replies to your Christmas invitation: ' + ANSWERS[b.dataset.answer];
+      if (wa) window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      else location.href = 'mailto:' + mail + '?subject=' + encodeURIComponent('RSVP: ' + (name || 'Christmas invitation')) + '&body=' + encodeURIComponent(text);
+    }));
+    $('#rsvp').hidden = false;
+  }
+
+  // ----- Add to calendar: a .ics file made in the browser (Google, Apple and Outlook calendars).
+  if (dateOk) {
+    const cal = $('#cal');
+    cal.hidden = false;
+    const esc = s => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    const pad = n => String(n).padStart(2, '0');
+    const local = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00';
+    const day = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+    const place = extras.find(x => /place|where|venue|location|address|dinner at/i.test(x.label));
+    cal.addEventListener('click', () => {
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rato Panda Digitals//Invitation//EN', 'BEGIN:VEVENT',
+        'UID:' + stamp + '-' + Math.random().toString(36).slice(2, 8) + '@ratopanda', 'DTSTAMP:' + stamp];
+      if (timeOk) {
+        lines.push('DTSTART:' + local(start), 'DTEND:' + local(new Date(start.getTime() + 3 * 3600e3)));
+      } else {
+        lines.push('DTSTART;VALUE=DATE:' + day(start), 'DTEND;VALUE=DATE:' + day(new Date(start.getTime() + 864e5)));
+      }
+      lines.push('SUMMARY:' + esc(from ? msg + ' with ' + from : msg));
+      if (place) lines.push('LOCATION:' + esc(place.value));
+      lines.push('END:VEVENT', 'END:VCALENDAR');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+      a.download = 'invitation.ics';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      say('Calendar file downloaded. Open it to add the event.');
+    });
+  }
+
+  $('#share').addEventListener('click', async () => {
+    if (navigator.share) { try { await navigator.share({ title: document.title, url: location.href }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(location.href); say('Link copied'); } catch (e) { say('Copy the link from the address bar'); }
+  });
+
+  // ----- Lights: bulbs hang on a curve that matches the wire.
+  const strand = document.querySelector('.strand'), wirePath = $('#wirePath');
+  const colours = ['#ff7a4d', '#e4b248', '#f7e9b8', '#b23e2b', '#b7d3cb'];
+  const bulbCount = innerWidth < 480 ? 13 : 19, bulbs = [];
+  for (let i = 0; i < bulbCount; i++) {
+    const b = document.createElement('span');
+    b.className = 'bulb';
+    b.style.setProperty('--c', colours[i % colours.length]);
+    b.style.setProperty('--d', (Math.random() * 3).toFixed(2) + 's');
+    b.style.setProperty('--speed', (2.8 + Math.random() * 1.6).toFixed(2) + 's');
+    strand.appendChild(b); bulbs.push(b);
+  }
+  function layoutStrand() {
+    const w = strand.clientWidth, h = strand.clientHeight, top = 4, sag = h - top - 22;
+    const curve = t => top + sag * (1 - Math.pow(2 * t - 1, 2));
+    let d = '';
+    for (let k = 0; k <= 60; k++) { const t = k / 60; d += (k ? 'L' : 'M') + (t * w).toFixed(1) + ' ' + curve(t).toFixed(1) + ' '; }
+    wirePath.setAttribute('d', d);
+    wirePath.parentNode.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    bulbs.forEach((b, i) => { const t = (i + .5) / bulbCount; b.style.left = (t * w) + 'px'; b.style.top = curve(t) + 'px'; });
+  }
+  layoutStrand(); addEventListener('resize', layoutStrand);
+
+  // ----- A sleigh drifts across the sky, and a closer one flies past as the {{sleighComment}}.
+  const tpl = $('#sleighTpl');
+  const sleigh = tpl.content.firstElementChild.cloneNode(true);
+  sleigh.style.setProperty('--y', '10px'); sleigh.style.setProperty('--dur', '34s'); sleigh.style.setProperty('--delay', '-8s');
+  sleigh.querySelector('.sleigh-inner').style.setProperty('--s', .6);
+  $('#sky').appendChild(sleigh);
+  function flyby() {
+    if (isCalm()) return;
+    const f = tpl.content.firstElementChild.cloneNode(true);
+    f.className = 'flyby';
+    document.body.appendChild(f);
+    f.addEventListener('animationend', e => { if (e.target === f) f.remove(); });
+  }
+
+  // ----- Soft background snow
+  const cv = $('#snow'), cx = cv.getContext('2d');
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  let W, H, flakes = [];
+  const make = any => ({ x: Math.random() * W, y: any ? Math.random() * H : -10, r: (Math.random() * 1.7 + .6) * dpr, s: (Math.random() * .45 + .25) * dpr, d: Math.random() * 6.28, o: Math.random() * .45 + .2 });
+  function size() {
+    W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+    flakes = Array.from({ length: Math.min(80, Math.round(innerWidth * innerHeight / 15000)) }, () => make(true));
+  }
+  function draw() {
+    cx.clearRect(0, 0, W, H); cx.fillStyle = '#fff';
+    const still = isCalm();
+    for (const f of flakes) {
+      if (!still) { f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3 * dpr; if (f.y > H + 10) Object.assign(f, make(false)); }
+      cx.globalAlpha = f.o; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.28); cx.fill();
+    }
+    cx.globalAlpha = 1;
+{{frameExtra}}
+    requestAnimationFrame(draw);
+  }
+{{extraJs}}
+  size(); addEventListener('resize', size); draw();
+})();
+</script>
+<script src="/assets/js/card-status.js" defer></script>
+<script type="module" src="/assets/js/opening-3d.js?v=4"></script>
+</body>
+</html>

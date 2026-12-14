@@ -1,0 +1,201 @@
+<!--slot description-->
+card behind a pair of grand doors
+<!--slot ogText-->
+<meta property="og:description" content="The doors are about to open. Tap to step inside and see your card.">
+<meta property="og:image" content="/assets/og/og-doors.jpg">
+<!--slot palette-->
+    --velvet: #7a1a2a; --velvet-deep: #56101c;
+    --emerald: #2c1119; --emerald-deep: #12070b;
+    --gold: #dcae4c; --gold-soft: #f0d28a;
+<!--slot bodyGlow-->
+6%, #4e1f2a 0%, var(--emerald) 48
+<!--slot cornerTint-->
+22, 8, 12
+<!--slot objectCss-->
+  /* ---------- Grand doors ---------- */
+  .door-wrap { display: grid; justify-items: center; gap: 12px; transition: transform 1s var(--ease-out); }
+  .door-btn { position: relative; display: block; width: min(330px, 84vw); aspect-ratio: 320 / 400; padding: 0; border: 0; background: none; cursor: pointer;
+    transform-origin: 50% 58%; transition: transform 1.6s cubic-bezier(.45, 0, .2, 1); -webkit-tap-highlight-color: transparent; }
+  .door-btn:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 8px; border-radius: 24px; }
+  .arch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .arch .g { transform-box: fill-box; }
+  .lt { animation: twinkle var(--t, 2.6s) ease-in-out var(--d, 0s) infinite; }
+  @keyframes twinkle { 50% { opacity: .3; } }
+  .lantern { animation: flicker 3.1s ease-in-out infinite; }
+  .lantern.b { animation-delay: -1.4s; }
+  @keyframes flicker { 0%, 100% { opacity: .95; } 40% { opacity: .7; } 55% { opacity: 1; } 70% { opacity: .8; } }
+  /* The doorway: a warm room behind two doors that swing inwards. */
+  .doorway { position: absolute; left: 21.875%; width: 56.25%; top: 15%; height: 75%; overflow: hidden; perspective: 640px;
+    border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+    background: radial-gradient(circle at 50% 58%, #ffd98f 0%, #e79a3e 38%, #8c3c18 75%, #4a1a0c 100%); }
+  .room { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .room-glow { position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, rgba(255, 244, 205, .95), rgba(255, 200, 110, .45) 40%, transparent 78%); opacity: 0; transition: opacity 1.2s ease .5s; }
+  .door { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform 1.7s cubic-bezier(.55, 0, .2, 1); backface-visibility: hidden; }
+  .door-l { left: 0; transform-origin: 0 50%; background: linear-gradient(90deg, #4e0f1b 0%, #8a2234 55%, #70192a 100%); box-shadow: inset -1px 0 0 rgba(0, 0, 0, .55); }
+  .door-r { right: 0; transform-origin: 100% 50%; background: linear-gradient(270deg, #4e0f1b 0%, #8a2234 55%, #70192a 100%); box-shadow: inset 1px 0 0 rgba(0, 0, 0, .55); }
+  .panel { position: absolute; left: 15%; right: 15%; border-radius: 4px; box-shadow: inset 0 0 0 1.5px rgba(232, 196, 106, .6), inset 0 0 0 5px rgba(0, 0, 0, .2), inset 0 0 0 6px rgba(232, 196, 106, .22); }
+  .p1 { top: 38%; height: 24%; } .p2 { top: 67%; height: 26%; }
+  .knob { position: absolute; top: 61%; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1b8, #d6a640 55%, #7a5512); box-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+  .door-l .knob { right: 7%; } .door-r .knob { left: 7%; }
+  .wreath { position: absolute; top: 13%; left: 50%; width: 66%; transform: translateX(-50%); overflow: visible; }
+  /* A thin line of warm light shows through the gap between the doors. */
+  .seam { position: absolute; top: 4%; bottom: 0; left: 50%; width: 4px; margin-left: -2px; background: linear-gradient(180deg, transparent, rgba(255, 220, 150, .95) 20%, rgba(255, 220, 150, .95) 85%, transparent); filter: blur(1.5px); animation: seam 2.4s ease-in-out infinite; }
+  @keyframes seam { 50% { opacity: .35; } }
+  .spill { position: absolute; left: 6%; right: 6%; top: 86%; height: 18%; background: radial-gradient(ellipse 50% 70% at 50% 0%, rgba(255, 214, 130, .7), transparent 72%); opacity: 0; transition: opacity 1.2s ease .5s; pointer-events: none; }
+  .tag { position: relative; z-index: 1; max-width: 80%; padding: 5px 16px 5px 22px; border-radius: 6px; background: linear-gradient(180deg, #f3d68a, #c99a34); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 3px 8px rgba(0, 0, 0, .45); font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: #4a3210; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag::before { content: ""; position: absolute; left: 8px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #7a4f12; box-shadow: inset 0 0 0 1.5px #f3d68a; }
+  .tag strong { font-weight: 600; }
+  #sparks { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
+  .hint { margin: 0; font-size: .95rem; color: rgba(246, 239, 223, .85); transition: opacity .4s ease; }
+
+  /* Opening steps: the view moves in, then the doors swing open and light spills out. */
+  .s1 .door-btn { transform: scale(1.1); pointer-events: none; }
+  .s1 .hint { opacity: 0; }
+  .s2 .door-l { transform: rotateY(82deg); }
+  .s2 .door-r { transform: rotateY(-82deg); }
+  .s2 .seam { animation: none; opacity: 0; transition: opacity .3s; }
+  .s2 .room-glow, .s2 .spill { opacity: 1; }
+  /* After opening, the doorway settles under the card (JS sets --tuck) with its name plate showing. */
+  .s4 .door-btn { transform: none; }
+  .s4 .door-wrap { transform: translateY(var(--tuck, 60px)) scale(.86); pointer-events: none; }
+  .s4 .hint { visibility: hidden; }
+  .stage { padding-bottom: 120px; }
+  @media (prefers-reduced-motion: reduce) { .lt, .lantern, .seam { animation: none; } }
+<!--slot monogramColours-->
+    background: radial-gradient(circle at 35% 30%, #c8505f, var(--velvet) 50%, #3a0a12 100%);
+    box-shadow: 0 4px 10px rgba(58, 10, 18, .35), inset 0 -2px 4px rgba(0, 0, 0, .3), inset 0 0 0 4px rgba(0, 0, 0, .12);
+<!--slot rsvpTint-->
+122, 26, 42, .045); border-top: 1.5px dashed rgba(122, 26, 42
+<!--slot toastTint-->
+22, 8, 12
+<!--slot cord-->
+120508
+<!--slot hollyCss-->
+<!--slot hollyCssSmall-->
+<!--slot extraCanvas-->
+<canvas id="sparks" aria-hidden="true"></canvas>
+<!--slot objectHtml-->
+  <div class="door-wrap">
+    <button class="door-btn" id="doorBtn" type="button" aria-label="Open the doors to see your card">
+      <svg class="arch" viewBox="0 0 320 400" aria-hidden="true">
+        <defs>
+          <radialGradient id="wallGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffcf86" stop-opacity=".22"/><stop offset="1" stop-color="#ffcf86" stop-opacity="0"/></radialGradient>
+          <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efe6d6"/><stop offset=".6" stop-color="#cdbfa8"/><stop offset="1" stop-color="#a69780"/></linearGradient>
+          <linearGradient id="step" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9cfbf"/><stop offset="1" stop-color="#9d8f7a"/></linearGradient>
+          <radialGradient id="lamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffc760" stop-opacity=".7"/><stop offset="1" stop-color="#ffc760" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="160" cy="200" r="190" fill="url(#wallGlow)"/>
+        <path d="M44 362 V150 A116 116 0 0 1 276 150 V362 Z" fill="url(#stone)"/>
+        <path d="M60 362 V150 A100 100 0 0 1 260 150 V362" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2"/>
+        <path d="M150 30 L170 30 L174 52 L146 52 Z" fill="#e2d4bb" stroke="#a69780" stroke-width="1"/>
+        <path d="M68 360 V150 A92 92 0 0 1 252 150 V360" fill="none" stroke="#2a1009" stroke-width="5"/>
+        <path d="M65 360 V150 A95 95 0 0 1 255 150 V360" fill="none" stroke="#e8c46a" stroke-width="1.2" opacity=".8"/>
+        <path d="M52 112 A116 116 0 0 1 268 112" fill="none" stroke="#f7fbfc" stroke-width="6" stroke-linecap="round" transform="translate(0 -6)"/>
+        <circle cx="46.0" cy="151.2" r="5.8" fill="#1f5a3c"/><circle cx="44.4" cy="138.1" r="6.4" fill="#1f5a3c"/><circle cx="44.8" cy="133.9" r="6.0" fill="#1f5a3c"/><circle cx="49.3" cy="119.9" r="5.5" fill="#1f5a3c"/><circle cx="49.5" cy="117.0" r="6.0" fill="#1f5a3c"/><circle cx="53.2" cy="103.8" r="6.7" fill="#2a6e4a"/><circle cx="54.2" cy="96.3" r="7.4" fill="#1f5a3c"/><circle cx="58.9" cy="90.6" r="5.0" fill="#2a6e4a"/><circle cx="67.9" cy="79.9" r="6.4" fill="#2a6e4a"/><circle cx="71.8" cy="77.6" r="6.9" fill="#2a6e4a"/><circle cx="78.8" cy="65.7" r="6.1" fill="#1f5a3c"/><circle cx="81.7" cy="64.0" r="7.4" fill="#174a31"/><circle cx="90.6" cy="58.5" r="5.5" fill="#2a6e4a"/><circle cx="102.4" cy="51.7" r="6.4" fill="#1f5a3c"/><circle cx="110.3" cy="44.9" r="5.6" fill="#174a31"/><circle cx="114.6" cy="41.6" r="5.2" fill="#1f5a3c"/><circle cx="122.4" cy="40.5" r="5.0" fill="#2a6e4a"/><circle cx="132.2" cy="36.9" r="7.4" fill="#2a6e4a"/><circle cx="143.8" cy="33.2" r="6.0" fill="#174a31"/><circle cx="148.8" cy="36.8" r="7.0" fill="#1f5a3c"/><circle cx="161.4" cy="32.0" r="6.6" fill="#174a31"/><circle cx="167.3" cy="37.1" r="7.2" fill="#174a31"/><circle cx="175.6" cy="32.7" r="5.3" fill="#174a31"/><circle cx="189.9" cy="35.6" r="6.8" fill="#2a6e4a"/><circle cx="195.4" cy="42.1" r="6.2" fill="#174a31"/><circle cx="202.4" cy="44.2" r="5.2" fill="#1f5a3c"/><circle cx="212.5" cy="47.6" r="6.5" fill="#1f5a3c"/><circle cx="219.3" cy="53.6" r="5.5" fill="#1f5a3c"/><circle cx="225.6" cy="55.6" r="5.6" fill="#1f5a3c"/><circle cx="233.4" cy="61.0" r="6.4" fill="#1f5a3c"/><circle cx="239.6" cy="65.8" r="6.1" fill="#2a6e4a"/><circle cx="249.1" cy="75.8" r="6.5" fill="#1f5a3c"/><circle cx="254.4" cy="84.4" r="6.2" fill="#2a6e4a"/><circle cx="260.1" cy="92.2" r="5.1" fill="#174a31"/><circle cx="260.8" cy="94.7" r="5.8" fill="#1f5a3c"/><circle cx="270.2" cy="103.1" r="6.4" fill="#174a31"/><circle cx="267.6" cy="116.8" r="6.8" fill="#1f5a3c"/><circle cx="274.6" cy="125.4" r="5.9" fill="#174a31"/><circle cx="274.4" cy="129.3" r="7.1" fill="#1f5a3c"/><circle cx="277.8" cy="141.3" r="6.6" fill="#2a6e4a"/><circle cx="275.3" cy="147.1" r="5.2" fill="#1f5a3c"/><circle cx="44.8" cy="155.0" r="7.2" fill="#174a31"/><circle cx="43.0" cy="160.6" r="6.7" fill="#2a6e4a"/><circle cx="43.6" cy="166.0" r="5.2" fill="#174a31"/><circle cx="41.2" cy="170.6" r="6.2" fill="#1f5a3c"/><circle cx="46.7" cy="173.7" r="6.9" fill="#174a31"/><circle cx="46.5" cy="180.5" r="5.0" fill="#2a6e4a"/><circle cx="41.9" cy="188.7" r="6.3" fill="#2a6e4a"/><circle cx="45.0" cy="193.7" r="7.2" fill="#2a6e4a"/><circle cx="43.4" cy="198.5" r="6.6" fill="#1f5a3c"/><circle cx="278.3" cy="151.3" r="6.5" fill="#2a6e4a"/><circle cx="274.3" cy="155.8" r="5.9" fill="#1f5a3c"/><circle cx="277.3" cy="166.7" r="5.7" fill="#1f5a3c"/><circle cx="273.7" cy="169.8" r="7.3" fill="#2a6e4a"/><circle cx="275.3" cy="176.1" r="6.7" fill="#174a31"/><circle cx="278.0" cy="184.9" r="6.1" fill="#1f5a3c"/><circle cx="278.0" cy="186.7" r="6.5" fill="#174a31"/><circle cx="277.3" cy="194.4" r="5.8" fill="#174a31"/><circle cx="273.1" cy="197.8" r="6.1" fill="#1f5a3c"/>
+        <g class="lt" style="--d:1.18s;--t:2.78s"><circle cx="44.0" cy="195.0" r="6" fill="#ffd27a" opacity=".3"/><circle cx="44.0" cy="195.0" r="2.4" fill="#ffd27a"/></g><g class="lt" style="--d:2.40s;--t:2.65s"><circle cx="44.0" cy="177.0" r="6" fill="#ff8a6b" opacity=".3"/><circle cx="44.0" cy="177.0" r="2.4" fill="#ff8a6b"/></g><g class="lt" style="--d:1.32s;--t:2.82s"><circle cx="44.0" cy="149.0" r="6" fill="#fff1c9" opacity=".3"/><circle cx="44.0" cy="149.0" r="2.4" fill="#fff1c9"/></g><g class="lt" style="--d:0.48s;--t:2.72s"><circle cx="46.9" cy="123.2" r="6" fill="#ffb84d" opacity=".3"/><circle cx="46.9" cy="123.2" r="2.4" fill="#ffb84d"/></g><g class="lt" style="--d:1.64s;--t:3.11s"><circle cx="55.5" cy="98.7" r="6" fill="#b7e0c8" opacity=".3"/><circle cx="55.5" cy="98.7" r="2.4" fill="#b7e0c8"/></g><g class="lt" style="--d:0.24s;--t:2.42s"><circle cx="69.3" cy="76.7" r="6" fill="#ffd27a" opacity=".3"/><circle cx="69.3" cy="76.7" r="2.4" fill="#ffd27a"/></g><g class="lt" style="--d:0.24s;--t:3.13s"><circle cx="87.7" cy="58.3" r="6" fill="#ff8a6b" opacity=".3"/><circle cx="87.7" cy="58.3" r="2.4" fill="#ff8a6b"/></g><g class="lt" style="--d:1.80s;--t:2.06s"><circle cx="109.7" cy="44.5" r="6" fill="#fff1c9" opacity=".3"/><circle cx="109.7" cy="44.5" r="2.4" fill="#fff1c9"/></g><g class="lt" style="--d:2.55s;--t:3.35s"><circle cx="134.2" cy="35.9" r="6" fill="#ffb84d" opacity=".3"/><circle cx="134.2" cy="35.9" r="2.4" fill="#ffb84d"/></g><g class="lt" style="--d:1.70s;--t:2.86s"><circle cx="160.0" cy="33.0" r="6" fill="#b7e0c8" opacity=".3"/><circle cx="160.0" cy="33.0" r="2.4" fill="#b7e0c8"/></g><g class="lt" style="--d:0.41s;--t:2.02s"><circle cx="185.8" cy="35.9" r="6" fill="#ffd27a" opacity=".3"/><circle cx="185.8" cy="35.9" r="2.4" fill="#ffd27a"/></g><g class="lt" style="--d:1.37s;--t:2.08s"><circle cx="210.3" cy="44.5" r="6" fill="#ff8a6b" opacity=".3"/><circle cx="210.3" cy="44.5" r="2.4" fill="#ff8a6b"/></g><g class="lt" style="--d:0.49s;--t:2.34s"><circle cx="232.3" cy="58.3" r="6" fill="#fff1c9" opacity=".3"/><circle cx="232.3" cy="58.3" r="2.4" fill="#fff1c9"/></g><g class="lt" style="--d:0.08s;--t:2.65s"><circle cx="250.7" cy="76.7" r="6" fill="#ffb84d" opacity=".3"/><circle cx="250.7" cy="76.7" r="2.4" fill="#ffb84d"/></g><g class="lt" style="--d:1.15s;--t:3.18s"><circle cx="264.5" cy="98.7" r="6" fill="#b7e0c8" opacity=".3"/><circle cx="264.5" cy="98.7" r="2.4" fill="#b7e0c8"/></g><g class="lt" style="--d:1.35s;--t:2.90s"><circle cx="273.1" cy="123.2" r="6" fill="#ffd27a" opacity=".3"/><circle cx="273.1" cy="123.2" r="2.4" fill="#ffd27a"/></g><g class="lt" style="--d:1.30s;--t:2.93s"><circle cx="276.0" cy="149.0" r="6" fill="#ff8a6b" opacity=".3"/><circle cx="276.0" cy="149.0" r="2.4" fill="#ff8a6b"/></g><g class="lt" style="--d:1.19s;--t:2.39s"><circle cx="276.0" cy="177.0" r="6" fill="#fff1c9" opacity=".3"/><circle cx="276.0" cy="177.0" r="2.4" fill="#fff1c9"/></g><g class="lt" style="--d:2.59s;--t:3.39s"><circle cx="276.0" cy="195.0" r="6" fill="#ffb84d" opacity=".3"/><circle cx="276.0" cy="195.0" r="2.4" fill="#ffb84d"/></g>
+        <g fill="#c0283b"><path d="M160 30 C150 22 144 34 154 34 Z M160 30 C170 22 176 34 166 34 Z"/><circle cx="160" cy="31" r="3" fill="#8f1d2b"/>
+          <path d="M44 204 C36 198 32 208 40 208 Z M44 204 C52 198 56 208 48 208 Z"/><path d="M276 204 C268 198 264 208 272 208 Z M276 204 C284 198 288 208 280 208 Z"/></g>
+        <g class="lantern"><circle cx="22" cy="262" r="24" fill="url(#lamp)"/><rect x="14" y="250" width="16" height="24" rx="2" fill="#2a1009"/><rect x="17" y="253" width="10" height="18" fill="#ffd98a"/><path d="M12 250 L22 242 L32 250Z" fill="#2a1009"/><rect x="18" y="232" width="8" height="10" fill="none" stroke="#2a1009" stroke-width="2"/></g>
+        <g class="lantern b"><circle cx="298" cy="262" r="24" fill="url(#lamp)"/><rect x="290" y="250" width="16" height="24" rx="2" fill="#2a1009"/><rect x="293" y="253" width="10" height="18" fill="#ffd98a"/><path d="M288 250 L298 242 L308 250Z" fill="#2a1009"/><rect x="294" y="232" width="8" height="10" fill="none" stroke="#2a1009" stroke-width="2"/></g>
+        <rect x="52" y="360" width="216" height="14" rx="2" fill="url(#step)"/>
+        <rect x="36" y="374" width="248" height="13" rx="2" fill="url(#step)"/>
+        <rect x="20" y="387" width="280" height="13" rx="2" fill="url(#step)"/>
+        <g stroke="#f7fbfc" stroke-linecap="round" stroke-width="3" opacity=".9"><path d="M54 361 H96 M220 361 H266"/><path d="M38 375 H80 M240 375 H282"/><path d="M22 388 H70 M250 388 H298"/></g>
+      </svg>
+      <span class="doorway" id="doorway">
+        <svg class="room" viewBox="0 0 180 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path d="M0 250 L180 250 L180 300 L0 300 Z" fill="#6b2a12" opacity=".55"/>
+          <path d="M90 120 L62 176 L72 176 L54 214 L68 214 L48 250 L132 250 L112 214 L126 214 L108 176 L118 176 Z" fill="#1f4d30"/>
+          <g fill="#ffe08a"><circle cx="82" cy="170" r="2"/><circle cx="100" cy="186" r="2"/><circle cx="74" cy="208" r="2"/><circle cx="104" cy="222" r="2"/><circle cx="90" cy="236" r="2"/><circle cx="66" cy="240" r="2"/><circle cx="116" cy="242" r="2"/></g>
+          <path d="M90 108 l2.4 5 5.4.6 -4 3.6 1.2 5.4 -5-2.9 -5 2.9 1.2-5.4 -4-3.6 5.4-.6z" fill="#ffe7a0"/>
+          <rect x="58" y="246" width="20" height="14" fill="#c0283b"/><rect x="100" y="244" width="22" height="16" fill="#e0b04f"/>
+        </svg>
+        <span class="room-glow"></span>
+        <span class="door door-l"><svg class="wreath" viewBox="0 0 60 66" aria-hidden="true">
+            <circle cx="30" cy="30" r="20" fill="none" stroke="#1f5a3c" stroke-width="10"/>
+            <circle cx="30" cy="30" r="20" fill="none" stroke="#2f7a52" stroke-width="4" stroke-dasharray="3 5"/>
+            <circle cx="18" cy="18" r="2.4" fill="#d6283a"/><circle cx="44" cy="24" r="2.4" fill="#d6283a"/><circle cx="40" cy="45" r="2.4" fill="#e8c46a"/><circle cx="16" cy="40" r="2.4" fill="#e8c46a"/>
+            <path d="M30 48 C20 42 16 54 26 52 Z M30 48 C40 42 44 54 34 52 Z" fill="#c0283b"/><path d="M28 50 L24 64 M32 50 L36 64" stroke="#c0283b" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="49" r="3" fill="#8f1d2b"/>
+          </svg><span class="panel p1"></span><span class="panel p2"></span><span class="knob"></span></span>
+        <span class="door door-r"><svg class="wreath" viewBox="0 0 60 66" aria-hidden="true">
+            <circle cx="30" cy="30" r="20" fill="none" stroke="#1f5a3c" stroke-width="10"/>
+            <circle cx="30" cy="30" r="20" fill="none" stroke="#2f7a52" stroke-width="4" stroke-dasharray="3 5"/>
+            <circle cx="18" cy="18" r="2.4" fill="#d6283a"/><circle cx="44" cy="24" r="2.4" fill="#d6283a"/><circle cx="40" cy="45" r="2.4" fill="#e8c46a"/><circle cx="16" cy="40" r="2.4" fill="#e8c46a"/>
+            <path d="M30 48 C20 42 16 54 26 52 Z M30 48 C40 42 44 54 34 52 Z" fill="#c0283b"/><path d="M28 50 L24 64 M32 50 L36 64" stroke="#c0283b" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="49" r="3" fill="#8f1d2b"/>
+          </svg><span class="panel p1"></span><span class="panel p2"></span><span class="knob"></span></span>
+        <span class="seam"></span>
+      </span>
+      <span class="spill"></span>
+    </button>
+    <span class="tag" id="plate"></span>
+    <p class="hint">Tap the doors to open them</p>
+<!--slot popupHill-->
+dfe6f0
+<!--slot fillComment-->
+doorway
+<!--slot fillObject-->
+  $('#plate').append('For ', el('strong', name || 'you'));
+  $('#monogram').textContent = (from.charAt(0) || '\u2726').toUpperCase();
+<!--slot sealId-->
+doorBtn
+<!--slot objectRefs-->
+doorwayEl = $('#doorway'), baseEl = $('#plate
+<!--slot tuckComment-->
+doorway settles under the card, with its name plate
+<!--slot tuckCalc-->
+    const card = cardWrap.getBoundingClientRect(), base = baseEl.getBoundingClientRect();
+    stage.style.setProperty('--tuck', Math.round(card.bottom + 78 - base.bottom) + 'px');
+<!--slot growComment-->
+card comes out through the doorway: it starts as the arched opening and grows into the card
+<!--slot growFrom-->
+doorwayEl
+<!--slot growAnim-->
+    const ease = 'cubic-bezier(.22, 1, .36, 1)';
+    cardWrap.animate([
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')', opacity: 0 },
+      { opacity: 1, offset: .22 },
+      { transform: 'none', opacity: 1 }
+    ], { duration: 1150, easing: ease });
+    $('#invite').animate([{ borderRadius: '50% 50% 0 0 / 30% 30% 0 0' }, { borderRadius: '14px' }], { duration: 1150, easing: ease });
+<!--slot openSteps-->
+    at(500, flyby);
+    at(700, () => { stage.classList.add('s2'); at(500, burst); });
+    at(2500, () => { reveal(!isCalm()); done(); });
+<!--slot openingInfo-->
+doors', hint: 'Tap the doors to open them
+<!--slot sleighComment-->
+doors open
+<!--slot frameExtra-->
+    stepSparks();
+<!--slot extraJs-->
+  // ----- Golden dust that drifts out of the open doorway, rises a little and fades.
+  const sc = $('#sparks'), sx = sc.getContext('2d');
+  let sparks = [];
+  function sizeSparks() { sc.width = innerWidth * dpr; sc.height = innerHeight * dpr; sc.style.width = innerWidth + 'px'; sc.style.height = innerHeight + 'px'; }
+  function burst() {
+    if (isCalm() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = doorwayEl.getBoundingClientRect(), mid = (r.left + r.width / 2) * dpr;
+    const golds = ['255,228,150', '240,190,90', '255,246,210', '228,178,72'];
+    for (let i = 0; i < 120; i++) {
+      const x = (r.left + Math.random() * r.width) * dpr, y = (r.top + r.height * (.25 + Math.random() * .7)) * dpr;
+      sparks.push({ x, y, vx: (x - mid) / (r.width * dpr) * 4 + (Math.random() - .5) * 1.5 * dpr, vy: -(Math.random() * 1.6 + .3) * dpr, r: (Math.random() * 1.6 + .6) * dpr, life: -Math.random() * 40, max: 90 + Math.random() * 80, c: golds[i % golds.length] });
+    }
+  }
+  function stepSparks() {
+    if (!sparks.length) return;
+    sx.clearRect(0, 0, sc.width, sc.height);
+    sx.globalCompositeOperation = 'lighter';
+    for (const p of sparks) {
+      p.life++;
+      if (p.life < 0) continue;
+      p.vx *= .985; p.vy = p.vy * .985 - .004 * dpr; p.x += p.vx + Math.sin((p.life + p.y) / 30) * .2 * dpr; p.y += p.vy;
+      const k = 1 - p.life / p.max, fade = Math.min(1, p.life / 12) * Math.max(0, k);
+      sx.fillStyle = 'rgba(' + p.c + ',' + fade.toFixed(3) + ')';
+      sx.beginPath(); sx.arc(p.x, p.y, p.r, 0, 6.28); sx.fill();
+    }
+    sx.globalCompositeOperation = 'source-over';
+    sparks = sparks.filter(p => p.life < p.max);
+    if (!sparks.length) sx.clearRect(0, 0, sc.width, sc.height);
+  }
+  sizeSparks(); addEventListener('resize', sizeSparks);
+

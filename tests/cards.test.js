@@ -254,3 +254,9 @@ test('invitation details on a paid card show at once, with nothing more to pay',
   assert.equal(v.used, '/doors');
   assert.ok(v.html.includes('2026-12-24'));
 });
+
+test('a saved card keeps a known layout and drops anything else', () => {
+  assert.equal(new URLSearchParams(cleanCard({ design: 'tree', params: 'to=Sam&layout=santa' }).params).get('layout'), 'santa');
+  assert.equal(new URLSearchParams(cleanCard({ design: 'tree', params: 'to=Sam&layout=<script>' }).params).get('layout'), null);
+  assert.equal(new URLSearchParams(cleanCard({ design: 'tree', params: 'to=Sam&layout=classic' }).params).get('layout'), null);
+});
