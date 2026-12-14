@@ -41,9 +41,11 @@ To check it's working, open `https://your-site/api/cards`. It should say `{"enab
 ## Project layout
 
 ```
-public/                  The website (plain HTML, CSS and JavaScript, no build step)
+public/                  The website (plain HTML, CSS and JavaScript, nothing to build on the host)
   index.html             Card maker
-  gift.html, envelope.html, globe.html, tree.html, doors.html
+  gift.html, envelope.html, globe.html, tree.html, doors.html   Made from templates/: do not edit by hand
+templates/card-page.html The one card page all five styles share: the card, its words, buttons, music, snow
+templates/styles/        Only what differs per style: its opening object, colours and timings
   404.html
   assets/                Fonts, music, scripts, icons and link-preview pictures
 lib/og.js                Builds each link's preview (title, text and picture)
@@ -56,6 +58,7 @@ netlify.toml             Netlify settings: short addresses, redirects, security 
 vercel.json              Vercel settings: the same, for Vercel
 scripts/dev.mjs          Local server that behaves like the live hosts
 scripts/make-og.mjs      Re-creates the preview pictures after a design change
+scripts/build-cards.mjs  Builds the five card pages from templates/ (npm run build:cards)
 tests/                   Automated checks (npm test)
 ```
 

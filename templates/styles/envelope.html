@@ -1,0 +1,132 @@
+<!--slot description-->
+invitation, sealed in an envelope
+<!--slot ogText-->
+<meta property="og:description" content="A sealed envelope is waiting for you. Tap to break the seal.">
+<meta property="og:image" content="/assets/og/og-envelope.jpg">
+<!--slot palette-->
+    --velvet: #7a1426; --velvet-deep: #4e0c18;
+    --emerald: #0f3b2e; --emerald-deep: #082219;
+    --gold: #d4a64a; --gold-soft: #e8c77e;
+<!--slot bodyGlow-->
+0%, #14503d 0%, var(--emerald) 45
+<!--slot cornerTint-->
+8, 34, 25
+<!--slot objectCss-->
+  /* ---------- Envelope ---------- */
+  .env-wrap { display: grid; justify-items: center; gap: 22px; transition: transform .8s var(--ease-out), opacity .6s ease; }
+  .env { position: relative; width: min(380px, 86vw); aspect-ratio: 3 / 2; perspective: 900px; }
+  .env-back { position: absolute; inset: 0; z-index: 0; border-radius: 10px; background: linear-gradient(160deg, #5a0f1d, var(--velvet-deep)); box-shadow: 0 40px 70px -25px rgba(0, 0, 0, .75); }
+  .letter {
+    position: absolute; left: 6%; right: 6%; top: 7%; height: 86%; z-index: 2; padding: 8px 14px;
+    border-radius: 6px; background: var(--grain), var(--ivory);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+    display: grid; place-items: center; text-align: center; overflow: hidden;
+    color: var(--velvet); font-family: var(--serif); font-style: italic; font-size: 1.4rem; line-height: 1.15;
+    transition: transform 1.1s var(--ease-out);
+  }
+  .env-front {
+    position: absolute; inset: 0; z-index: 3; border-radius: 10px;
+    background: var(--grain), linear-gradient(170deg, #93203a 0%, var(--velvet) 50%, #5e1020 100%);
+    clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+    display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 9%;
+  }
+  .env-name { margin: 0; font-family: var(--serif); font-style: italic; font-size: clamp(1.2rem, 4.6vw, 1.55rem); color: var(--gold-soft); text-align: center; overflow-wrap: anywhere; }
+  .env-name strong { font-weight: 600; color: #f6dfa4; }
+  .flap { position: absolute; left: 0; right: 0; top: 0; height: 56%; z-index: 4; transform-origin: 50% 0; transform-style: preserve-3d; transition: transform .9s var(--ease-out), z-index 0s linear .28s; }
+  .flap-face { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .flap-out { background: var(--grain), linear-gradient(180deg, #a2253f, var(--velvet) 70%, #6a1323); }
+  .flap-in { background: linear-gradient(0deg, #3f0912, #651322); transform: rotateX(180deg); }
+  .seal {
+    position: absolute; left: 50%; top: 56%; z-index: 5; width: 66px; height: 66px; margin: -33px 0 0 -33px;
+    border: 0; cursor: pointer; padding: 0;
+    border-radius: 48% 52% 50% 46% / 50% 46% 54% 50%;
+    background: radial-gradient(circle at 35% 30%, #f6dc9c, var(--gold) 45%, #94691f 100%);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, .45), inset 0 -3px 6px rgba(0, 0, 0, .25), inset 0 0 0 5px rgba(148, 105, 31, .35);
+    font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.7rem; color: #6e4a10;
+    transition: transform .4s var(--ease-out);
+    animation: sealGlow 2.6s ease-in-out infinite;
+  }
+  .seal:hover { transform: scale(1.06); }
+  .seal:focus-visible { outline: 3px solid var(--ivory); outline-offset: 5px; }
+  @keyframes sealGlow { 50% { filter: brightness(1.08) drop-shadow(0 0 10px rgba(232, 199, 126, .35)); } }
+  .hint { margin: 0; font-size: .95rem; color: rgba(246, 239, 223, .85); transition: opacity .4s ease; }
+
+  /* Opening steps */
+  .s1 .seal { animation: sealPop .55s var(--ease-out) forwards; pointer-events: none; }
+  @keyframes sealPop { 0% { transform: scale(1); opacity: 1; } 35% { transform: scale(1.14); } 100% { transform: translateY(46px) rotate(24deg) scale(.6); opacity: 0; } }
+  .s1 .hint { opacity: 0; }
+  .s2 .flap { transform: rotateX(180deg); z-index: 1; }
+  .s3 .letter { transform: translateY(-64%); }
+  /* After opening, the envelope stays tucked under the card (JS sets --tuck), and the letter hands over to the card. */
+  .s4 .env-wrap { transform: translateY(var(--tuck, 60px)) scale(.92); pointer-events: none; transition: transform 1s var(--ease-out); }
+  .s4 .letter { opacity: 0; transition: opacity .12s linear; }
+  .s4 .hint { visibility: hidden; }
+  .stage { padding-bottom: 120px; }
+<!--slot monogramColours-->
+    background: radial-gradient(circle at 35% 30%, #c2424f, var(--velvet) 50%, #4e0c18 100%);
+    box-shadow: 0 4px 10px rgba(78, 12, 24, .35), inset 0 -2px 4px rgba(0, 0, 0, .3), inset 0 0 0 4px rgba(0, 0, 0, .12);
+<!--slot rsvpTint-->
+122, 20, 38, .045); border-top: 1.5px dashed rgba(122, 20, 38
+<!--slot toastTint-->
+8, 34, 25
+<!--slot cord-->
+05140e
+<!--slot hollyCss-->
+  .holly { position: absolute; left: 14px; bottom: 12px; width: 54px; height: 40px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+<!--slot hollyCssSmall-->
+    .holly { width: 44px; height: 32px; left: 10px; bottom: 10px; }
+<!--slot extraCanvas-->
+<!--slot objectHtml-->
+  <div class="env-wrap">
+    <div class="env">
+      <div class="env-back"></div>
+      <div class="letter" id="letter" aria-hidden="true">You're invited</div>
+      <div class="env-front"><svg class="holly" viewBox="0 0 54 40" aria-hidden="true">
+        <path d="M27 22 C 18 10, 6 14, 2 8 C 6 18, 4 24, 10 26 C 8 30, 14 34, 27 22 Z" fill="#1f5a3c"/>
+        <path d="M27 22 C 36 10, 48 14, 52 8 C 48 18, 50 24, 44 26 C 46 30, 40 34, 27 22 Z" fill="#2a6e4a"/>
+        <path d="M27 22 L 6 12 M27 22 L 48 12" stroke="#0f3b2e" stroke-width=".8" opacity=".6"/>
+        <circle cx="24" cy="25" r="4" fill="#c8323a"/><circle cx="31" cy="25" r="4" fill="#b3262e"/><circle cx="27.5" cy="19" r="4" fill="#d4403f"/>
+        <circle cx="26.3" cy="17.8" r="1.1" fill="#fff" opacity=".6"/>
+      </svg><p class="env-name" id="envName"></p></div>
+      <div class="flap" aria-hidden="true"><div class="flap-face flap-out"></div><div class="flap-face flap-in"></div></div>
+      <button class="seal" id="seal" type="button" aria-label="Open the envelope"></button>
+    </div>
+    <p class="hint">Tap the seal to open</p>
+<!--slot popupHill-->
+ead7a8
+<!--slot fillComment-->
+envelope
+<!--slot fillObject-->
+  const envName = $('#envName');
+  envName.append('For ', el('strong', name || 'you'));
+  $('#seal').textContent = (from.charAt(0) || '\u2726').toUpperCase();
+  $('#monogram').textContent = $('#seal').textContent;
+  $('#letter').textContent = invited ? "You're invited" : msg;
+<!--slot sealId-->
+seal
+<!--slot objectRefs-->
+envBody = document.querySelector('.env'), letter = $('#letter
+<!--slot tuckComment-->
+envelope settles under the card, with its lower edge
+<!--slot tuckCalc-->
+    const card = cardWrap.getBoundingClientRect(), env = envBody.getBoundingClientRect();
+    stage.style.setProperty('--tuck', Math.round(card.bottom + 92 - env.bottom) + 'px');
+<!--slot growComment-->
+letter that slid out grows into the card (measure both, then animate between them)
+<!--slot growFrom-->
+letter
+<!--slot growAnim-->
+    cardWrap.animate([
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ') perspective(1200px) rotateX(14deg)' },
+      { transform: 'none' }
+    ], { duration: 1050, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+<!--slot openSteps-->
+    at(450, () => stage.classList.add('s2'));
+    at(1200, () => { stage.classList.add('s3'); flyby(); });
+    at(2300, () => { reveal(!isCalm()); done(); });
+<!--slot openingInfo-->
+envelope', hint: 'Tap the seal to open
+<!--slot sleighComment-->
+envelope opens
+<!--slot frameExtra-->
+<!--slot extraJs-->

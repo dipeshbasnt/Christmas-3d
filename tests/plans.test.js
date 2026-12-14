@@ -55,3 +55,9 @@ test('each option says what it adds to the total, so prices never look like they
   // A card paid at the old Rs 299 invitation price keeps everything included.
   assert.equal(priceChange('invite', 'greeting', 'greeting'), 'Included');
 });
+
+test('the Santa layout is part of the Rs 99 greeting card, on any style', () => {
+  assert.equal(needsPlan('gift', 'to=Sam&layout=santa'), 'greeting');
+  assert.equal(needsPlan('globe', 'to=Sam&layout=santa'), 'greeting');
+  assert.equal(needsPlan('gift', 'to=Sam&layout=classic'), 'free');
+});

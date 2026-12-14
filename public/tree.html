@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+<!-- Built by scripts/build-cards.mjs from templates/card-page.html and templates/styles/. Edit those, then run: npm run build:cards -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -272,6 +273,118 @@
     .strand { height: 74px; }
   }
   @media (max-width: 480px) { .invite { padding: 44px 24px 24px; } .rsvp { margin: 24px -6px 0; } .stage { padding-top: 46px; } }
+
+  /* ---------- Santa layout (layout=santa): your picture is the card, whole and uncut (/assets/santa/scene.webp).
+     The words sit inside its cream panel: the panel's edges, measured on the 1304 x 681 picture, are 330-1005 across
+     and 215-585 down. Santa peeks over the top; the snowman and more presents stand in the picture's snow
+     (the picture already has its own lamp, so the separate lamp is not used).
+     Sizes are in cqw (hundredths of the card's width), so everything keeps its place at any screen size. ---------- */
+  html body[data-layout="santa"] { background: #3d0812 radial-gradient(120% 70% at 50% 18%, #9a2235 0%, #6b1222 48%, #3d0812 100%) no-repeat fixed; }
+  [data-layout="santa"] .card-wrap { width: min(1100px, calc(100% - 24px)); margin: clamp(80px, 13vw, 150px) 0 24px; container-type: inline-size; }
+  [data-layout="santa"] .invite {
+    z-index: 1; aspect-ratio: 1304 / 681; border-radius: 0; box-shadow: none; filter: drop-shadow(0 16px 24px rgba(30, 4, 10, .5));
+    background: url(/assets/santa/scene.webp) center / 100% 100% no-repeat;
+    padding: 18cqw 22.9cqw 7.2cqw 25.3cqw;   /* top clears the bow */
+    display: grid; grid-template-columns: 1fr 1fr; column-gap: 3cqw; align-content: center; align-items: center;
+  }
+  [data-layout="santa"] .invite::after, [data-layout="santa"] .invite .foil, [data-layout="santa"] .invite .rp-edge, [data-layout="santa"] .invite .rp-sheen,
+  [data-layout="santa"] .invite .santa, [data-layout="santa"] .invite .popup { display: none; }
+  /* Left half of the panel: who it is for, the headline, the message, the signature. Right half: the details and the countdown. */
+  [data-layout="santa"] .invite > .photo, [data-layout="santa"] .invite > .for, [data-layout="santa"] .invite > h1, [data-layout="santa"] .invite > .ornament,
+  [data-layout="santa"] .invite > .msg, [data-layout="santa"] .invite > .sign { grid-column: 1; }
+  [data-layout="santa"] .invite > .details { grid-column: 2; grid-row: span 4; align-self: center; }
+  [data-layout="santa"] .invite > .countdown { grid-column: 2; grid-row: span 3; align-self: start; }
+  /* With no details or countdown, the words use the whole panel. */
+  [data-layout="santa"] .invite:not(:has(> .details:not([hidden]), > .countdown:not([hidden]))) { grid-template-columns: 1fr; }
+  [data-layout="santa"] .photo { width: 7cqw; height: 8.6cqw; margin: 0 auto .8cqw; border-radius: 3.5cqw 3.5cqw .6cqw .6cqw; }
+  .rs-below { position: relative; z-index: 3; display: grid; gap: 10px; justify-items: center; margin-top: 18px; text-align: center; }
+  .rs-below .rsvp { margin: 0; max-width: 420px; width: 100%; background: rgba(251, 246, 234, .95); border: 1px solid var(--gold); border-top-style: solid; }
+  .rs-art { position: absolute; pointer-events: none; user-select: none; height: auto; }
+  .rs-santa { z-index: -1; left: 50%; top: 0; width: 22%; margin-top: -17.5%; translate: -50% 0; }
+  .rs-presents { z-index: 2; left: 1.5%; top: 41cqw; width: 12%; }
+  .rs-snowman { z-index: 2; right: 1.5%; top: 37.5cqw; width: 9.5%; }
+  /* The opening object is not needed once this card is open (Classic tucks it under the card). */
+  [data-layout="santa"] .stage.s4 > :first-child { visibility: hidden; }
+  /* They arrive once the card is open: Santa pops up from behind it, the others settle beside it. */
+  .rs-santa, .rs-snowman, .rs-presents { opacity: 0; transition: opacity .7s ease, transform .9s cubic-bezier(.3, 1.4, .5, 1); }
+  .rs-santa { transform: translateY(28%); } .rs-snowman, .rs-presents { transform: translateY(14px) scale(.9); }
+  .s4 .rs-santa, .s4 .rs-snowman, .s4 .rs-presents { opacity: 1; transform: none; }
+  .s4 .rs-santa { transition-delay: .9s; } .s4 .rs-presents { transition-delay: 1.25s; } .s4 .rs-snowman { transition-delay: 1.4s; }
+
+  [data-layout="santa"] .for { font-style: normal; font-size: 1.45cqw; color: var(--ink); }
+  [data-layout="santa"] .for strong { color: inherit; font-weight: 500; }
+  [data-layout="santa"] .for::before, [data-layout="santa"] .for::after { content: ""; display: inline-block; width: 3cqw; height: 1px; margin: 0 .8cqw; vertical-align: middle; background: linear-gradient(90deg, transparent, var(--gold)); }
+  [data-layout="santa"] .for::after { transform: scaleX(-1); }
+  [data-layout="santa"] h1 { margin-top: .5cqw; font-weight: 700; font-size: calc(4.6cqw * min(1, 16 / max(16, var(--n, 16)))); line-height: .95; text-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 2px 6px rgba(122, 20, 38, .15); }
+  [data-layout="santa"] .details { display: grid; grid-template-columns: 1fr 1fr; gap: .8cqw; max-width: none; margin: 0 0 1cqw; }
+  [data-layout="santa"] .ornament { width: 10cqw; height: 1.1cqw; margin: 1cqw auto; }
+  [data-layout="santa"] .msg { max-width: none; margin: 0 auto .8cqw; font-size: 1.3cqw; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+  [data-layout="santa"] .sign { font-size: 1.2cqw; }
+  [data-layout="santa"] .sign span { font-size: 2.7cqw; }
+  [data-layout="santa"] .details div, [data-layout="santa"] .details div + div {
+    position: relative; padding: .8cqw .6cqw .8cqw 3.5cqw; text-align: left; border: 1px solid rgba(212, 166, 74, .6); border-radius: 1cqw;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 248, 232, .45)); box-shadow: inset 0 1px 0 #fff, 0 3px 8px -5px rgba(90, 50, 20, .45);
+  }
+  [data-layout="santa"] .details div::before { content: ""; position: absolute; left: .8cqw; top: 50%; width: 2cqw; height: 2cqw; translate: 0 -50%; background: var(--velvet); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+  [data-layout="santa"] .details dt { font-size: .72cqw; letter-spacing: .1em; text-transform: uppercase; }
+  [data-layout="santa"] .details dd { margin-top: .2cqw; font-size: 1.15cqw; }
+  [data-layout="santa"] .details div:last-child:nth-child(odd):not(:nth-child(5)) { grid-column: 1 / -1; }
+  /* The fifth detail is the highlight, like "What to bring". */
+  [data-layout="santa"] .details div:nth-child(5) { grid-column: 1 / -1; padding: .4cqw 0 0; text-align: center; border: 0; background: none; box-shadow: none; }
+  [data-layout="santa"] .details div:nth-child(5)::before { display: none; }
+  [data-layout="santa"] .details div:nth-child(5) dt { display: flex; align-items: center; justify-content: center; gap: .8cqw; color: var(--velvet); font-weight: 500; font-size: .8cqw; }
+  [data-layout="santa"] .details div:nth-child(5) dt::before, [data-layout="santa"] .details div:nth-child(5) dt::after { content: ""; flex: 0 1 4cqw; height: 1px; background: var(--gold); }
+  [data-layout="santa"] .details div:nth-child(5) dd { font-size: 1.6cqw; font-weight: 700; color: var(--velvet); }
+  [data-icon="cal"] { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M7 2h2v2h6V2h2v2h2.5A1.5 1.5 0 0 1 21 5.5v14a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-14A1.5 1.5 0 0 1 4.5 4H7zM5 9v10h14V9zm2 2h3v3H7zm5 0h3v3h-3z'/></svg>"); } [data-icon="pin"] { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'/></svg>"); } [data-icon="food"] { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M7 2h1.5v7a2 2 0 0 0 1.5 1.9V22h-2V11a3.5 3.5 0 0 1-2.5-3.4V2H7v5h1V2zm-3 0h1.5v5.6A3.5 3.5 0 0 0 5 8.5V2zm12.5 0C18.4 2 20 4.5 20 8.5c0 2.3-1 3.8-2.5 4.3V22h-2V2z'/></svg>"); }
+  [data-icon="dress"] { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M8 3l4 2 4-2 5 3-2 5-2-1v11H7V10l-2 1-2-5zm2 7v2h4v-2zm0 4v2h4v-2z'/></svg>"); } [data-icon="gift"] { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M4 9h16v4H4zm1 5h6v7H5zm8 0h6v7h-6zM11 9h2v12h-2zm1-1c-1-3-5-5-6-3s3 3 6 3zm0 0c1-3 5-5 6-3s-3 3-6 3z'/></svg>"); } [data-icon="star"] { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z'/></svg>"); }
+  [data-layout="santa"] .msg { font-style: italic; }
+  [data-layout="santa"] .countdown { max-width: none; margin: .6cqw 0 0; padding: .7cqw .5cqw .8cqw; border: 1.5px solid var(--gold); border-radius: 1.2cqw; color: var(--ivory);
+    background: radial-gradient(120% 100% at 50% 0%, #a3263a, var(--velvet) 55%, var(--velvet-deep)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 10px 22px -10px rgba(60, 8, 18, .7); }
+  [data-layout="santa"] .cd-head, [data-layout="santa"] .countdown.is-today .cd-head { display: flex; align-items: center; justify-content: center; gap: .8cqw; margin: 0 0 .4cqw; color: var(--ivory); font-size: 1.2cqw; font-style: normal; }
+  [data-layout="santa"] .cd-head::before, [data-layout="santa"] .cd-head::after { content: ""; flex: 0 1 3cqw; height: 1px; background: var(--gold-soft); }
+  [data-layout="santa"] .cd-n { color: #fff8ea; font-size: 2.2cqw; }
+  [data-layout="santa"] .cd-u { margin-top: .3cqw; color: rgba(246, 239, 223, .85); font-size: .75cqw; }
+  [data-layout="santa"] .cd-row > div + div { border-left-color: rgba(246, 239, 223, .22); }
+  [data-layout="santa"] .actions { gap: 10px; margin: 0; }
+  [data-layout="santa"] #cal, [data-layout="santa"] #share { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 10px 20px; border-radius: 999px; text-decoration: none; font-weight: 500; font-size: .95rem; }
+  [data-layout="santa"] #cal { color: var(--velvet); background: linear-gradient(180deg, #fffaf0, #f2e5c9); border: 1px solid var(--gold); box-shadow: 0 4px 10px -6px rgba(90, 50, 20, .6); }
+  [data-layout="santa"] #share { color: var(--ivory); background: linear-gradient(180deg, #a3263a, var(--velvet-deep)); border: 1px solid var(--gold); box-shadow: 0 4px 10px -6px rgba(60, 8, 18, .8); }
+  [data-layout="santa"] #cal::before, [data-layout="santa"] #share::before { content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+  [data-layout="santa"] #cal { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M7 2h2v2h6V2h2v2h2.5A1.5 1.5 0 0 1 21 5.5v14a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-14A1.5 1.5 0 0 1 4.5 4H7zM5 9v10h14V9zm2 2h3v3H7zm5 0h3v3h-3z'/></svg>"); } [data-layout="santa"] #share { --icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z'/></svg>"); }
+  [data-layout="santa"] #cal:hover, [data-layout="santa"] #cal:focus-visible, [data-layout="santa"] #share:hover, [data-layout="santa"] #share:focus-visible { box-shadow: 0 0 0 3px rgba(212, 166, 74, .55); }
+  [data-layout="santa"] #makeOwn { flex-basis: 100%; justify-content: center; color: var(--gold-soft); text-decoration-color: rgba(232, 199, 126, .5); }
+  /* Phones held upright: the panel is too small for every word, so the picture stays whole at the top with the greeting
+     inside its panel, and the card continues on the same cream paper just below it. Turned sideways, the phone shows it
+     all inside the picture, like a computer. */
+  @media (max-width: 640px) and (orientation: portrait) {
+    [data-layout="santa"] .card-wrap { width: calc(100% - 16px); margin-top: 74px; }
+    [data-layout="santa"] .invite {
+      aspect-ratio: auto; display: block; padding: 55cqw 5.5cqw 5cqw; border-radius: 0 0 14px 14px;
+      background: url(/assets/santa/scene.webp) top / 100% auto no-repeat, linear-gradient(#fbf3e0, #f1e3c4) 0 50cqw / 100% calc(100% - 50cqw) no-repeat;
+    }
+    [data-layout="santa"] .invite > .for { position: absolute; left: 25.3cqw; right: 22.9cqw; top: 17.4cqw; font-size: 3.5cqw; }
+    [data-layout="santa"] .invite > h1 { position: absolute; left: 25.3cqw; right: 22.9cqw; top: 23cqw; margin: 0; font-size: calc(8.4cqw * min(1, 16 / max(16, var(--n, 16)))); }
+    [data-layout="santa"] .invite > .ornament { width: 30cqw; height: 3.4cqw; margin: 0 auto 4cqw; }
+    [data-layout="santa"] .photo { width: 22cqw; height: 27cqw; margin: 0 auto 4cqw; border-radius: 11cqw 11cqw 2cqw 2cqw; }
+    [data-layout="santa"] .details { gap: 2.4cqw; margin-bottom: 4cqw; }
+    [data-layout="santa"] .details div, [data-layout="santa"] .details div + div { padding: 10cqw 2cqw 2.6cqw; text-align: center; border-radius: 3cqw; }
+    [data-layout="santa"] .details div::before { left: 50%; top: 2.6cqw; translate: -50% 0; width: 6cqw; height: 6cqw; }
+    [data-layout="santa"] .details dt { font-size: 2.6cqw; } [data-layout="santa"] .details dd { font-size: 4cqw; margin-top: .6cqw; }
+    [data-layout="santa"] .details div:nth-child(5) dt { font-size: 2.8cqw; gap: 2.4cqw; } [data-layout="santa"] .details div:nth-child(5) dt::before, [data-layout="santa"] .details div:nth-child(5) dt::after { flex-basis: 12cqw; }
+    [data-layout="santa"] .details div:nth-child(5) dd { font-size: 5.6cqw; }
+    [data-layout="santa"] .msg { font-size: 4.6cqw; margin-bottom: 4cqw; -webkit-line-clamp: none; line-clamp: none; }
+    [data-layout="santa"] .sign { font-size: 4.2cqw; } [data-layout="santa"] .sign span { font-size: 9cqw; }
+    [data-layout="santa"] .countdown { margin: 5cqw -1cqw 0; padding: 3cqw 2cqw; border-radius: 4cqw; }
+    [data-layout="santa"] .cd-head, [data-layout="santa"] .countdown.is-today .cd-head { font-size: 4.4cqw; gap: 2.4cqw; margin-bottom: 1.6cqw; }
+    [data-layout="santa"] .cd-head::before, [data-layout="santa"] .cd-head::after { flex-basis: 8cqw; }
+    [data-layout="santa"] .cd-n { font-size: 7.4cqw; } [data-layout="santa"] .cd-u { font-size: 2.8cqw; margin-top: 1cqw; }
+    .rs-santa { width: 44%; margin-top: -26%; }
+    .rs-presents { display: none; }
+    .rs-snowman { width: 11%; right: 1%; top: 38cqw; }
+    [data-layout="santa"] .actions { gap: 8px; }
+    [data-layout="santa"] #cal, [data-layout="santa"] #share { padding: 10px 15px; font-size: .9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rs-santa, .rs-snowman, .rs-presents { transition: none; transform: none; opacity: 1; } }
   /* Gentler motion: everything still happens, just without movement. */
   .calm *, .calm *::before, .calm *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
 </style>
@@ -542,6 +655,23 @@
   $('#plate').append('For ', el('strong', name || 'you'));
   $('#monogram').textContent = (from.charAt(0) || '\u2726').toUpperCase();
 
+  // Layout: Classic (the standard card) or Santa (layout=santa).
+  const layout = params.get('layout') === 'santa' ? 'santa' : 'classic';
+  if (layout === 'santa') {
+    document.body.dataset.layout = 'santa';
+    const wrap = $('#cardWrap');
+    [['santa', 'rs-santa'], ['presents', 'rs-presents'], ['snowman', 'rs-snowman']].forEach(([file, cls]) => {
+      const n = document.createElement('img');
+      n.className = 'rs-art ' + cls; n.setAttribute('aria-hidden', 'true');
+      n.alt = ''; n.decoding = 'async'; n.src = '/assets/santa/' + file + '.webp';
+      wrap.append(n);
+    });
+    // The reply box and the buttons sit under the picture, so the panel holds only the card's words.
+    const below = document.createElement('div'); below.className = 'rs-below';
+    below.append($('#rsvp'), $('.actions'));
+    wrap.append(below);
+  }
+
   const forLine = $('#forLine');
   if (invited) {
     if (name) forLine.append(el('strong', name), ", you're invited");
@@ -580,12 +710,19 @@
   if (dateOk) {
     let when = start.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
     if (timeOk) when += ', ' + start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
-    rows.push({ label: 'When', value: when });
+    rows.push({ label: layout === 'santa' ? 'Date & time' : 'When', value: when });
   }
   rows.push(...extras);
   if (rows.length) {
     const dl = $('#details');
-    rows.slice(0, 5).forEach(r => { const d = el('div'); d.append(el('dt', r.label), el('dd', r.value)); dl.append(d); });
+    // Santa layout: each detail gets a small picture that matches its name.
+    const icon = label => /date|when|time/i.test(label) ? 'cal' : /place|where|venue|location|address/i.test(label) ? 'pin'
+      : /food|dinner|lunch|meal|menu|drink/i.test(label) ? 'food' : /dress|wear|attire|outfit/i.test(label) ? 'dress' : /bring|gift|present/i.test(label) ? 'gift' : 'star';
+    rows.slice(0, 5).forEach(r => {
+      const d = el('div'); d.append(el('dt', r.label), el('dd', r.value));
+      if (layout === 'santa') d.dataset.icon = icon(r.label);
+      dl.append(d);
+    });
     dl.hidden = false;
   }
 
@@ -606,7 +743,8 @@
   function done() {
     skip.hidden = true;
     seal.tabIndex = -1; seal.setAttribute('aria-hidden', 'true');
-    requestAnimationFrame(() => requestAnimationFrame(() => $('#invite').focus({ preventScroll: true })));
+    // Inside the maker's preview the guest is not here: the person typing keeps the keyboard.
+    if (window.top === window.self) requestAnimationFrame(() => requestAnimationFrame(() => $('#invite').focus({ preventScroll: true })));
   }
   // The tree settles under the card, with its gift tag showing below it.
   function tuck() {

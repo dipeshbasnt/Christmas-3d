@@ -10,16 +10,17 @@ export const PLAN_NAMES = { free: 'Free card', greeting: 'Greeting card', invite
 const FREE_DESIGN = 'gift';
 const FREE_THEMES = ['red', 'midnight']; // the gift box's own colours (plus its standard one)
 export const PREMIUM_THEMES = ['gold', 'silver', 'rose']; // Champagne gold, Silver frost, Rose gold: every style
+export const LAYOUTS = ['santa']; // card layouts besides the standard one (Classic), all in the Rs 99 package
 
 // Which colour names a card may carry: the gift box's own colours, or a premium one on any style.
 export function themeAllowed(design, theme) {
   return PREMIUM_THEMES.includes(theme) || (design === FREE_DESIGN && FREE_THEMES.includes(theme));
 }
-// Which package a card needs: a paid style or colour costs a greeting card; everything else, invitation
+// Which package a card needs: a paid style, colour or layout costs a greeting card; everything else, invitation
 // details included (date, time, details, photo, replies), is free.
 export function needsPlan(design, params) {
-  const theme = new URLSearchParams(params || '').get('theme');
-  if (design !== FREE_DESIGN || (theme && !FREE_THEMES.includes(theme))) return 'greeting';
+  const q = new URLSearchParams(params || ''), theme = q.get('theme');
+  if (design !== FREE_DESIGN || (theme && !FREE_THEMES.includes(theme)) || LAYOUTS.includes(q.get('layout'))) return 'greeting';
   return 'free';
 }
 
